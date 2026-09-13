@@ -1,0 +1,220 @@
+---
+name: Apace
+description: A science-based speed-reading trainer and immersive enjoyable reader — built for reading in the AI era.
+colors:
+  # Canonical family: study (default), light mode. Six families x light/dark ship in index.css [data-thm][data-mode] blocks.
+  paper: "#f4f2ea"       # Warm Ivory Paper — page ground, ~90-95% of any screen
+  paper-2: "#f8f7f0"     # Raised Paper — card surfaces, one tonal step above paper
+  ink: "#23201a"         # Soft Ink — body text, never pure black
+  muted: "#6b675c"       # Muted Ink — secondary text, meta lines
+  hair: "#d8d4c8"        # Hairline — 1px separators, the structural language
+  hair-2: "#c6c1b2"      # Hairline Strong — control borders, card outlines
+  hue: "#1d5c50"         # Jade Instrument Accent — lines, marks, the stage's key character
+  hue-band: "#dbe7e1"    # Accent Band — selected tabs, done-paragraph tint, quiet fills
+  hue-deep: "#123f36"    # Accent Deep — emphasized text, active states
+  btn-bg: "#1d5c50"      # Button Face — the one solid block per screen
+  btn-ink: "#f4f2ea"     # Button Ink
+  err: "#a04040"         # Error Red — destructive actions only
+  # Dark counterparts (study dark): light/dark is a first-class dimension, never pure #000/#fff.
+  paper-d: "#191613"
+  paper-2-d: "#1f1b17"
+  ink-d: "#f7f1e3"       # tinted near-white, 16.0:1
+  muted-d: "#ada38b"     # 7.2:1
+  hair-d: "#5c524a"      # 2.4:1 — calibrated visible, not glowing
+  hair-2-d: "#665c50"    # 2.8:1
+  hue-d: "#c8502e"
+  hue-band-d: "#2e231d"
+  hue-deep-d: "#e2855c"
+typography:
+  display:
+    fontFamily: "\"TsangerJinKai 05\", \"Kaiti SC\", \"STKaiti\", serif"
+    fontSize: "21px"
+    fontWeight: 600
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "\"TsangerJinKai 05\", \"Kaiti SC\", serif"
+    fontSize: "19px"
+    fontWeight: 600
+  body:
+    fontFamily: "\"TsangerJinKai 05\", \"Kaiti SC\", -apple-system, sans-serif"
+    fontSize: "15px"
+    lineHeight: 1.75
+  reading-body:
+    fontFamily: "\"TsangerJinKai 05\", \"Kaiti SC\", serif"
+    fontSize: "17px"
+    lineHeight: 2.1
+  label:
+    fontFamily: "ui-monospace, \"SF Mono\", Menlo, monospace"
+    fontSize: "11px"
+    letterSpacing: "0.12em"
+rounded:
+  bar: "2px"       # stage marks, blackout bands
+  control: "3px"   # buttons, tabs, inputs
+  panel: "4px"     # cards, popovers
+  sheet: "8px"     # bottom sheets
+  pill: "99px"     # filter chips only
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+components:
+  button-primary:
+    backgroundColor: "{colors.btn-bg}"
+    textColor: "{colors.btn-ink}"
+    rounded: "{rounded.control}"
+    padding: "15px"
+    height: "full-row"
+  nav-tab:
+    textColor: "{colors.muted}"
+    rounded: "{rounded.control}"
+    padding: "5px 12px"
+  nav-tab-active:
+    backgroundColor: "{colors.hue-band}"
+    textColor: "{colors.hue-deep}"
+  chip:
+    backgroundColor: "transparent"
+    textColor: "{colors.muted}"
+    rounded: "{rounded.pill}"
+    padding: "5px 13px"
+  chip-active:
+    backgroundColor: "{colors.hue-band}"
+    textColor: "{colors.hue-deep}"
+  card:
+    backgroundColor: "{colors.paper-2}"
+    rounded: "{rounded.panel}"
+    padding: "24px"
+  input-value:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.hue-deep}"
+    rounded: "{rounded.control}"
+    padding: "6px 4px"
+---
+
+# Design System: Apace
+
+## Overview
+
+**Creative North Star: "The Instrument & The Study"**
+
+Apace runs on one token chassis — warm paper, soft ink, hairlines, a single instrument accent — expressed in two registers. The **Instrument** register (training desk, training stage, measurement tables) behaves like a trusted measuring device: a status readout bar, a full-width hairline progress rule, tabular numerals that cross-verify (absolute count + percentage + bar fill), and a done-band that materializes "how much has been read". The **Study** register (reading room, library) is a private paper-and-ink reading space: generous line-height (2.1), indented paragraphs, ghost controls that recede behind the text, quantitative information demoted to small gray type. Training surfaces obey instrument discipline; reading surfaces obey study warmth; both share the same slots, type system, and rail.
+
+Color is scarce by doctrine: paper covers ~90-95% of any screen, ink ~5%, the accent under 5% and only where meaning lives — current state, brand mark, or the one primary action. Dark mode is never pure black on pure white: every family's dark paper carries hue, ink is a tinted near-white (~16:1), and hairlines are calibrated to be visible without glowing (2.3-2.9:1). Depth comes from tonal steps and 1px hairlines, not shadows; shadows exist only on floating layers. Typography is CJK-first: the Kaiti serif (with Songti/Fangsong/Heiti alternates) carries identity; a monospace stack with tabular numerals carries every number. Punctuation is layout — `·`, 《》, `——`, `›` do the separating work that icons would do elsewhere.
+
+**Key Characteristics:**
+- One chassis, two registers: instrument (precise, restrained, trusted) and study (quiet, warm, private)
+- Hairline skeleton: 1px lines structure everything; shadows only for floating layers
+- Scarce accent: <5% of any screen, one solid block maximum, tied to state or action
+- Tinted dark mode: no pure #000/#fff anywhere; six families x light/dark
+- CJK-first typography: serif personality + tabular mono numerals; punctuation as separators
+- The left rail (讀 mark, dot axis, SRL footnote) is the site-wide signature composition
+
+## Colors
+
+The palette is a paper-and-ink system: one warm paper ground, one soft ink, one instrument accent, and hairlines — replicated across six families (Warm Paper / Scholar's Study / Brass Observatory / Laboratory / Proofing Room / Daylight Windowsill), each in light and dark.
+
+### Primary
+- **Jade Instrument Accent** (`{colors.hue}`): the stage's ORP key character, the progress bar fill, focus marks. Appears where measurement happens.
+- **Accent Deep** (`{colors.hue-deep}`): emphasized text, active tab text, stepper values. The accent's readable voice.
+
+### Secondary
+- **Accent Band** (`{colors.hue-band}`): quiet fills — selected tabs, the done-paragraph tint, selected chips. Color as state, not decoration.
+
+### Neutral
+- **Warm Ivory Paper** (`{colors.paper}`): page ground, the dominant surface (~90-95%).
+- **Raised Paper** (`{colors.paper-2}`): cards and lifted surfaces, one tonal step up.
+- **Soft Ink** (`{colors.ink}`): all body and heading text; never pure black.
+- **Muted Ink** (`{colors.muted}`): meta lines, hints, secondary controls.
+- **Hairline** / **Hairline Strong** (`{colors.hair}` / `{{colors.hair-2}}`): the 1px structural vocabulary.
+- **Error Red** (`{colors.err}`): destructive actions only (delete button text + icon); never decorative.
+
+### Named Rules
+**The Quiet Accent Rule.** The accent family occupies under 5% of any screen and marks exactly three things: current state, the brand mark, or the primary action. One solid accent block per screen, maximum.
+
+**The Tinted Paper Rule.** Dark mode never uses pure #000 backgrounds or pure #fff text. Every dark token carries its family's hue; ink sits at 15-18:1 contrast (tinted near-white, per mainstream reading platforms), hairlines at 2.3-2.9:1. In light mode the same holds inverted: warm cream, not white; soft ink, not black.
+
+**The Two Registers Rule.** Training surfaces (stage, readouts, tables) run instrument discipline — cool heads, warm points, numbers first. Reading surfaces (reading room, library) run study discipline — warm paper dominates, controls recede, no numbers larger than the text they describe.
+
+## Typography
+
+**Display/Body Serif:** TsangerJinKai 05 (Kaiti SC / STKaiti / KaiTi fallbacks) — the identity face for brand, headings, and reading body. Site-switchable to Songti, Fangsong, or Heiti stacks.
+**UI Body:** the same CJK stack flowing into system sans — one family feeling, no sans/serif split personality.
+**Label/Mono:** ui-monospace / SF Mono / Menlo with the CJK font tailed onto the stack (monospace has no CJK glyphs; the tail prevents fallback leaks).
+
+**Character:** a literate, print-era voice — the serif carries personality while the mono carries precision; punctuation (·, 《》, ——, ›) does the separating that icons would do elsewhere.
+
+### Hierarchy
+- **Display** (600, 21px, -0.01em): the brand wordmark and page lead headings.
+- **Headline** (600, 19px): card headings, result figures.
+- **Title** (600, 15px serif): section headings (今日处方 / 近六次测定).
+- **Body** (400, 15px/1.75): UI prose, hints, buttons.
+- **Reading Body** (400, 17px/2.1, max 42em column): the reading room's serif text; line-height is the product.
+- **Label** (400, 11-12.5px mono, +0.12em, tabular-nums): every number, readout, and meta line.
+
+### Named Rules
+**The Honest Axis Rule.** Every measurement renders in tabular numerals, cross-verifiable in place (absolute count + percentage + bar fill agree). No vanity rounding, no decorative chart shapes over honest axes and reference bands.
+
+## Layout
+
+A single narrow column, centered: content width `min(560px, 94vw)` (reading column `min(720px, 94vw)`, stage text capped at 42em). Structure is vertical: top bar → cards/sections → footnote link; sections separate by full-width hairlines and generous whitespace, never by color blocks. The **left rail** (讀 mark, six-dot axis, SRL footnote) appears at ≥880px and yields 56px of left margin; the reading room adds its TOC column at ≥1200px. Desktop (≥1024px) renders at a 130% zoom equivalent (browser cmd+ semantics, `zoom: 1.3`, viewport-unit rules divided by a `--z` compensator); mobile keeps 100% with a one-row top bar at ≤640px. The training stage is a fullscreen fixed overlay: status readout bar → hairline progress rule → centered stage with invisible 20% edge-flip zones. Spacing rhythm: 4/8/12/16/24px; card padding 24px; the app breathes through bottom whitespace, not packed grids.
+
+## Elevation & Depth
+
+Flat by doctrine. Surfaces separate by tonal steps (paper vs raised paper) and 1px hairlines; the accent band is the only recurring fill. Shadows exist solely on floating layers — popovers and sheets:
+
+- **Popover shadow** (`box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent)`): the Aa layout popover and pause-time config panel.
+- **Overlay dim**: bottom sheets sit on a scrim, not a shadow.
+
+### Named Rules
+**The Hairline Rule.** If two surfaces need separating, the answer is a 1px hairline or a tonal step — never a shadow, never a colored block. A shadow means "this floats above the page" and nothing else.
+
+## Shapes
+
+Small-radius form language: controls 3px, panels 4px, stage marks 2px, bottom sheets 8px; the 99px pill belongs exclusively to filter chips. Borders are 1px and low-contrast; the dashed border is reserved for the import drop-zone (the one "container waiting to be filled"). Two signature geometries: the **ORP mark** (single-stroke round-cap "A" whose crossbar stops at the reading axis, x=32) and the **floating side bar** — a 3px accent rule suspended in negative space at the current paragraph's left edge, taking no layout, spanning merged step groups. Type-level geometry: the done-band hugs text with no padding, pixel-identical to the real line-height it replaces.
+
+## Components
+
+Restrained instrument controls throughout: hairline borders, small radii, quiet hovers (a band fill or a border shift, never motion), the accent spent only on state.
+
+### Buttons
+- **Shape:** 3px radius.
+- **Primary:** button face (`{colors.btn-bg}`) + button ink, full-row, 15px padding, 16px semibold text — the screen's one solid block.
+- **Secondary/Ghost:** 1px hairline-strong border, muted ink text; hover shifts to accent-deep text + accent border. Text-only ghost buttons (library row actions) pair a 13px feather-stroke inline SVG (zap / open book / pencil / trash) with the label; delete renders in Error Red.
+- **Focus:** 2px accent outline, 2px offset; inputs additionally gain a 3px accent-band ring.
+
+### Chips
+- Filter chips: 99px pill, 1px hairline-strong border, transparent ground, muted ink; active = accent band fill + accent-deep text + accent-deep border. Never used for anything but filtering.
+
+### Cards / Containers
+- 4px radius, raised-paper ground, 1px hairline-strong border, 24px padding, `min(500px, 94vw)` width. No shadow at rest.
+
+### Inputs / Fields
+- Stepper value fields: paper ground, 1px hairline-strong border, 3px radius, centered mono tabular value in accent-deep; focus ring 3px accent band. ± buttons are 32px squares (44px on coarse pointers) with an 0.08s press scale.
+
+### Navigation
+- Top-bar tabs: borderless text buttons (13px, muted); the current tab gets accent-band fill + accent-deep text. No underlines, no icons. Mobile (≤640px): brand + theme buttons share row one, tabs fill row two — then all on one row at ≥640px with compact metrics.
+
+### The Training Stage (signature)
+A fullscreen instrument: readout bar (material · state · action hint · `X / Y units · P%` in tabular mono) → 3px full-width progress rule → centered stage. RSVP pins the ORP character on the vertical axis with hairline ticks above/below; blackout renders a resident page of paragraph groups — done groups become accent-band blocks (text transparent, line-height pixel-identical), the current group gets the floating side bar, single-line paragraphs merge into the next step without gluing their text. Everything renders via direct DOM writes; the 50-200ms cadence is the product and no visual may burden it.
+
+### The Left Rail (signature)
+At ≥880px: the 讀 mark (click = home), a six-dot position axis, and the SRL footnote on a hairline vertical — the book-spine/ruler composition that ties every page together. Decorative, aria-hidden.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep accent coverage under 5% per screen, one solid accent block maximum (The Quiet Accent Rule).
+- **Do** render every number in the mono tabular stack; let counts, percentages, and bar fills agree.
+- **Do** separate surfaces with 1px hairlines and tonal steps; reserve shadows for floating layers.
+- **Do** carry hue into every dark token; target ink 15-18:1, hairlines 2.3-2.9:1 (The Tinted Paper Rule).
+- **Do** keep the stage's render path free of any visual that burdens the 50-200ms cadence.
+- **Do** use punctuation (·, 《》, ——, ›) as separators before reaching for icons.
+
+### Don't:
+- **Don't** introduce a second accent hue, gradients, or decorative color blocks.
+- **Don't** use pure #000 or #fff in dark mode, or pure black/white in light mode.
+- **Don't** add gamification visual language (badges, streaks, celebration confetti) — calm is the product stance.
+- **Don't** give pill radii to anything but filter chips, or large radii (>8px) to anything.
+- **Don't** replace the serif identity face with a neutral system sans for body or headings.
+- **Don't** put icons where a number, a hairline, or punctuation can do the job.

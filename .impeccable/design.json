@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-13T16:55:00+08:00",
+  "title": "Design System: Apace",
+  "extensions": {
+    "colorMeta": {
+      "paper":    { "role": "neutral", "displayName": "Warm Ivory Paper", "canonical": "#f4f2ea", "tonalRamp": ["#191613", "#2c2820", "#4a4437", "#6b675c", "#9c927e", "#c6c1b2", "#e2ddd0", "#f4f2ea"] },
+      "paper-2":  { "role": "neutral", "displayName": "Raised Paper", "canonical": "#f8f7f0" },
+      "ink":      { "role": "neutral", "displayName": "Soft Ink", "canonical": "#23201a", "tonalRamp": ["#23201a", "#3d382f", "#57503f", "#6b675c", "#8a8577", "#ada38b", "#d5cfc0", "#f7f1e3"] },
+      "muted":    { "role": "neutral", "displayName": "Muted Ink", "canonical": "#6b675c" },
+      "hair":     { "role": "neutral", "displayName": "Hairline", "canonical": "#d8d4c8" },
+      "hair-2":   { "role": "neutral", "displayName": "Hairline Strong", "canonical": "#c6c1b2" },
+      "hue":      { "role": "primary", "displayName": "Jade Instrument Accent", "canonical": "#1d5c50", "tonalRamp": ["#0d2b24", "#123f36", "#1d5c50", "#2e7a68", "#4e9a86", "#7fbcaa", "#b6dcd0", "#dbe7e1"] },
+      "hue-band": { "role": "secondary", "displayName": "Accent Band", "canonical": "#dbe7e1" },
+      "hue-deep": { "role": "primary", "displayName": "Accent Deep", "canonical": "#123f36" },
+      "btn-bg":   { "role": "primary", "displayName": "Button Face", "canonical": "#1d5c50" },
+      "btn-ink":  { "role": "primary", "displayName": "Button Ink", "canonical": "#f4f2ea" },
+      "err":      { "role": "neutral", "displayName": "Error Red", "canonical": "#a04040" }
+    },
+    "typographyMeta": {
+      "display":      { "displayName": "Display", "purpose": "Brand wordmark and page lead headings." },
+      "headline":     { "displayName": "Headline", "purpose": "Card headings and result figures." },
+      "body":         { "displayName": "UI Body", "purpose": "Prose, hints, buttons — CJK serif into system sans." },
+      "reading-body": { "displayName": "Reading Body", "purpose": "The reading room's serif text; line-height 2.1 is the product." },
+      "label":        { "displayName": "Label Mono", "purpose": "Every number, readout, and meta line; tabular numerals." }
+    },
+    "shadows": [
+      { "name": "popover", "value": "0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent)", "purpose": "Floating layers only (Aa popover, pause config panel). Nothing at rest casts a shadow." }
+    ],
+    "motion": [
+      { "name": "state-color", "value": "border-color .15s, background .15s, color .15s", "purpose": "Default hover/active transitions on controls." },
+      { "name": "press", "value": "transform .08s ease", "purpose": "Stepper button press scale (.85)." },
+      { "name": "progress", "value": "width .12s linear", "purpose": "Stage progress rule fill per tick." },
+      { "name": "overlay-in", "value": "sr-fadein .18s ease-out", "purpose": "Pause mark / panels entering." },
+      { "name": "resume-pop", "value": "sr-playpop .5s cubic-bezier(.2,.7,.3,1) forwards", "purpose": "One-time play glyph pop on resume." }
+    ],
+    "breakpoints": [
+      { "name": "compact", "value": "640px", "purpose": "Top bar collapses to compact metrics on one row." },
+      { "name": "rail", "value": "880px", "purpose": "Left rail (mark + dot axis + footnote) appears." },
+      { "name": "zoom", "value": "1024px", "purpose": "Desktop 130% zoom equivalent engages." },
+      { "name": "toc", "value": "1200px", "purpose": "Reading room TOC column appears." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The screen's one solid block; the primary action.",
+      "html": "<button class=\"ds-btn\">开始训练</button>",
+      "css": ".ds-btn { width: 100%; padding: 15px; border: 0; border-radius: 3px; background: var(--btn-bg, #1d5c50); color: var(--btn-ink, #f4f2ea); font: 600 16px/1.4 \"TsangerJinKai 05\", \"Kaiti SC\", serif; letter-spacing: .06em; cursor: pointer; } .ds-btn:hover { background: var(--hue-deep, #123f36); } .ds-btn:focus-visible { outline: 2px solid var(--hue, #1d5c50); outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Label filter pill; the only pill radius in the system.",
+      "html": "<button class=\"ds-chip ds-chip-on\">在读 1</button> <button class=\"ds-chip\">想读 0</button>",
+      "css": ".ds-chip { padding: 5px 13px; font-size: 12.5px; color: var(--muted, #6b675c); border: 1px solid var(--hair-2, #c6c1b2); border-radius: 99px; background: none; cursor: pointer; } .ds-chip:hover { color: var(--hue-deep, #123f36); border-color: var(--hue, #1d5c50); } .ds-chip-on { background: var(--hue-band, #dbe7e1); color: var(--hue-deep, #123f36); border-color: var(--hue-deep, #123f36); font-weight: 600; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat raised-paper container; hairline border, no shadow.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-h\">今日处方</h3><p class=\"ds-card-sub\">《鲁迅《故乡》节选》 · 待读</p></div>",
+      "css": ".ds-card { background: var(--paper-2, #f8f7f0); border: 1px solid var(--hair-2, #c6c1b2); border-radius: 4px; padding: 24px; max-width: 500px; } .ds-card-h { font: 600 19px/1.4 \"TsangerJinKai 05\", \"Kaiti SC\", serif; letter-spacing: -.01em; margin: 0 0 4px; } .ds-card-sub { font-size: 12.5px; color: var(--muted, #6b675c); margin: 0; }"
+    },
+    {
+      "name": "Stepper Value Input",
+      "kind": "input",
+      "refersTo": "input-value",
+      "description": "Centered tabular mono value between ± controls.",
+      "html": "<div class=\"ds-step\"><button class=\"ds-step-btn\">−</button><input class=\"ds-val\" value=\"350\" /><button class=\"ds-step-btn\">+</button></div>",
+      "css": ".ds-step { display: flex; align-items: center; gap: 6px; } .ds-step-btn { width: 32px; height: 32px; border: 1px solid var(--hair-2, #c6c1b2); border-radius: 3px; background: var(--paper-2, #f8f7f0); color: var(--hue-deep, #123f36); font-size: 15px; cursor: pointer; transition: transform .08s ease; } .ds-step-btn:hover { background: var(--hue-band, #dbe7e1); border-color: var(--hue, #1d5c50); } .ds-step-btn:active { transform: scale(.85); } .ds-val { width: 76px; padding: 6px 4px; text-align: center; color: var(--hue-deep, #123f36); font: 600 13px ui-monospace, \"SF Mono\", Menlo, monospace; font-variant-numeric: tabular-nums; border: 1px solid var(--hair-2, #c6c1b2); border-radius: 3px; background: var(--paper, #f4f2ea); } .ds-val:focus { outline: none; border-color: var(--hue, #1d5c50); box-shadow: 0 0 0 3px var(--hue-band, #dbe7e1); }"
+    },
+    {
+      "name": "Nav Tab",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Borderless top-bar tab; band fill marks the current page.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-tab ds-tab-on\">训练台</button><button class=\"ds-tab\">阅读屋</button><button class=\"ds-tab\">书籍库</button></nav>",
+      "css": ".ds-nav { display: flex; gap: 2px; } .ds-tab { padding: 5px 12px; font-size: 13px; color: var(--muted, #6b675c); border: 0; border-radius: 3px; background: none; cursor: pointer; } .ds-tab:hover { color: var(--hue-deep, #123f36); } .ds-tab-on { color: var(--hue-deep, #123f36); background: var(--hue-band, #dbe7e1); }"
+    },
+    {
+      "name": "ORP Flash Word (signature)",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "RSVP stage: the ORP key character pinned on the axis, hairline ticks above and below.",
+      "html": "<div class=\"ds-orp\"><span class=\"a">深冬</span><span class=\"pv">的</span><span class=\"c\">风穿过河谷</span></div>",
+      "css": ".ds-orp { position: relative; display: flex; width: 320px; font-weight: 700; letter-spacing: .02em; color: var(--ink, #23201a); font-size: 28px; } .ds-orp .a, .ds-orp .c { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-orp .a { text-align: right; } .ds-orp .c { text-align: left; } .ds-orp .pv { color: var(--hue, #1d5c50); } .ds-orp::before, .ds-orp::after { content: ''; position: absolute; left: 50%; width: 2px; height: .22em; background: var(--muted, #6b675c); opacity: .55; } .ds-orp::before { top: -.45em; } .ds-orp::after { bottom: -.45em; }"
+    },
+    {
+      "name": "Blackout Paragraph Group (signature)",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Resident page step: done group = accent band with transparent text; current group = floating side bar.",
+      "html": "<div class=\"ds-blk\"><div class=\"ds-blkg done\"><p class=\"ds-p\">我冒了严寒，回到相隔二千余里，别了二十余年的故乡去。</p></div><div class=\"ds-blkg cur\"><p class=\"ds-p\">第二日清早晨我到了我家的门口了。</p></div></div>",
+      "css": ".ds-blk { display: flex; flex-direction: column; gap: .8em; max-width: 42em; font-size: 16px; text-align: left; } .ds-blkg { display: flex; flex-direction: column; gap: .8em; } .ds-p { line-height: 1.8; margin: 0; } .ds-blkg.done { background: var(--hue-band, #dbe7e1); border-radius: .35em; } .ds-blkg.done .ds-p { color: transparent; user-select: none; } .ds-blkg.cur { position: relative; } .ds-blkg.cur::before { content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--hue, #1d5c50); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Instrument & The Study",
+    "overview": "Apace runs on one token chassis — warm paper, soft ink, hairlines, a single instrument accent — expressed in two registers. The Instrument register (training desk, stage, measurement tables) behaves like a trusted measuring device: readout bar, hairline progress rule, tabular numerals that cross-verify, and a done-band that materializes how much has been read. The Study register (reading room, library) is a private paper-and-ink reading space: line-height 2.1, indented paragraphs, controls that recede behind the text. Color is scarce by doctrine: paper covers ~90-95% of any screen, the accent under 5% and only where meaning lives. Dark mode is never pure black on pure white; depth comes from tonal steps and 1px hairlines, and shadows exist only on floating layers.",
+    "keyCharacteristics": [
+      "One chassis, two registers: instrument (precise, restrained, trusted) and study (quiet, warm, private)",
+      "Hairline skeleton: 1px lines structure everything; shadows only for floating layers",
+      "Scarce accent: <5% of any screen, one solid block maximum, tied to state or action",
+      "Tinted dark mode: no pure #000/#fff anywhere; six families x light/dark",
+      "CJK-first typography: serif personality + tabular mono numerals; punctuation as separators",
+      "The left rail (mark, dot axis, footnote) is the site-wide signature composition"
+    ],
+    "rules": [
+      { "name": "The Quiet Accent Rule", "body": "The accent family occupies under 5% of any screen and marks exactly three things: current state, the brand mark, or the primary action. One solid accent block per screen, maximum.", "section": "colors" },
+      { "name": "The Tinted Paper Rule", "body": "Dark mode never uses pure #000 backgrounds or pure #fff text. Every dark token carries its family's hue; ink sits at 15-18:1, hairlines at 2.3-2.9:1.", "section": "colors" },
+      { "name": "The Two Registers Rule", "body": "Training surfaces run instrument discipline — cool heads, warm points, numbers first. Reading surfaces run study discipline — warm paper dominates, controls recede.", "section": "colors" },
+      { "name": "The Honest Axis Rule", "body": "Every measurement renders in tabular numerals, cross-verifiable in place (absolute count + percentage + bar fill agree). No vanity metrics.", "section": "typography" },
+      { "name": "The Hairline Rule", "body": "If two surfaces need separating, the answer is a 1px hairline or a tonal step — never a shadow, never a colored block. A shadow means this floats above the page.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep accent coverage under 5% per screen, one solid accent block maximum.",
+      "Do render every number in the mono tabular stack; let counts, percentages, and bar fills agree.",
+      "Do separate surfaces with 1px hairlines and tonal steps; reserve shadows for floating layers.",
+      "Do carry hue into every dark token; target ink 15-18:1, hairlines 2.3-2.9:1.",
+      "Do keep the stage's render path free of any visual that burdens the 50-200ms cadence.",
+      "Do use punctuation (·, 《》, ——, ›) as separators before reaching for icons."
+    ],
+    "donts": [
+      "Don't introduce a second accent hue, gradients, or decorative color blocks.",
+      "Don't use pure #000 or #fff in dark mode, or pure black/white in light mode.",
+      "Don't add gamification visual language (badges, streaks, confetti) — calm is the product stance.",
+      "Don't give pill radii to anything but filter chips, or large radii (>8px) to anything.",
+      "Don't replace the serif identity face with a neutral system sans for body or headings.",
+      "Don't put icons where a number, a hairline, or punctuation can do the job."
+    ]
+  }
+}
