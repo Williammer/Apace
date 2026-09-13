@@ -81,7 +81,7 @@ AI 能力（问答、摘要、自适应计划）是第二层增值，v1.5+ 才�
 - 产品描述（tagline）：A science-based speed-reading trainer and immersive enjoyable reader — built for reading in the AI era.
 - 界面语言：中文为主（含英文样例场景）。
 - 代码许可（2026-09-13 决定）：专有 all rights reserved，仓库私有；公开上线前需补 ToS 与 Privacy Policy（付费档条款在其内）；若未来打隐私信任牌开源，走 open core——客户端 Apache-2.0、AI/后端闭源；
-- 品牌 mark（2026-09-13 定稿）：**ORP 标记**——单线圆头「A」，横杠止于读轴（x=32）而不连右腿，抽象自 RSVP 的最优识别点机制；App 内随主题自适应（笔 currentColor、横 var(--hue)，六族×明暗通用），静态资产横杠固定琥珀 #d2a25f；文件：`public/favicon.svg`（随系统明暗）、`public/apple-touch-icon.png`、`assets/brand/`（light/dark mark、og-image；README 经 `<picture>` 自动明暗；og-image.png 供 GitHub social preview 手动上传）；
+- 品牌 mark（2026-09-13 定稿）：**ORP 标记**——单线圆头「A」，横杠止于读轴（x=32）而不连右腿，抽象自 RSVP 的最优识别点机制；**lockup 规则：mark 即「Apace」的首字母 A，后接小写「pace」，绝不写成 mark+Apace（会出现双 A）**；App 内随主题自适应（笔 currentColor、横 var(--hue)，六族×明暗通用），静态资产横杠固定琥珀 #d2a25f；文件：`public/favicon.svg`（随系统明暗）、`public/apple-touch-icon.png`、`assets/brand/`（light/dark mark、og-image；README 经 `<picture>` 自动明暗；og-image.png 供 GitHub social preview 手动上传）；
 
 ## Evidence on Hand
 
