@@ -26,7 +26,7 @@ export const FONTS: AppFont[] = [
 ]
 
 const KEY = 'sr:font'
-export const DEFAULT_FONT = 'kai'
+const DEFAULT_FONT = 'kai'
 
 export function loadFont(): string {
   const v = localStorage.getItem(KEY)

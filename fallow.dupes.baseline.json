@@ -1,0 +1,23 @@
+{
+  "clone_groups": [
+    "src/routes/Library.tsx:409-426|src/routes/Manage.tsx:115-137",
+    "src/lib/quiz.ts:105-107|src/lib/quiz.ts:139-143|src/routes/Reader.tsx:50-54",
+    "src/lib/quiz.ts:114-120|src/lib/quiz.ts:87-93",
+    "src/routes/Library.tsx:76-109|src/routes/Manage.tsx:40-59",
+    "src/routes/Home.tsx:14-22|src/routes/Library.tsx:68-75"
+  ],
+  "clone_fingerprints": [
+    "dup:60f03a97:2",
+    "dup:7b691068:3",
+    "dup:0a6bb466:2",
+    "dup:07e76cba:2",
+    "dup:ac86d5fa:2"
+  ],
+  "normalized_clone_fingerprints": [
+    "dup:c77b3abb6f87acd9-r3:2",
+    "dup:c77b3abb6f87acd9-r4:3",
+    "dup:c77b3abb6f87acd9-r2:2",
+    "dup:af39c2b8:2",
+    "dup:c77b3abb6f87acd9-r1:2"
+  ]
+}

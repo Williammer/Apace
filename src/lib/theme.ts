@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 // Families from the v3 prototype round: study/obs/lab/room/lamp (D1–D5); warm added later as the science-based eye-comfort family (listed first).
 export type ThemeFam = 'study' | 'obs' | 'lab' | 'room' | 'lamp' | 'warm'
 export type ThemeMode = 'system' | 'light' | 'dark'
-export type Mode = 'light' | 'dark'
+type Mode = 'light' | 'dark'
 
 export interface ThemeSel {
   fam: ThemeFam
@@ -46,7 +46,7 @@ export const FAMS: ReadonlyArray<{
 ]
 
 const KEY = 'sr:theme'
-export const DEFAULT_THEME: ThemeSel = { fam: 'study', mode: 'system' }
+const DEFAULT_THEME: ThemeSel = { fam: 'study', mode: 'system' }
 
 export function loadTheme(): ThemeSel {
   try {
@@ -90,7 +90,7 @@ export function watchSystem(fn: () => void): () => void {
 // -- Lightweight subscription (typed setter, no state library) --
 const listeners = new Set<() => void>()
 
-export function setTheme(sel: ThemeSel): void {
+function setTheme(sel: ThemeSel): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(sel))
   } catch {

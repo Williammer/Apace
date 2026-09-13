@@ -13,7 +13,7 @@ const fmtDay = (ms: number) => {
 }
 
 // Zone bar: the book's comfort band + current speed point on a 0–800 domain
-export function RangeBar({ wpm, cjk }: { wpm: number; cjk: boolean }) {
+function RangeBar({ wpm, cjk }: { wpm: number; cjk: boolean }) {
   const [lo, hi] = bandFor(cjk)
   const pct = (v: number) => Math.max(2, Math.min(98, (v / 800) * 100))
   return (

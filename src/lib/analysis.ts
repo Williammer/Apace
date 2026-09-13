@@ -1,6 +1,6 @@
 // Speed zones and verdicts — Chinese in chars/min (comfortable silent reading 300–500), English in words/min (adult 200–400)
-export const BAND_CJK: readonly [number, number] = [300, 500]
-export const BAND_LAT: readonly [number, number] = [200, 400]
+const BAND_CJK: readonly [number, number] = [300, 500]
+const BAND_LAT: readonly [number, number] = [200, 400]
 
 export const bandFor = (cjk: boolean): readonly [number, number] =>
   cjk ? BAND_CJK : BAND_LAT

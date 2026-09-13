@@ -1,0 +1,8 @@
+{
+  "ignorePatterns": ["assets/teach/**"],
+  "audit": {
+    "base": "HEAD",
+    "healthBaseline": "fallow.health.baseline.json",
+    "dupesBaseline": "fallow.dupes.baseline.json"
+  }
+}

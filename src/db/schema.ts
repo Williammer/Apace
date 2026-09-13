@@ -35,7 +35,7 @@ export interface SessionRec {
   theme_fam?: ThemeFam // UI theme family during the session (v3: light/dark is a first-class dimension)
   theme_mode?: 'light' | 'dark' // nullable: added later, older records lack it
 }
-export interface Progress {
+interface Progress {
   id: string
   book_id: string
   unit_offset: number
