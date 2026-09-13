@@ -11,14 +11,14 @@ import { TopBar } from '../components/TopBar'
 import { Rail, useScrollLit } from '../components/Rail'
 import { Quiz } from '../components/Quiz'
 
-// 版面配置（行高/字号/页宽）：localStorage 持久，全站阅读共用一份
+// Reading layout (line-height / font size / page width): persisted in localStorage, one shared copy site-wide
 interface ReadCfg { lh: number; fs: number; w: number }
 const DEF_CFG: ReadCfg = { lh: 2.1, fs: 17, w: 720 }
 function loadReadCfg(): ReadCfg {
   try { return { ...DEF_CFG, ...JSON.parse(localStorage.getItem('sr:readcfg') || '{}') } } catch { return { ...DEF_CFG } }
 }
 
-// 段落关键词（本地统计）：段内出现、全书中稀有的实词，按 信息量=长度×稀有度 排序
+// Paragraph keywords (local statistics): content words present in the paragraph but rare across the book, ranked by info = length x rarity
 function keywords(para: string, book: string): string[] {
   const freq = (s: string) => book.split(s).length - 1
   const cands = book.length && /[⺀-鿿぀-ヿ]/.test(para)
@@ -31,7 +31,7 @@ function keywords(para: string, book: string): string[] {
     .map(x => x.w)
 }
 
-// 日常阅读（v2-01 s-reader）：衬线正文 + 点段伴读 + 计时结算 + 读后测验
+// Daily reading (v2-01 s-reader): serif body + tap-paragraph companion panel + timed settlement + post-reading quiz
 export function Reader() {
   const navigate = useNavigate()
   const { book: bookParam } = useSearch({ from: '/read' })
@@ -39,7 +39,7 @@ export function Reader() {
   const book: Book | undefined = books?.find(b => b.id === bookParam)
 
   const paras = useMemo(() => (book ? book.text.split(/\n+/).map(s => s.trim()).filter(Boolean) : []), [book])
-  // 每段起始字符偏移（进度/结算/跳训练都以它为准）
+  // Start character offset of each paragraph (progress / settlement / jump-to-training all anchor on it)
   const starts = useMemo(() => {
     const out = [0]
     for (const p of paras) out.push(out[out.length - 1] + p.length + 1)
@@ -49,12 +49,12 @@ export function Reader() {
   const artRef = useRef<HTMLElement>(null)
   const lit = useScrollLit(artRef)
   const t0Ref = useRef(0)
-  const offRef = useRef(0)          // 当前阅读到的字符偏移（视口中线经过的段落起点）
+  const offRef = useRef(0)          // current reading character offset (paragraph start crossing the viewport midline)
   const saveTRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [panelIdx, setPanelIdx] = useState<number | null>(null)
   const [timing, setTiming] = useState(false)
   const [paused, setPaused] = useState(false)
-  const accRef = useRef(0)          // 已入账的净计时毫秒（暂停时把当前段累计进来，跨多次暂停/继续）
+  const accRef = useRef(0)          // net elapsed ms booked so far (accrued on pause, survives repeated pause/resume)
   const [elapsed, setElapsed] = useState(0)
   const [result, setResult] = useState<{ rec: SessionRec; comp: number | null } | null>(null)
   const [quizOpen, setQuizOpen] = useState(false)
@@ -66,12 +66,12 @@ export function Reader() {
   function setCfg(patch: Partial<ReadCfg>) {
     setCfgState(c => {
       const n = { ...c, ...patch }
-      try { localStorage.setItem('sr:readcfg', JSON.stringify(n)) } catch { /* 非关键数据 */ }
+      try { localStorage.setItem('sr:readcfg', JSON.stringify(n)) } catch { /* non-critical data */ }
       return n
     })
   }
 
-  // 回到上次读到的段落（read 进度）；只在本书首次布局时执行
+  // Return to the last-read paragraph (read progress); runs once on the book's first layout
   const restoredRef = useRef('')
   useEffect(() => {
     if (!book || !artRef.current || restoredRef.current === book.id) return
@@ -88,14 +88,14 @@ export function Reader() {
     })
   }, [book, paras])
 
-  // 计时中：每秒刷新读数（暂停时停表冻结，不清零）
+  // While timing: refresh the readout every second (pause freezes the clock, never resets)
   useEffect(() => {
     if (!timing || paused) return
     const t = setInterval(() => setElapsed((accRef.current + performance.now() - t0Ref.current) / 1000), 1000)
     return () => clearInterval(t)
   }, [timing, paused])
 
-  // 滚动 → 当前段落偏移 + 当前章节；防抖存进度；卸载兜底存一次
+  // Scroll -> current paragraph offset + current chapter; debounced progress save; one safety save on unmount
   useEffect(() => {
     if (!book) return
     const save = () => {
@@ -132,7 +132,7 @@ export function Reader() {
     if (books && !books.length) void navigate({ to: '/library' })
   }, [books, navigate])
 
-  // 无 book 参数：先选书（顶栏「阅读」入口落到这里）
+  // No book param: pick a book first (the top-bar reading tab lands here)
   const progresses = useLiveQuery(() => db.progress.toArray(), [], [])
   if (books && !bookParam) {
     return (
@@ -165,7 +165,7 @@ export function Reader() {
 
   const unit = book.cjk ? '字' : '词'
 
-  // 计时按钮三态：未开始→开始；计时中→暂停；已暂停→继续（结束走「读完结算」）
+  // Timing button has three states: idle -> start; timing -> pause; paused -> resume (finish goes through settlement)
   function toggleTimer() {
     if (!timing) {
       accRef.current = 0
@@ -208,7 +208,7 @@ export function Reader() {
     setResult({ ...result, comp: pct })
   }
 
-  // 伴读面板：从当前段直接进闪视训练（把阅读位置写成训练起点）
+  // Companion panel: jump from the current paragraph straight into flash training (the reading position becomes the training start)
   function trainFromPara(i: number) {
     if (!book) return
     void saveProgress(book.id, unitLen(book.text.slice(0, starts[i] ?? 0)), unitLen(book.text), 'rsvp')
@@ -216,7 +216,7 @@ export function Reader() {
     void navigate({ to: '/train', search: { book: book.id, cont: true } })
   }
 
-  // 目录跳转：toc 存段落序号（导入时已对齐 Reader 的段落空间），直接定位
+  // TOC jump: toc stores paragraph indexes (aligned to the Reader's paragraph space at import), direct positioning
   function jumpToc(para: number) {
     artRef.current?.children[para]?.scrollIntoView({ block: 'start' })
   }

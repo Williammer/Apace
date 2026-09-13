@@ -1,8 +1,8 @@
 import { useEffect, useState, type RefObject } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 
-// 左缘纵向位置轨（v2-01 深潜者捐赠）：讀 标记（点击回首页）+ 位置点轴 + SRL 脚注，≥880px 才出现
-// lit：已点亮的点数（0–6），由所在页的滚动/阅读位置换算；点轴与脚注为纯装饰，aria-hidden
+// Left-edge vertical position rail (v2-01 deep-reader donation): the 讀 mark (click = home) + a position-dot axis + an SRL footnote; appears at >=880px
+// lit: number of lit dots (0–6), derived from the page's scroll / reading position; the axis and footnote are decorative, aria-hidden
 export function Rail({ lit = 0 }: { lit?: number }) {
   const navigate = useNavigate()
   return (
@@ -18,7 +18,7 @@ export function Rail({ lit = 0 }: { lit?: number }) {
   )
 }
 
-// 滚动位置 → 点亮点数。给 ref 时按该元素的阅读进度计（正文穿过视口的比例），否则按整页滚动
+// Scroll position -> lit dots. With a ref, lit follows that element's reading progress (fraction of body crossed); otherwise whole-page scroll
 export function useScrollLit(ref?: RefObject<HTMLElement | null>) {
   const [lit, setLit] = useState(0)
   useEffect(() => {

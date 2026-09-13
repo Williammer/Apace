@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-// 主题 = 家族 × 明暗。家族是「世界观」（色相+纸感），明暗是一级分类维度（训练记录会带这个维度）。
-// 五族来自 v3 原型定稿：study=书房仪器(亮=v2-01 / 暗=墨玉书房 D1)，obs/lab/room/lamp = D2–D5 及其日间对应。
+// Theme = family x light/dark. Family is the 'world' (hue + paper feel); light/dark is a first-class dimension (sessions record it).
+// Families from the v3 prototype round: study/obs/lab/room/lamp (D1–D5); warm added later as the science-based eye-comfort family (listed first).
 export type ThemeFam = 'study' | 'obs' | 'lab' | 'room' | 'lamp' | 'warm'
 export type ThemeMode = 'system' | 'light' | 'dark'
 export type Mode = 'light' | 'dark'
@@ -40,7 +40,7 @@ export function resolvedMode(sel: ThemeSel): Mode {
     : sel.mode
 }
 
-// 主题令牌全部在 CSS（index.css 的 [data-thm][data-mode] 块）；这里只落两个 data 属性
+// All theme tokens live in CSS (index.css [data-thm][data-mode] blocks); this module only sets two data attributes
 export function applyTheme(sel: ThemeSel): void {
   const m = resolvedMode(sel)
   document.documentElement.dataset.thm = sel.fam
@@ -48,18 +48,18 @@ export function applyTheme(sel: ThemeSel): void {
   document.documentElement.style.colorScheme = m
 }
 
-// 系统明暗变化时，只有跟随系统的选择需要响应
+// On system appearance change, only 'follow system' selections need to react
 export function watchSystem(fn: () => void): () => void {
   const mq = matchMedia('(prefers-color-scheme: dark)')
   mq.addEventListener('change', fn)
   return () => mq.removeEventListener('change', fn)
 }
 
-// ── 轻量订阅（<T>set，不引状态库） ──
+// -- Lightweight subscription (typed setter, no state library) --
 const listeners = new Set<() => void>()
 
 export function setTheme(sel: ThemeSel): void {
-  try { localStorage.setItem(KEY, JSON.stringify(sel)) } catch { /* 非关键数据 */ }
+  try { localStorage.setItem(KEY, JSON.stringify(sel)) } catch { /* non-critical data */ }
   applyTheme(sel)
   listeners.forEach(fn => fn())
 }

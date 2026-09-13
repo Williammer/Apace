@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { generateQuiz, type QuizQ } from '../lib/quiz'
 
-// 读后理解测验（v2-01 定稿三段式：逐题作答→原文解析→圆点得分）
-// 题目由 lib/quiz 从原文本地生成（词句回忆），不依赖网络
+// Post-reading comprehension quiz (v2-01 three-stage design: answer each question -> original-sentence reveal -> dot score)
+// Questions are generated locally from the source text by lib/quiz (word/phrase recall), no network involved
 export function Quiz({ text, cjk, onScore }: { text: string; cjk: boolean; onScore?: (pct: number) => void }) {
   const [qs, setQs] = useState<QuizQ[]>(() => generateQuiz(text, cjk, 3))
   const [qi, setQi] = useState(0)

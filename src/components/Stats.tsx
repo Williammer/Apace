@@ -4,15 +4,15 @@ import { fmtTime, MODES } from '../lib/modes'
 import { bandFor, judge, JUDGE_LABEL } from '../lib/analysis'
 import type { Book, SessionRec } from '../db/schema'
 
-// 近六次测定（v3-light 版式）：测定表 + 可切换维度的双序列趋势图
-// 序列区分用记号不用第二色相：☀ 亮=实线+实点，☾ 暗=虚线+空点
+// Last six sessions (v3-light layout): measurements table + a dual-series trend chart with switchable dimensions
+// Series are distinguished by marks, not a second hue: light = solid line + filled dots, dark = dashed line + hollow dots
 
 const fmtDay = (ms: number) => {
   const d = new Date(ms)
   return `${d.getMonth() + 1}/${d.getDate()}`
 }
 
-// 区间条：0–800 域上画本书舒适区带 + 当前速度点
+// Zone bar: the book's comfort band + current speed point on a 0–800 domain
 export function RangeBar({ wpm, cjk }: { wpm: number; cjk: boolean }) {
   const [lo, hi] = bandFor(cjk)
   const pct = (v: number) => Math.max(2, Math.min(98, (v / 800) * 100))
@@ -56,7 +56,7 @@ function TrendChart({ rows, dim }: { rows: Row[]; dim: DimKey }) {
   const x = (i: number) => P.l + (i * (W - P.l - P.r)) / Math.max(1, rows.length - 1)
   const ticks = TICKS[dim].filter(v => v > lo && v < hi)
 
-  // 双序列按明暗拆分（☀ 亮 / ☾ 暗），缺值的维度点直接缺席
+  // The dual series splits by light/dark; dimensions without a value simply have no dot
   const mk = (sun: boolean) =>
     rows.map((r, i) => ({ i, v: val(r), r })).filter(p => p.v != null && p.r.sun === sun) as { i: number; v: number; r: Row }[]
   const series = [{ sun: true, pts: mk(true) }, { sun: false, pts: mk(false) }]
@@ -111,7 +111,7 @@ export function SixSessions({ sessions, books }: { sessions: SessionRec[]; books
   const [dim, setDim] = useState<DimKey>('wpm')
   const cjkOf = (id: string) => books.find(b => b.id === id)?.cjk ?? true
   const six = sessions.slice(0, 6)
-  // 记录入口放在标题旁（顶栏页签让位给「阅读」）
+  // The records entry sits next to the heading (the top-bar tab yields to reading)
   const head = (
     <div className="sect-h">
       <h3>近六次测定</h3>

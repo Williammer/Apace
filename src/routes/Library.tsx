@@ -9,7 +9,7 @@ import { Rail, useScrollLit } from '../components/Rail'
 const PRESETS = ['想读', '在读', '已读']
 const trunc = (s: string, n = 16) => ([...s].length > n ? [...s].slice(0, n).join('') + '…' : s)
 
-// 状态合并显示：标签与进度不打架（在读 42% / 已读 / 想读 / 自定义 标签 42%）
+// Merged status display: label and progress never fight (reading 42% / finished / want-reading / custom-label 42%)
 function statusOf(label: string | undefined, pct: number | null): string {
   if (label === '已读' || pct === 100) return '已读'
   if (label === '在读') return pct != null ? `在读 ${pct}%` : '在读'
@@ -18,7 +18,7 @@ function statusOf(label: string | undefined, pct: number | null): string {
   return `${base}${pctPart}`.trim()
 }
 
-// 行内小图标（feather 线条，currentColor 随按钮色）
+// Inline icons (feather strokes, currentColor follows the button)
 function Ico({ d, poly }: { d?: string[]; poly?: string }) {
   return (
     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2"
@@ -29,7 +29,7 @@ function Ico({ d, poly }: { d?: string[]; poly?: string }) {
   )
 }
 
-// 书库（v3-light 版式）：导入 CTA 区 + 标签筛选 + 增删改（行内编辑）
+// Library (v3-light layout): import CTA + label filters + inline edit/delete
 export function Library() {
   const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -75,7 +75,7 @@ export function Library() {
     if (ok.length) setJustImported(ok)
   }
 
-  // 与 Manage 同款：删除即时执行 + 6 秒撤销窗（闭包是书文的唯一副本，栈防顶掉）
+  // Same as Manage: delete executes immediately + a 6-second undo window (the closure holds the only copy of the book text; a stack prevents overwrites)
   async function removeBook(b: Book) {
     const recs = await db.sessions.where('book_id').equals(b.id).toArray()
     const prog = await db.progress.where('book_id').equals(b.id).toArray()
@@ -107,7 +107,7 @@ export function Library() {
     ...[...PRESETS, ...customs].map(l => ({ key: l, label: `${l} ${books.filter(b => b.label === l).length}` })),
   ]
   const shown = (filter === 'all' ? books : books.filter(b => b.label === filter))
-    // 刚读过的排前面：按进度最近更新时间置顶，没动过的按导入时间倒序
+    // Recently read first: sorted by latest progress updated_at; untouched books fall back to import time, newest first
     .map(b => ({ b, at: progresses.find(p => p.book_id === b.id)?.updated_at ?? 0 }))
     .sort((x, y) => y.at - x.at || y.b.created_at - x.b.created_at)
     .map(x => x.b)

@@ -3,10 +3,10 @@ import type { Cfg } from '../lib/cfg'
 import { MODES, unitWord } from '../lib/modes'
 import type { Session } from '../lib/session'
 
-// 涂黑模式整页常驻段数（spec 基线：整页段落常驻，渐次涂黑）
+// Paragraphs resident per blackout page (spec baseline: the whole page stays resident, progressively blacked out)
 const BLK_PAGE = 10
 
-// 训练舞台渲染 —— 由 Train 持 ref 调用，每 tick 直写 DOM，不经 React state（plan 红线 1）
+// Training-stage rendering — called by Train via ref, writes DOM directly every tick, bypassing React state (plan red line 1)
 export function renderStage(el: HTMLElement, s: Session, cfg: Cfg): void {
   el.innerHTML = ''
   if (!s.book) {
@@ -29,12 +29,12 @@ export function renderStage(el: HTMLElement, s: Session, cfg: Cfg): void {
     const page = blackoutView(s, cfg)
     el.append(page)
     fitBlkPage(el, page)
-    // 兜底：极端超长段落页仍放不下时才滚动（正常已适配无滚动条）
+    // Fallback: scroll only when an extreme overlong page still doesn't fit (normally adapted, no scrollbar)
     el.querySelector('.blkg.cur')?.scrollIntoView({ block: 'center' })
   }
 }
 
-// RSVP：ORP 关键字符钉死在舞台中轴 —— 前/后文各占一半 flex，视点永不游移
+// RSVP: the ORP key character is pinned on the stage axis — before/after text each take half the flex, the gaze never wanders
 function rsvpView(text: string): HTMLElement {
   const chars = [...text]
   const len = chars.length
@@ -45,17 +45,17 @@ function rsvpView(text: string): HTMLElement {
     h('span', { class: 'c' }, chars.slice(pi + 1).join('')))
 }
 
-// 行组闪视：整组每行全亮（多行阅读训练，行行清晰）；字号按最宽行自适防截断
+// Flash: every line of the group fully lit (multi-line reading drill, each line crisp); font size adapts to the widest line to prevent truncation
 function flashView(s: Session, cfg: Cfg, stageWidth: number): HTMLElement {
   const rows = s.steps.slice(s.idx, s.idx + cfg.lines)
   const maxChars = Math.max(...rows.map(r => [...r.s].length), 1)
-  // 全角字宽 ≈ 1em，按最宽行算安全字号（拉丁字符更窄，只松不紧）
+  // Full-width char ~= 1em; compute a safe size from the widest line (latin chars are narrower, so this only loosens)
   const fs = Math.max(12, Math.floor(Math.min(cfg.font, (stageWidth - 16) / maxChars)))
   return h('div', { class: 'stg-flash', style: `font-size:${fs}px;transform:translateY(${-cfg.lift}px)` },
     rows.map(r => h('div', { class: 'ln' }, r.s)))
 }
 
-// 涂黑页适配：整页必须放进舞台、不出滚动条 —— 先压行高（1.8→1.3），再压字号（→11px），上下各留 12px 呼吸
+// Blackout page fitting: the whole page must fit the stage with no scrollbar — squeeze line-height first (1.8→1.3), then font size (→11px), keeping 12px breathing top and bottom
 function fitBlkPage(stage: HTMLElement, page: HTMLElement): void {
   const avail = stage.clientHeight - 24
   if (avail <= 0 || page.scrollHeight <= avail) return
@@ -66,8 +66,8 @@ function fitBlkPage(stage: HTMLElement, page: HTMLElement): void {
   while (page.scrollHeight > avail && fs > 11) fs--, page.style.fontSize = `${fs}px`
 }
 
-// 涂黑：整页 BLK_PAGE 步常驻，每步一个 .blkg 组；孤行并步=组含两段 <p>（\n\n 拆回，原文不粘连）
-// 已读=组底色带（并步一整块），当前=左缘竖线一杆跨全组，未读=正常文本
+// Blackout: BLK_PAGE steps resident per page, one .blkg group per step; a merged step = the group holds two <p> (split back on \n\n, original text stays intact)
+// Done = band background on the group (merged steps become one block); current = one vertical bar spanning the whole group; upcoming = normal text
 function blackoutView(s: Session, cfg: Cfg): HTMLElement {
   const start = Math.floor(s.idx / BLK_PAGE) * BLK_PAGE
   const cur = s.idx - start

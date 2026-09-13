@@ -24,7 +24,7 @@ export const MODES: Record<Mode, { name: string; desc: string; hint: string; dai
   },
 }
 
-// 训练台配置页只列训练模式（read 是记录维度，不是可训练模式）
+// The training config page lists trainable modes only (read is a record dimension, not a trainable mode)
 export const TRAIN_MODES = ['rsvp', 'flash', 'blackout'] as const
 
 export const STATE_LABEL = { idle: '就绪', running: '训练中', paused: '已暂停', done: '已完成' } as const

@@ -24,13 +24,13 @@ export async function importFile(file: File, onProgress?: (msg: string) => void)
   return addBook({ title: title || file.name.replace(/\.\w+$/, ''), text, toc: toParaToc(text, toc) })
 }
 
-// raw 字符偏移 → 段落序号：按行扫原文，非空行即下一段（与 Reader 的 split(/\n+/) 同构）。
-// 必须换算：raw 空间含空行/双换行，与 Reader 段落起点空间有累积漂移，直接比较会错章。
+// raw character offset -> paragraph index: scan the text line by line, every non-empty line starts the next paragraph (same shape as the Reader's split(/\n+/)).
+// The conversion is mandatory: raw space includes blank/doubled newlines and drifts cumulatively against the Reader's paragraph-start space; comparing directly lands in the wrong chapter.
 function toParaToc(text: string, toc: { t: string; off: number }[] | undefined): { t: string; para: number }[] | undefined {
   if (!toc?.length) return undefined
   const out: { t: string; para: number }[] = []
   let para = -1, pos = 0
-  const starts: number[] = []  // 每段在原文中的起点
+  const starts: number[] = []  // start offset of each paragraph in the raw text
   for (const line of text.split('\n')) {
     if (line.trim()) { para++; starts[para] = pos }
     pos += line.length + 1
@@ -43,7 +43,7 @@ function toParaToc(text: string, toc: { t: string; off: number }[] | undefined):
   return out.length >= 2 ? out : undefined
 }
 
-// TXT 章节题式探测：独立成行的「第X章/回/节…」等行 → 字符偏移锚点（≥2 条才算有目录）
+// TXT heading detection: standalone 'chapter/section…' lines -> character-offset anchors (>= 2 anchors counts as a TOC)
 const CH_RE = /^(第[0-9一二三四五六七八九十百千零两]+[章回节卷部篇集]|序章|楔子|引子|尾声|终章|后记|番外|前言|自序|序)[　\s：:．.、]?.{0,28}$/
 function tocFromHeadings(text: string): { t: string; off: number }[] | undefined {
   const out: { t: string; off: number }[] = []
@@ -56,10 +56,10 @@ function tocFromHeadings(text: string): { t: string; off: number }[] | undefined
   return out.length >= 2 ? out : undefined
 }
 
-// 解析器的英文内部错误（如 pdfjs 的 "Invalid PDF structure."）不得原样漏到用户面前
+// English internal parser errors (e.g. pdfjs "Invalid PDF structure.") must never leak to users verbatim
 function friendlyError(e: unknown, ext: string): string {
   const msg = e instanceof Error ? e.message : ''
-  if (/[一-鿿]/.test(msg)) return msg // EPUB 解析器自带中文信息，保留具体原因
+  if (/[一-鿿]/.test(msg)) return msg // the EPUB parser already speaks Chinese; keep the specific reason
   const raw = e instanceof Error ? `${e.name}: ${msg}` : String(e)
   if (/Password/i.test(raw)) return '文件已加密，暂不支持带密码的文档'
   if (/Invalid PDF|Missing PDF/i.test(raw)) return '不是有效的 PDF 文件（可能已损坏）'

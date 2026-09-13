@@ -1,21 +1,21 @@
 * { box-sizing: border-box; margin: 0; padding: 0 }
 html, body { height: 100% }
 
-/* 桌面端整体 130%：等价浏览器 cmd+ 放大（zoom 与浏览器缩放同机制，字体/布局全等比缩放）。
-   视口单位按缩放前视口解析，不随 zoom 缩水 → 视口填充类规则统一除以 --z 补偿；
-   vw 宽度封顶有 px min() 兜底不受影响 */
+/* Desktop-wide 130%: the equivalent of browser cmd+ (zoom shares the browser-scaling mechanism, fonts and layout scale proportionally).
+   Viewport units resolve against the pre-zoom viewport and don't shrink with zoom -> viewport-fill rules divide by --z to compensate;
+   vw width caps have px min() fallbacks and are unaffected */
 :root { --z: 1 }
 @media (min-width: 1024px) {
   :root { --z: 1.3 }
   html { zoom: var(--z) }
-  html, body { height: auto } /* 100% 按未缩放视口解析，zoom 下会假溢出出滚动条 */
+  html, body { height: auto } /* 100% resolves against the pre-zoom viewport; under zoom it would fake-overflow into a scrollbar */
 }
 body {
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* 仓耳今楷05（app/fonts）：W03=常规作正文默认，W05=粗；W02/W04 未用到先不注册 */
+/* TsangerJinKai 05 (fonts/): W03 = regular body default, W05 = bold; W02/W04 unused, not registered */
 @font-face {
   font-family: "仓耳今楷05";
   src: url("../fonts/仓耳今楷05-W03.ttf") format("truetype");
@@ -29,25 +29,25 @@ body {
   font-display: swap;
 }
 
-/* ═══════════ 正文字体（html[data-font]，默认楷体） ═══════════ */
+/* ═══════════ Body font (html[data-font], default Kaiti) ═══════════ */
 html { --app-font: "仓耳今楷05", "Kaiti SC", "STKaiti", "KaiTi" }
 html[data-font="song"] { --app-font: "Noto Serif SC", "Songti SC", "STSong", "SimSun" }
 html[data-font="fang"] { --app-font: "STFangsong", "FangSong" }
 html[data-font="hei"] { --app-font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei" }
 
-/* ═══════════ 主题令牌：5 族 × 亮/暗（v3 原型定稿，全部过 WCAG 对比度） ═══════════
-   槽位：paper 纸底 / paper-2 抬升面(卡片) / ink 正文 / muted 次要 / hair·hair-2 发丝线
-        hue 主色(线与记号) / hue-band 色带填充 / hue-deep 强调文字 / btn-bg·btn-ink 按钮 */
+/* ═══════════ Theme tokens: 6 families x light/dark (v3 prototype round + warm, all WCAG-checked) ═══════════
+   Slots: paper base / paper-2 raised surface (cards) / ink body text / muted secondary / hair·hair-2 hairlines
+        hue accent (lines & marks) / hue-band band fill / hue-deep emphasized text / btn-bg·btn-ink buttons */
 :root {
   --serif: var(--app-font), "Songti SC", Georgia, serif;
   --sans: var(--app-font), -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
-  /* mono 链尾挂正文字体：等宽栈没有 CJK，中文若不挂会漏到系统字体 */
+  /* the mono stack ends with the body font: monospace stacks carry no CJK, Chinese would leak to the system font */
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, var(--app-font), monospace;
 }
 html[data-mode="light"] { --err: #a04040; --err-bg: #fbeaea; --err-bd: #e3b1b1 }
 html[data-mode="dark"] { --err: #e08585; --err-bg: #3a2222; --err-bd: #5a3434 }
 
-/* study 书房仪器 / 墨玉书房 */
+/* study Scholar's Study / Ink-Jade Study */
 html[data-thm="study"][data-mode="light"] {
   --paper:#f4f2ea; --paper-2:#f8f7f0; --ink:#23201a; --muted:#6b675c;
   --hair:#d8d4c8; --hair-2:#c6c1b2;
@@ -58,7 +58,7 @@ html[data-thm="study"][data-mode="dark"] {
   --hair:#5c524a; --hair-2:#665c50;
   --hue:#c8502e; --hue-band:#2e231d; --hue-deep:#e2855c; --btn-bg:#b3451f; --btn-ink:#f7f2ea;
 }
-/* obs 黄铜天文台 / 子夜天文台 */
+/* obs Brass Observatory / Midnight Observatory */
 html[data-thm="obs"][data-mode="light"] {
   --paper:#f2f3f7; --paper-2:#f7f8fb; --ink:#1e2230; --muted:#5d6478;
   --hair:#d8dbe4; --hair-2:#c3c7d5;
@@ -69,7 +69,7 @@ html[data-thm="obs"][data-mode="dark"] {
   --hair:#474f6f; --hair-2:#545d7d;
   --hue:#c9a86a; --hue-band:#262217; --hue-deep:#d9bc84; --btn-bg:#c9a86a; --btn-ink:#12100c;
 }
-/* lab 日间检验科 / 夜间检验科 */
+/* lab Daytime Laboratory / Night Laboratory */
 html[data-thm="lab"][data-mode="light"] {
   --paper:#fcfcfa; --paper-2:#fdfdfb; --ink:#1a1d1e; --muted:#5b6467;
   --hair:#e0e4e3; --hair-2:#c9d0cf;
@@ -80,7 +80,7 @@ html[data-thm="lab"][data-mode="dark"] {
   --hair:#49515b; --hair-2:#565f68;
   --hue:#4fa8b8; --hue-band:#16323a; --hue-deep:#6fc0cf; --btn-bg:#4fa8b8; --btn-ink:#12100c;
 }
-/* room 印样间 / 暗房 */
+/* room Proofing Room / Darkroom */
 html[data-thm="room"][data-mode="light"] {
   --paper:#f8f6f4; --paper-2:#fbfaf8; --ink:#211d1c; --muted:#6b6461;
   --hair:#ded9d4; --hair-2:#cbc4bd;
@@ -91,7 +91,7 @@ html[data-thm="room"][data-mode="dark"] {
   --hair:#554c49; --hair-2:#655a56;
   --hue:#c24434; --hue-band:#2c1a16; --hue-deep:#dd7a63; --btn-bg:#c24434; --btn-ink:#f7f2ea;
 }
-/* lamp 白日窗边 / 灯下 */
+/* lamp Daylight Windowsill / Under the Lamp */
 html[data-thm="lamp"][data-mode="light"] {
   --paper:#faf6ec; --paper-2:#fdfaf1; --ink:#262016; --muted:#6e6353;
   --hair:#e4dcc9; --hair-2:#d1c6ac;
@@ -102,12 +102,12 @@ html[data-thm="lamp"][data-mode="dark"] {
   --hair:#584c3d; --hair-2:#67593f;
   --hue:#e6c689; --hue-band:#2a2318; --hue-deep:#eed3a4; --btn-bg:#e6c689; --btn-ink:#141009;
 }
-/* 灯下·暗：灯罩锥形光池只罩顶部（无正文小字区），正文回到纯纸底 */
+/* lamp dark: the lampshade's cone of light covers only the top (no small text there); the body returns to pure paper */
 html[data-thm="lamp"][data-mode="dark"] body {
   background: radial-gradient(120% 460px at 50% 0, #3a2c15 0%, #241b0d 55%, var(--paper) 100%);
 }
-/* warm 暖纸久读 / 暖夜低蓝 —— 科学护眼主题：亮=正极性暖米纸+柔墨(11.3:1,避开 21:1 过冲)
-   暗=#17 级暖深灰非纯黑+暖白字(12.2:1,防晕光)+琥珀低蓝主色(暗色去饱和,Material 暗色指南) */
+/* warm Warm Paper / Warm Night — science-based eye-comfort family: light = positive-polarity warm cream + soft ink (11.3:1, avoiding the 21:1 overshoot);
+   dark = #17-grade warm gray (not pure black) + warm-white text (12.2:1, halation-safe) + amber low-blue accent (desaturated per Material dark guidance) */
 html[data-thm="warm"][data-mode="light"] {
   --paper:#f6f2e9; --paper-2:#faf7f0; --ink:#37332b; --muted:#57503f;
   --hair:#dcd4c4; --hair-2:#cbc1ac;
@@ -127,10 +127,10 @@ button { font: inherit; color: inherit }
 #root { min-height: calc(100vh / var(--z)) }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums }
 
-/* ===== 可达性基础（critique P0）：键盘焦点可见 + 读屏辅助类 ===== */
+/* ===== Accessibility basics (critique P0): visible keyboard focus + screen-reader helper class ===== */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
 
-/* ===== 顶栏：衬线品牌 + 明暗速切 + 主题入口（v3 设计语言） ===== */
+/* ===== Top bar: serif brand + light/dark quick-flip + theme entry (v3 design language) ===== */
 .vc-top { width: min(560px, 94vw); display: flex; align-items: baseline; gap: 12px; padding: 26px 0 14px; border-bottom: 1px solid var(--hair); margin-bottom: 8px; flex-wrap: wrap }
 .vc-top .brand { font-family: var(--serif); font-size: 21px; font-weight: 600; letter-spacing: -.01em }
 .vc-top .acts { margin-left: auto; display: flex; gap: 8px; align-self: center }
@@ -138,11 +138,11 @@ button { font: inherit; color: inherit }
 .vc-top .acts button:hover { color: var(--hue-deep); border-color: var(--hue) }
 .vc-top .acts button[aria-pressed="true"], .vc-top .acts button[aria-expanded="true"] { background: var(--hue-band); color: var(--hue-deep); border-color: var(--hue-deep); font-weight: 600 }
 
-/* ===== 训练舞台（RSVP / 行组 / 涂黑共用，ref 直写） ===== */
+/* ===== Training stage (shared by RSVP / flash / blackout, written via refs) ===== */
 .stg { width: 100%; align-self: stretch; display: flex; text-align: center; line-height: 1.6; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent }
 .stg::-webkit-scrollbar { width: 4px }
 .stg::-webkit-scrollbar-thumb { background: var(--hair-2); border-radius: 99px }
-.stg > * { margin: auto } /* 短内容垂直居中；涂黑真书超高时转为可滚动（critique P0） */
+.stg > * { margin: auto } /* short content centers vertically; an overlong real-book blackout page turns scrollable (critique P0) */
 .stg .w { position: relative; display: flex; width: 100%; font-weight: 700; letter-spacing: .02em; color: var(--ink) }
 .stg .w .a, .stg .w .c { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .stg .w .a { text-align: right }
@@ -159,14 +159,14 @@ button { font: inherit; color: inherit }
 .stg-blkpage .blkg.todo .blk { color: var(--ink); opacity: .92 }
 .stg-blkpage .blkg.cur { position: relative }
 .stg-blkpage .blkg.cur .blk { color: var(--ink) }
-/* 当前步竖线：负空间悬浮，不占布局、不挤压文字；并步时一杆跨全组 */
+/* Current-step bar: floats in negative space, takes no layout, never squeezes text; spans the whole group on merged steps */
 .stg-blkpage .blkg.cur::before { content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--hue) }
-/* 已读步：色带底挂组上（并步=一整块），段内原文本透明 —— 真文行高/换行逐像素不变 */
+/* Done step: band background on the group (merged steps form one block), in-group text transparent — line-height/wrapping pixel-identical to real text */
 .stg-blkpage .blkg.done { background: var(--hue-band); border-radius: .35em }
 .stg-blkpage .blkg.done .blk { color: transparent; user-select: none }
 .stg .hint { color: var(--muted); font-size: 15px; font-weight: 400 }
 
-/* ===== Flow 流程（原型变体 C 骨架 × v3 书房仪器皮肤） ===== */
+/* ===== Flow (prototype variant C skeleton x v3 study-instrument skin) ===== */
 .vc-root {
   min-height: calc(100vh / var(--z));
   color: var(--ink);
@@ -218,13 +218,13 @@ button { font: inherit; color: inherit }
 .vc-zone .edge.l { left: 0 }
 .vc-zone .edge.r { right: 0 }
 
-/* 训练暂停态：vtop「配置」按钮 + 下拉面板（复用 rd-cfg 视觉） */
+/* Training pause state: vtop config button + dropdown panel (reuses rd-cfg visuals) */
 .vc-train .tcfgwrap { position: relative; margin-left: 12px }
 .vc-train .cfgbtn { border: 1px solid var(--hair-2); background: none; border-radius: 3px; padding: 2px 8px; font-size: 11px; line-height: 1.4; color: var(--hue-deep); cursor: pointer }
 .vc-train .cfgbtn[aria-expanded="true"] { background: var(--hue-band); border-color: var(--hue-deep); font-weight: 600 }
 .vc-train .tcfg { top: calc(100% + 10px); right: 0; width: min(300px, 92vw) }
 .vc-train .tcfg .vc-steprow { padding: 3px 0 }
-/* 暂停/继续信号层：暂停=浅色大 ⏸ 常驻；继续= ▶ 放大渐出一次（pointer-events 穿透，点击仍归中央翻牌区） */
+/* Pause/resume signal layer: paused = a large faint ⏸ persists; resume = one ▶ pop-and-fade (pointer-events pass through; clicks still belong to the central flip zone) */
 .pzmark, .plpop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none }
 .pzmark svg { width: min(38vw, 180px); height: min(38vw, 180px); fill: color-mix(in srgb, var(--hue) 42%, transparent); animation: sr-fadein .18s ease-out }
 .plpop svg { width: min(30vw, 140px); height: min(30vw, 140px); fill: color-mix(in srgb, var(--hue) 62%, transparent); animation: sr-playpop .5s cubic-bezier(.2, .7, .3, 1) forwards }
@@ -261,14 +261,14 @@ button { font: inherit; color: inherit }
 .vc-imp-row span { font-size: 11.5px; color: var(--muted) }
 .vc-imp-row .go { color: var(--hue-deep); font-weight: 700; font-size: 13.5px; white-space: nowrap }
 
-/* ===== 今日继续 ===== */
+/* ===== Continue today ===== */
 .vc-continue .vc-cont-row { display: flex; align-items: center; gap: 12px; justify-content: space-between }
 .vc-continue b { display: block; font-family: var(--serif); font-size: 15px; margin-bottom: 4px }
 .vc-continue span { font-size: 12px; color: var(--muted) }
 .vc-go-sm { border: 0; border-radius: 3px; background: var(--btn-bg); color: var(--btn-ink); font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 11px 16px; white-space: nowrap }
 .vc-go-sm:hover { filter: brightness(.93) }
 
-/* ===== 主题选择（Home 顶栏入口；v3 设计语言：纸面卡 + 发丝线 + 族谱行） ===== */
+/* ===== Theme picker (top-bar entry; v3 design language: paper card + hairlines + family rows) ===== */
 .tp-scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 32%, transparent); z-index: 60; display: flex; align-items: flex-end; justify-content: center }
 @media (min-width: 560px) { .tp-scrim { align-items: center } }
 .tp-sheet { background: var(--paper); border: 1px solid var(--hair-2); border-radius: 8px 8px 0 0; width: min(500px, 100vw); max-height: calc(86dvh / var(--z)); overflow-y: auto; padding: 20px 20px 26px }
@@ -283,7 +283,7 @@ button { font: inherit; color: inherit }
 .tp-seg button:last-child { border-right: 0; border-radius: 0 2px 2px 0 }
 .tp-seg button.on { background: var(--hue-band); color: var(--hue-deep); font-weight: 600 }
 
-/* 正文字体选择（小胶囊一行排开，各自用自身字体预览） */
+/* Body-font picker (small capsules in one row, each previewing in its own font) */
 .tp-fonts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px }
 .tp-fonts button { padding: 5px 13px; font-size: 13px; color: var(--muted); background: none; border: 1px solid var(--hair-2); border-radius: 99px; cursor: pointer; transition: border-color .15s, background .15s, color .15s }
 .tp-fonts button:hover { border-color: var(--hue); color: var(--hue-deep) }
@@ -302,7 +302,7 @@ button { font: inherit; color: inherit }
 .tp-fam .sw i.dk::after { background: var(--sw-hue-d, #c8502e) }
 .tp-fam .mark { color: var(--hue-deep); font-family: var(--mono); font-size: 11px; min-width: 18px; text-align: right }
 
-/* ═══════════ 左缘纵向位置轨（v2-01：≥880px 出现，rail 页左让 56px） ═══════════ */
+/* ═══════════ Left-edge position rail (v2-01: appears at >=880px, rail pages yield 56px on the left) ═══════════ */
 .rail { display: none }
 @media (min-width: 880px) {
   .rail { display: flex; position: fixed; left: 0; top: 0; bottom: 0; width: 56px; flex-direction: column; align-items: center; border-right: 1px solid var(--hair); background: var(--paper); z-index: 5 }
@@ -316,13 +316,13 @@ button { font: inherit; color: inherit }
   .rail-on { padding-left: 56px }
 }
 
-/* ===== 顶栏页签（v3：训练台 / 书库 / 阅读） ===== */
+/* ===== Top-bar tabs (v3: training desk / library / reading) ===== */
 .toptabs { display: flex; gap: 2px; align-self: center }
 .toptabs button { padding: 5px 12px; font-size: 13px; color: var(--muted); border-radius: 3px; background: none; cursor: pointer }
 .toptabs button:hover { color: var(--hue-deep) }
 .toptabs button[aria-current="page"] { color: var(--hue-deep); background: var(--hue-band) }
 
-/* ===== 今日处方卡（v3 rx 版式：衬线题 + 读数 + 主行动） ===== */
+/* ===== Today's plan card (v3 rx layout: serif heading + readouts + primary action) ===== */
 .rx { background: var(--paper-2); border: 1px solid var(--hair-2); border-radius: 4px; padding: 24px 24px 20px; width: min(560px, 94vw); margin-top: 14px }
 .rx h2 { font-family: var(--serif); font-size: 22px; margin-bottom: 2px; letter-spacing: -.01em }
 .rx .sub { color: var(--muted); font-size: 12.5px }
@@ -332,7 +332,7 @@ button { font: inherit; color: inherit }
 .rx .go { margin-left: auto }
 .rx .go .vc-go { margin-top: 0; width: auto; padding: 13px 28px }
 
-/* ===== 区块通用 + 材料（v3 mats） ===== */
+/* ===== Shared blocks + materials (v3 mats) ===== */
 .vc-sect { width: min(560px, 94vw); margin-top: 28px }
 .vc-sect h3 { font-size: 14px; margin-bottom: 10px }
 .vc-sect .note { font-size: 11px; color: var(--muted); margin-top: 6px }
@@ -348,13 +348,13 @@ button { font: inherit; color: inherit }
 .mats-more button:hover span { border-bottom-color: var(--hair-2) }
 .mats-more button i { font-style: normal }
 
-/* 标题行 + 旁挂小链接（近六次测定 / 全部记录） */
+/* Heading row + side link (last six sessions / all records) */
 .sect-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px }
 .sect-h h3 { margin-bottom: 0 }
 .more-link { border: 0; background: none; padding: 0; font-size: 12px; color: var(--muted); cursor: pointer; transition: color .15s }
 .more-link:hover { color: var(--hue-deep) }
 
-/* ===== 近六次测定表（v3 tb）：☀/☾ 记号 + 区间条 + 判定 ===== */
+/* ===== Last-six-sessions table (v3 tb): sun/moon marks + zone bar + verdict ===== */
 .tb { width: 100%; border-collapse: collapse; font-size: 12px }
 .tb th { font-weight: 500; color: var(--muted); text-align: left; font-size: 11px; padding: 0 8px 8px 0; border-bottom: 1px solid var(--hair-2); white-space: nowrap }
 .tb td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--hair); white-space: nowrap; color: var(--ink) }
@@ -368,7 +368,7 @@ button { font: inherit; color: inherit }
 .jd { color: var(--muted) }
 .jd.ok { color: var(--hue-deep) }
 
-/* ===== 趋势图（v3 trend：双序列记号区分——亮实线实点 / 暗虚线空点） ===== */
+/* ===== Trend chart (v3 trend: dual series by mark — light solid/filled, dark dashed/hollow) ===== */
 .dimsrow { display: flex; align-items: center; gap: 12px; margin-top: 16px }
 .dims { display: flex; border: 1px solid var(--hair-2); border-radius: 3px; overflow: hidden }
 .dims button { padding: 5px 13px; font-size: 12px; color: var(--muted); background: none; border-right: 1px solid var(--hair); cursor: pointer }
@@ -385,7 +385,7 @@ button { font: inherit; color: inherit }
 .trend .dt-l { fill: var(--hue) }
 .trend .dt-d { fill: var(--paper); stroke: var(--hue); stroke-width: 1.5 }
 
-/* ===== 书库（v3 library：导入 CTA + 标签 + 书行） ===== */
+/* ===== Library (v3 library: import CTA + labels + book rows) ===== */
 .lib-imp { width: min(560px, 94vw); margin-top: 14px; border: 2px dashed var(--hair-2); border-radius: 6px; padding: 32px 20px; text-align: center; cursor: pointer; background: var(--paper-2) }
 .lib-imp b { font-family: var(--serif); font-size: 17px; display: block; margin-bottom: 6px }
 .lib-imp .sub { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 10px }
@@ -414,7 +414,7 @@ button { font: inherit; color: inherit }
 .book.edit .acts .ghost { background: none; color: var(--muted); border: 1px solid var(--hair-2); border-radius: 3px; padding: 8px 12px; cursor: pointer; font-size: 12.5px }
 @media (max-width: 560px) { .book { flex-wrap: wrap } .book .acts { margin-left: auto } .book.edit { grid-template-columns: 1fr } }
 
-/* ===== 日常阅读（v2-01 s-reader：衬线正文 + 工具行 + 伴读浮层） ===== */
+/* ===== Daily reading (v2-01 s-reader: serif body + tool row + companion overlay) ===== */
 .rd .rtools { display: flex; align-items: baseline; gap: 12px; width: min(720px, 94vw); padding: 14px 0 14px; border-bottom: 1px solid var(--hair); margin-bottom: 26px; flex-wrap: wrap }
 .rd .rtools .t { font-family: var(--serif); font-size: 17px }
 .rd .rtools .by { font-size: 11.5px; color: var(--muted) }
@@ -452,7 +452,7 @@ button { font: inherit; color: inherit }
   @keyframes rp-up { from { transform: translateY(30px); opacity: 0 } to { transform: none; opacity: 1 } }
 }
 
-/* ===== 理解测验（v2-01 s-quiz：逐题作答 → 原文解析 → 圆点得分） ===== */
+/* ===== Comprehension quiz (v2-01 s-quiz: answer -> original-sentence reveal -> dot score) ===== */
 .vc-quizzone { border-top: 1px solid var(--hair); margin-top: 18px; padding-top: 4px; text-align: center }
 .vc-comp { font-size: 22px; color: var(--hue-deep); margin: 10px 0 }
 .qz { text-align: left; margin-top: 12px }
@@ -477,12 +477,12 @@ button { font: inherit; color: inherit }
 .qz-dots i.miss { background: none; border: 1.5px solid var(--hue) }
 .qz-note { font-size: 11px; color: var(--muted); margin-top: 8px }
 
-/* ===== 阅读页固顶 + 目录锚 + 版面设置（Round D） ===== */
-/* 固顶：页签栏与工具行（计时阅读所在）滚动阅读时钉在视口顶 */
+/* ===== Reader sticky top + TOC anchors + layout settings (Round D) ===== */
+/* Sticky top: the tab bar and tool row (where timed reading lives) pin to the viewport top while scrolling */
 .rd .rd-top { position: sticky; top: 0; z-index: 8; width: 100%; display: flex; flex-direction: column; align-items: center; background: var(--paper); padding-bottom: 24px }
 .rd .rd-top .rtools { margin-bottom: 0 }
 
-/* 版面设置弹层（Aa）：行高 / 字号 / 页宽 */
+/* Layout popover (Aa): line-height / font size / page width */
 .rd-cfgwrap { position: relative; display: inline-flex }
 .rd-cfg { position: absolute; top: calc(100% + 10px); right: 0; width: min(250px, 86vw); background: var(--paper-2); border: 1px solid var(--hair-2); border-radius: 4px; padding: 14px 16px; z-index: 20; box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent) }
 .rd-cfg h4 { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .14em; margin-bottom: 10px }
@@ -493,7 +493,7 @@ button { font: inherit; color: inherit }
 .rd-cfg .ctr button:hover { border-color: var(--hue); background: var(--hue-band) }
 .rd-cfg .ctr b { font-size: 11.5px; min-width: 46px; text-align: center; color: var(--ink); font-weight: 500 }
 
-/* 左侧目录锚：≥1200px 且书带目录（has-toc）时出现，随滚动高亮当前章 */
+/* Left TOC anchors: appear at >=1200px when the book has a TOC (has-toc); the current chapter highlights as you scroll */
 .rd-toc { display: none }
 @media (min-width: 1200px) {
   .rd.has-toc .rd-toc {
@@ -503,13 +503,13 @@ button { font: inherit; color: inherit }
   .rd-toc button { display: block; width: 100%; text-align: left; border: 0; border-left: 2px solid transparent; background: none; color: var(--muted); font-size: 12px; line-height: 1.6; padding: 5px 4px 5px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
   .rd-toc button:hover { color: var(--hue-deep) }
   .rd-toc button.on { color: var(--hue-deep); border-left-color: var(--hue); font-weight: 600 }
-  .rd.has-toc { padding-left: 232px }  /* 56(rail) + 176(目录列) */
+  .rd.has-toc { padding-left: 232px }  /* 56 (rail) + 176 (TOC column) */
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
 
-/* 窄屏顶栏一行化：品牌/页签/明暗主题全部同行（约 330px @375 视口）。
-   置于文件尾：同特异性下赢过上方 .toptabs button 基础规则的级联；再窄的视口由 flex-wrap 兜底 */
+/* Narrow-viewport top bar on one row: brand / tabs / theme buttons all inline (~330px at a 375px viewport).
+   Placed at end of file: at equal specificity it wins the cascade over the .toptabs button base rule above; narrower viewports fall back to flex-wrap */
 @media (max-width: 640px) {
   .vc-top { gap: 8px }
   .vc-top .brand { font-size: 17px }

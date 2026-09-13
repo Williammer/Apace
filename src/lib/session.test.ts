@@ -6,26 +6,26 @@ import { unitLen } from './units'
 const TEXT = '第一段落内容在这里。第二句继续测试一下。\n\nSecond paragraph with several english words for testing chunking.'
 
 describe('buildSteps', () => {
-  it('rsvp 按 chunk 打包，单位总量守恒', () => {
+  it('rsvp packs by chunk size, total units conserved', () => {
     const steps = buildSteps(TEXT, { ...DEFAULT_CFG, mode: 'rsvp', chunk: 3 })
     expect(steps.reduce((n, s) => n + s.u, 0)).toBe(unitLen(TEXT))
   })
-  it('flash 行宽 = perLine', () => {
+  it('flash line width = perLine', () => {
     const steps = buildSteps(TEXT, { ...DEFAULT_CFG, mode: 'flash', perLine: 4 })
     expect(steps.every(s => s.u >= 1 && s.u <= 4)).toBe(true)
   })
-  it('blackout 步 = 段', () => {
+  it('blackout steps = paragraphs', () => {
     const steps = buildSteps(TEXT, { ...DEFAULT_CFG, mode: 'blackout' })
     expect(steps.length).toBeGreaterThanOrEqual(2)
   })
 })
 
-describe('nextIdx（行组整组切换，spec 基线）', () => {
-  it('flash 一次跳一整组', () => {
+describe('nextIdx (flash flips a whole group, spec baseline)', () => {
+  it('flash jumps one full group per tick', () => {
     expect(nextIdx('flash', 0, 3)).toBe(3)
     expect(nextIdx('flash', 2, 2)).toBe(4)
   })
-  it('rsvp / blackout 每次一步', () => {
+  it('rsvp / blackout advance one step', () => {
     expect(nextIdx('rsvp', 0, 3)).toBe(1)
     expect(nextIdx('blackout', 5, 3)).toBe(6)
   })
@@ -33,43 +33,43 @@ describe('nextIdx（行组整组切换，spec 基线）', () => {
 
 describe('stepDelayMs', () => {
   const step = { s: 'x', u: 2 }
-  it('rsvp：单位数摊入间隔，下限 40ms', () => {
+  it('rsvp: units spread into the interval, floor 40ms', () => {
     expect(stepDelayMs(step, { ...DEFAULT_CFG, mode: 'rsvp', wpm: 600 })).toBe(200)
     expect(stepDelayMs({ s: 'x', u: 1 }, { ...DEFAULT_CFG, mode: 'rsvp', wpm: 600 })).toBe(100)
   })
-  it('flash：秒/行 × 同屏行数', () => {
+  it('flash: seconds-per-line x visible lines', () => {
     expect(stepDelayMs(step, { ...DEFAULT_CFG, mode: 'flash', secPerLine: 0.5, lines: 3 })).toBe(1500)
   })
-  it('blackout：切换间隔', () => {
+  it('blackout: fixed exposure', () => {
     expect(stepDelayMs(step, { ...DEFAULT_CFG, mode: 'blackout', exposure: 2 })).toBe(2000)
   })
 })
 
-describe('idxForOffset（单位偏移 ↔ step 互转）', () => {
-  it('找最大 i 使 prefix[i] <= offset', () => {
+describe('idxForOffset (unit offset <-> step index)', () => {
+  it('finds the largest i with prefix[i] <= offset', () => {
     const prefix = [0, 3, 7, 10]
     expect(idxForOffset(prefix, 0)).toBe(0)
     expect(idxForOffset(prefix, 3)).toBe(1)
     expect(idxForOffset(prefix, 9)).toBe(2)
     expect(idxForOffset(prefix, 10)).toBe(3)
   })
-  it('跨配置续读：偏移落回包含它的步（红线 2；lineify 行不跨段后边界按段内重排）', () => {
+  it('cross-config resume: an offset lands on the step containing it (red line 2; lineify repacks boundaries per paragraph)', () => {
     const book = { id: 'b', title: 't', text: TEXT, cjk: true }
     const s = new Session(DEFAULT_CFG)
-    // perLine 4：段内前缀 0,4,...,20（段一）+ 24,28（段二），28 恰为步界
+    // perLine 4: in-paragraph prefixes 0,4,...,20 (para 1) + 24,28 (para 2) — 28 lands exactly on a boundary
     s.prepare(book, { ...DEFAULT_CFG, mode: 'flash', perLine: 4 })
     s.seek(28)
     expect(s.unitOffset()).toBe(28)
-    // perLine 7：段内重排后前缀 0,7,14,20,27,29，28 落在 [27,29) 步内 → 从 27 恢复，不丢位置
+    // perLine 7: repacked prefixes 0,7,14,20,27,29 — 28 falls inside the step [27,29) -> resumes from 27, no position lost
     s.prepare(book, { ...DEFAULT_CFG, mode: 'flash', perLine: 7 })
     s.seek(28)
-    expect(s.unitOffset()).toBeGreaterThanOrEqual(22) // 误差不超过一步（≤ perLine）
+    expect(s.unitOffset()).toBeGreaterThanOrEqual(22) // drift is at most one step (<= perLine)
     expect(s.unitOffset()).toBeLessThanOrEqual(28)
   })
 })
 
-describe('Session 状态机', () => {
-  it('skip 到末尾即完成', () => {
+describe('Session state machine', () => {
+  it('skipping to the end finishes the session', () => {
     const book = { id: 'b', title: 't', text: TEXT, cjk: true }
     const s = new Session({ ...DEFAULT_CFG, mode: 'rsvp', chunk: 2 })
     s.prepare(book, s.cfg)

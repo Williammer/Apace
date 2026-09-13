@@ -5,7 +5,7 @@ import { applyTheme, loadTheme, watchSystem } from './lib/theme'
 import { applyFont, loadFont } from './lib/fonts'
 import './index.css'
 
-// 渲染前先落主题与字体令牌，避免首屏白闪/错字体（默认 study · 跟随系统 · 楷体）
+// Apply theme and font tokens before render to avoid a first-paint flash / wrong font (default: study · follow system · Kaiti)
 applyTheme(loadTheme())
 applyFont(loadFont())
 watchSystem(() => applyTheme(loadTheme()))

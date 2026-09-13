@@ -9,14 +9,14 @@ const trunc = (s: string, n = 14) => ([...s].length > n ? [...s].slice(0, n).joi
 const fmtAt = (ms: number) =>
   new Date(ms).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 
-// 记录页：训练/伴读历史（书的增删改在书库）
+// Records page: training / companion-reading history (book CRUD lives in the library)
 export function Manage() {
   const navigate = useNavigate()
   const books = useLiveQuery(() => db.books.toArray(), [], [] as Book[])
   const sessions = useLiveQuery(() => db.sessions.orderBy('finished_at').reverse().toArray(), [], [] as SessionRec[])
   const bookTitle = (id: string) => books.find(b => b.id === id)?.title ?? '（已删除）'
 
-  // 删除安全：即时执行 + 6 秒撤销窗口，优于打断式二次确认
+  // Delete safety: immediate execution + a 6-second undo window beats an interrupting confirmation dialog
   const [undos, setUndos] = useState<{ label: string; restore: () => void }[]>([])
   useEffect(() => {
     if (!undos.length) return

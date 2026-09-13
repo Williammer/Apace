@@ -1,4 +1,4 @@
-// 极简 DOM 助手（训练舞台走 ref 直写，不经 React —— 见 plan 红线 1）
+// Minimal DOM helper (the training stage renders via direct ref writes, bypassing React — plan red line 1)
 type Props = Record<string, unknown>
 
 export function h(tag: string, props?: Props | null, ...kids: unknown[]): HTMLElement {

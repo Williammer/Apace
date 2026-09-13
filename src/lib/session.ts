@@ -4,9 +4,9 @@ import { loadCfg, type Cfg, type Mode } from './cfg'
 export interface Step { s: string; u: number }
 export type SessionState = 'idle' | 'running' | 'paused' | 'done'
 
-// ---- 纯函数核心（可测）：步进构造 / 推进 / 时延 / 偏移映射 ----
+// ---- Pure-function core (testable): step construction / advance / timing / offset mapping ----
 
-// cpl：涂黑每行容量（em 宽），>0 时孤行段并入下一段（mergeThin）
+// cpl: blackout line capacity in em widths; > 0 enables one-liner merging (mergeThin)
 export function buildSteps(text: string, cfg: Cfg, cpl = 0): Step[] {
   if (cfg.mode === 'blackout') {
     const blocks = mergeThin(blockify(text), cpl)
@@ -16,7 +16,7 @@ export function buildSteps(text: string, cfg: Cfg, cpl = 0): Step[] {
   return chunkify(toUnits(text), cfg.chunk)
 }
 
-// 行组闪视：当前显示的整组一起切换（spec 基线：jump = lines）
+// Flash mode: the whole visible group flips at once (spec baseline: jump = lines)
 export function nextIdx(mode: Mode, idx: number, lines: number): number {
   return mode === 'flash' ? idx + Math.max(1, lines) : idx + 1
 }
@@ -27,7 +27,7 @@ export function stepDelayMs(step: Step, cfg: Cfg): number {
   return cfg.exposure * 1000
 }
 
-// 前缀和中找最大 i 使 prefix[i] <= offset —— 单位偏移（跨配置不变量）映射回 step 空间
+// Largest i with prefix[i] <= offset over the prefix sums — maps the unit offset (cross-config invariant) back to step space
 export function idxForOffset(prefix: number[], offset: number): number {
   let lo = 0
   let hi = prefix.length - 1
@@ -39,13 +39,13 @@ export function idxForOffset(prefix: number[], offset: number): number {
   return lo
 }
 
-// ---- 会话状态机（模块级单例，跨路由存活） ----
+// ---- Session state machine (module-level singleton, survives route changes) ----
 
 export class Session {
   book: { id: string; title: string; text: string; cjk: boolean } | null = null
   cfg: Cfg
   mode: Mode = 'rsvp'
-  cpl = 0        // 涂黑每行容量：restart 复用，并步不因再来一遍而丢失
+  cpl = 0        // blackout line capacity: reused on restart so merging survives a re-run
   steps: Step[] = []
   prefix: number[] = [0]
   idx = 0
@@ -124,7 +124,7 @@ export class Session {
     this.begin()
   }
 
-  // 暂停中改配置：以单位偏移为锚重建步进（行宽/并步等结构变化安全），累计用时保留，状态回暂停
+  // Reconfigure while paused: rebuild steps anchored at the unit offset (safe under line-width/merge changes); keep elapsed time, return to paused
   reconfig(cfg: Cfg, cpl = this.cpl): void {
     if (!this.book) return
     const off = this.unitOffset()

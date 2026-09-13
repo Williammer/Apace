@@ -3,7 +3,7 @@ import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { FAMS, resolvedMode, useTheme, type ThemeFam, type ThemeMode } from '../lib/theme'
 import { FONTS, loadFont, setFont } from '../lib/fonts'
 
-// 族谱小样：亮色主色 / 暗纸 / 暗主色（与 index.css 令牌同源，仅用于选择器色板）
+// Family swatches: light hue / dark paper / dark hue (same source as the index.css tokens, used only by the picker)
 const SWATCH: Record<ThemeFam, { lt: string; dkPaper: string; dkHue: string }> = {
   study: { lt: '#1d5c50', dkPaper: '#191613', dkHue: '#c8502e' },
   obs: { lt: '#6f5a20', dkPaper: '#0d1020', dkHue: '#c9a86a' },
@@ -19,7 +19,7 @@ const TABS = [
   { to: '/library', label: '书籍库' },
 ] as const
 
-// 顶栏（v3 版式）：品牌 + 页签 + 主题速切/选择
+// Top bar (v3 layout): brand + tabs + theme quick-flip/picker
 export function TopBar() {
   const navigate = useNavigate()
   const path = useRouterState({ select: s => s.location.pathname })

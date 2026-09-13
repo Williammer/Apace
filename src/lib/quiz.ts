@@ -1,10 +1,10 @@
-// 本地理解测验生成 —— 词句回忆（cloze）：从原文取句、挖掉一个实词、同书取样做干扰项。
-// 答案键永远是原文本身，不需要 AI 也能客观判分；正式版可换 AI 出题。
+// Local comprehension-quiz generation — word/phrase recall (cloze): take a sentence from the text, blank one content word, distractors sampled from the same book.
+// The answer key is always the original text, so scoring is objective without AI; the production version may swap in AI-generated questions.
 
 export interface QuizQ { q: string; opts: string[]; ok: number; why: string }
 
 export const CJK_STOP = /[的了是在和与就也都而且被把个什么这那么因为所以如果但还又再便却只是不没很像更为]/
-// ⺀-鿿 区段内含全角标点（。，、等），run 里带标点的不配做「词」
+// The CJK range also contains full-width punctuation (。，、 etc.); runs containing punctuation don't qualify as words
 export const CJK_PUNCT = /[。、，！？；：·…—―“”‘’（）《》〈〉【】〔〕]/
 export const LAT_STOP = new Set([
   'that', 'with', 'this', 'from', 'have', 'they', 'been', 'were', 'which', 'their', 'would',
@@ -23,7 +23,7 @@ const shuffle = <T>(a: T[]): T[] => {
 
 const blank = (n: number) => '＿'.repeat(Math.max(2, n))
 
-// 中文的「词」近似：标点/空白切出的 2–4 字连串（不含虚词字、不含标点）
+// Approximation of a Chinese "word": a 2–4 char run cut by punctuation/whitespace (no function-word chars, no punctuation)
 function cjkRuns(s: string): string[] {
   return (s.match(/[⺀-鿿豈-﫿぀-ヿ가-힯]{2,4}/g) || []).filter(w => !CJK_STOP.test(w) && !CJK_PUNCT.test(w))
 }

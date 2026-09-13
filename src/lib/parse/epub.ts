@@ -2,8 +2,8 @@ import JSZip from 'jszip'
 
 type TocEntry = { t: string; off: number }
 
-// EPUB → 纯文本 + 目录锚点：JSZip 手写 OPF/spine 解析（不用 epub.js）
-// toc.off = 该 spine 文件在最终拼接文本中的起始字符偏移（Reader 侧按「最后一段起点 ≤ off」落段）
+// EPUB -> plain text + TOC anchors: hand-written OPF/spine parsing with JSZip (no epub.js)
+// toc.off = the spine file's start character offset in the final concatenated text (the Reader lands on the last paragraph whose start <= off)
 export async function parseEpub(buf: ArrayBuffer, onProgress?: (msg: string) => void): Promise<{ text: string; title: string | null; toc?: TocEntry[] }> {
   const zip = await JSZip.loadAsync(buf)
   onProgress?.('解析 EPUB 目录…')
@@ -30,7 +30,7 @@ export async function parseEpub(buf: ArrayBuffer, onProgress?: (msg: string) => 
     decodeURIComponent(new URL(href, 'file:///' + fromDir).pathname.slice(1)).replace(/^\.\//, '')
 
   const parts: string[] = []
-  const partOff = new Map<string, number>()  // 规范化路径 → 拼接文本中的偏移
+  const partOff = new Map<string, number>()  // normalized path -> offset in the concatenated text
   let acc = 0
   let n = 0
   for (const href of spine) {
@@ -50,7 +50,7 @@ export async function parseEpub(buf: ArrayBuffer, onProgress?: (msg: string) => 
   }
   const text = parts.join('\n\n')
 
-  // 目录：EPUB3 nav 页（manifest properties 含 nav）优先，EPUB2 NCX 兜底
+  // TOC: EPUB3 nav page (manifest properties includes nav) first, EPUB2 NCX as fallback
   let toc: TocEntry[] | undefined
   const navItem = [...man.values()].find(m => /\bnav\b/.test(m.properties))
   if (navItem?.href) {
@@ -84,7 +84,7 @@ export async function parseEpub(buf: ArrayBuffer, onProgress?: (msg: string) => 
   return { text, title: titleEl?.textContent?.trim() || null, toc }
 }
 
-// href → spine 偏移查表；过滤空标题/未命中项与同偏移重复（封面页等多个锚点指向同一文件）
+// href -> spine offset lookup; filters empty titles / misses / duplicate offsets (cover pages etc. pointing at the same file)
 function pickAnchors(items: { t: string; href: string }[], partOff: Map<string, number>): TocEntry[] | undefined {
   const out: TocEntry[] = []
   const seen = new Set<number>()
@@ -98,7 +98,7 @@ function pickAnchors(items: { t: string; href: string }[], partOff: Map<string, 
   return out.length >= 2 ? out : undefined
 }
 
-// XHTML → 纯文本（块级元素产生换行）
+// XHTML -> plain text (block-level elements produce line breaks)
 function xtext(el: Element, out: string[]): void {
   for (const n of Array.from(el.childNodes)) {
     if (n.nodeType === 3) { out.push(n.nodeValue ?? ''); continue }

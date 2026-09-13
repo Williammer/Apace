@@ -6,8 +6,8 @@ pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 interface PdfTextItem { str: string; transform: number[] }
 type TocEntry = { t: string; off: number }
 
-// PDF → 纯文本 + 目录锚点：getTextContent 后按 y 坐标聚成行，行内按 x 排序（spec：原型启发式）
-// toc 来自 PDF 书签 outline，off = 该页在拼接文本中的起始偏移（行内无连续空行，collapse 不改变长度）
+// PDF -> plain text + TOC anchors: after getTextContent, cluster items into lines by y, sort within a line by x (spec: prototype heuristics)
+// toc comes from the PDF bookmark outline; off = the page's start offset in the concatenated text (no blank lines within a line, collapse doesn't change length)
 export async function parsePdf(buf: ArrayBuffer, onProgress?: (msg: string) => void): Promise<{ text: string; toc?: TocEntry[] }> {
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise
   const pages: string[] = []
@@ -37,7 +37,7 @@ export async function parsePdf(buf: ArrayBuffer, onProgress?: (msg: string) => v
   let acc = 0
   for (const p of pages) { pageOff.push(acc); acc += p.length + 2 }
 
-  // 书签 outline → 页偏移；无书签或解析失败则无目录（外层自然退化为无 TOC 列）
+  // bookmark outline -> page offsets; no bookmarks or a parse failure means no TOC (the outer layer degrades gracefully)
   let toc: TocEntry[] | undefined
   try {
     const outline = await pdf.getOutline()
@@ -56,7 +56,7 @@ export async function parsePdf(buf: ArrayBuffer, onProgress?: (msg: string) => v
       }
       if (out.length >= 2) toc = out
     }
-  } catch { /* 无书签/坏书签：静默降级为无目录 */ }
+  } catch { /* no/broken bookmarks: silently degrade to no TOC */ }
 
   return { text: pages.join('\n\n').replace(/\n{3,}/g, '\n\n').trim(), toc }
 }

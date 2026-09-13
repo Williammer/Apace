@@ -4,16 +4,16 @@ import { cjkRatio } from '../lib/units'
 import type { Mode } from '../lib/cfg'
 import type { ThemeFam } from '../lib/theme'
 
-// Day-0 同步就绪字段（wayfinder 数据模型定稿）：uuid v7 主键、updated_at、deleted_at、user_id 可空。
-// 本期本地删除为硬删；Stage 2 引入同步时改为墓碑写法，schema 已就位。
+// Day-0 sync-ready fields (wayfinder data-model decision): uuid v7 primary keys, updated_at, deleted_at, nullable user_id.
+// Local deletes stay hard deletes for now; Stage 2 sync switches to tombstones — the schema is already in place.
 export interface Book {
   id: string
   title: string
   text: string
   cjk: boolean
   is_sample?: boolean
-  label?: string        // 书库标签（想读/在读/已读/自定义），非索引字段
-  toc?: { t: string; para: number }[]  // 目录锚点（导入时探测：EPUB nav / PDF outline / TXT 章节题式，存段落序号），非索引
+  label?: string        // library label (want-reading / reading / finished / custom), non-indexed
+  toc?: { t: string; para: number }[]  // TOC anchors (detected at import: EPUB nav / PDF outline / TXT heading patterns, stored as paragraph indexes), non-indexed
   created_at: number
   updated_at: number
   deleted_at: null
@@ -27,13 +27,13 @@ export interface SessionRec {
   units: number
   duration_ms: number
   rating: number | null
-  comp?: number          // 读后理解测验得分 0–100，可空：未做过测验
+  comp?: number          // post-reading comprehension score 0–100, nullable: no quiz taken
   finished_at: number
   updated_at: number
   deleted_at: null
   user_id: null
-  theme_fam?: ThemeFam   // 训练时的界面主题族（v3：明暗是一级分类维度）
-  theme_mode?: 'light' | 'dark'  // 可空：字段后加，旧记录无此维度
+  theme_fam?: ThemeFam   // UI theme family during the session (v3: light/dark is a first-class dimension)
+  theme_mode?: 'light' | 'dark'  // nullable: added later, older records lack it
 }
 export interface Progress {
   id: string
@@ -77,7 +77,7 @@ export async function addBook(b: { title: string; text: string; is_sample?: bool
   return book
 }
 
-// 删除书 → 连带删除其会话记录与进度（阅读记录语义决策）
+// Deleting a book cascades to its sessions and progress (reading-record semantics decision)
 export async function deleteBookCascade(bookId: string): Promise<void> {
   await db.transaction('rw', db.books, db.sessions, db.progress, async () => {
     await db.books.delete(bookId)
@@ -100,12 +100,12 @@ export async function rateSession(id: string, rating: number): Promise<void> {
   await db.sessions.update(id, { rating, updated_at: now() })
 }
 
-// 读后理解测验回填（训练完或伴读结算后做测验时调用）
+// Comprehension score backfill (called after a training finish or a companion-reading settlement quiz)
 export async function setSessionComp(id: string, comp: number): Promise<void> {
   await db.sessions.update(id, { comp, updated_at: now() })
 }
 
-// 书库编辑：改标题 / 标签
+// Library edits: title / label
 export async function updateBook(id: string, patch: { title?: string; label?: string }): Promise<void> {
   await db.books.update(id, { ...patch, updated_at: now() })
 }
@@ -117,7 +117,7 @@ export async function saveProgress(bookId: string, unitOffset: number, totalUnit
   } else {
     await db.progress.add({ id: uuid(), book_id: bookId, unit_offset: unitOffset, total_units: totalUnits, mode, updated_at: now(), deleted_at: null, user_id: null })
   }
-  // 状态自动流转：动了 → 在读；读完 → 已读。只接管预设态（想读/在读/无标签），自定义标签不动，已读不回退
+  // Auto state transitions: any progress -> reading; finished -> read. Only preset states are taken over (want-reading/reading/unlabeled); custom labels untouched, finished never regresses
   const b = await db.books.get(bookId)
   if (b && (b.label == null || b.label === '想读' || b.label === '在读')) {
     const next = totalUnits > 0 && unitOffset >= totalUnits ? '已读' : unitOffset > 0 ? '在读' : b.label

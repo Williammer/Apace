@@ -7,7 +7,7 @@ import { TopBar } from '../components/TopBar'
 import { Rail, useScrollLit } from '../components/Rail'
 import { SixSessions } from '../components/Stats'
 
-// 训练台（v3-light 版式）：今日处方 → 近六次测定 → 材料
+// Training desk (v3-light layout): today's plan -> last six sessions -> materials
 export function Home() {
   const navigate = useNavigate()
   const lit = useScrollLit()

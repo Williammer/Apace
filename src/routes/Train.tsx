@@ -46,7 +46,7 @@ export function Train() {
     cfgRef.current = next
     setCfgState(next)
     saveCfg(next)
-    // 训练中改配置（暂停弹窗）：单位偏移为锚重建步进，即时生效；涂黑行容量随字号重算
+    // Config change mid-training (pause panel): rebuild steps anchored at the unit offset, effective immediately; blackout line capacity recomputed for the new font size
     if (phase === 'train' && session.book) session.reconfig(next, blkCpl(next))
   }
 
@@ -65,27 +65,27 @@ export function Train() {
       void saveProgress(book.id, session.unitOffset(), session.totalUnits(), session.mode)
     }
     setTcfgOpen(false)
-    setPhase('config') // 退回配置页（换书才去首页），进度已存，可勾选「从上次位置继续」
+    setPhase('config') // back to the config page (home is only for switching books); progress saved, resume-from-last-position available
   }
 
   function onToggle() {
     session.toggle()
-    if (session.state === 'running') setTcfgOpen(false) // 继续训练收起弹窗
+    if (session.state === 'running') setTcfgOpen(false) // resuming collapses the config panel
     if (session.state === 'paused' && book) {
       void saveProgress(book.id, session.unitOffset(), session.totalUnits(), session.mode)
     }
   }
 
-  // 翻跳步长按模式取「一屏」语义：RSVP 一口气的量 / 行组一整组 / 涂黑一段（critique：粒度不一致）
+  // Skip granularity follows 'one screen' semantics per mode: RSVP a burst / flash a whole group / blackout one step (critique: inconsistent granularity)
   function skipBy(dir: 1 | -1) {
     const c = cfgRef.current
     const n = c.mode === 'rsvp' ? 25 : c.mode === 'flash' ? c.lines : 1
     session.skip(dir * n)
   }
 
-  // 配置行（配置页与暂停弹窗共用一套）
+  // Config rows (one shared set for the config page and the pause panel)
   function cfgRows(c: Cfg): React.ReactNode[] {
-    const uw = unitWord(book) // 单位随书走：中文=字，英文=词（不写死黑话「单位」）
+    const uw = unitWord(book) // unit follows the book: Chinese = chars, English = words (no jargon like 'units')
     const rows: React.ReactNode[] = []
     const row = (label: string, key: NumKey, min: number, max: number, step: number) =>
       rows.push(<StepRow key={label} label={label} k={key} min={min} max={max} step={step} value={c[key]} onSet={setCfg} />)
@@ -113,7 +113,7 @@ export function Train() {
   const stateRef = useRef<HTMLSpanElement>(null)
   const charsRef = useRef<HTMLSpanElement>(null)
 
-  // 训练态：订阅会话，每 tick 直写舞台与 chrome（红线 1）；暂停/继续是稀疏事件，才走 React state 画覆盖层
+  // Training phase: subscribe to the session, write the stage and chrome directly every tick (red line 1); pause/resume are sparse events, so only those go through React state
   useEffect(() => {
     if (phase !== 'train' || !book) return
     const uw = unitWord(book)
@@ -121,15 +121,15 @@ export function Train() {
     let last = session.state
     const un = session.subscribe(() => {
       const st = session.state
-      if (last === 'paused' && st === 'running') setPlayPop(n => n + 1) // 继续信号：▶ 放大渐出一次
+      if (last === 'paused' && st === 'running') setPlayPop(n => n + 1) // resume signal: one ▶ pop-and-fade
       last = st
-      setPaused(st === 'paused') // 同值时 React 免渲染，tick 热路径零开销
+      setPaused(st === 'paused') // same-value React renders are skipped; the tick hot path costs nothing
       if (session.state === 'done' && !done) {
         done = true
         const b = book
         void (async () => {
           const mins = Math.max(session.elapsed / 60000, 1 / 60)
-          // 明暗是一级分类维度：完成时读当下选择（loadTheme 直取，避开订阅回调闭包里的陈旧值）
+          // Light/dark is a first-class dimension: read the current choice on finish (direct loadTheme call avoids a stale value in the subscribe closure)
           const th = loadTheme()
           const rec = await recordSession(b, session.mode, Math.round(session.totalUnits() / mins), session.totalUnits(), session.elapsed, { fam: th.fam, mode: resolvedMode(th) })
           await saveProgress(b.id, session.totalUnits(), session.totalUnits(), session.mode)
@@ -143,7 +143,7 @@ export function Train() {
         progRef.current.style.width = pct + '%'
         progRef.current.setAttribute('aria-valuenow', String(pct))
       }
-      // 进度读数：已读单位数与百分比随 tick 直写（红线 1：不走 React state）
+      // Progress readout: units read and percentage written directly per tick (red line 1: no React state)
       if (charsRef.current) charsRef.current.textContent = `${session.unitOffset()} / ${session.totalUnits()} ${uw} · ${pct}%`
       if (stateRef.current) stateRef.current.textContent = `${STATE_LABEL[session.state]} · 点击中央暂停/继续`
       if (stageRef.current) {
@@ -151,13 +151,13 @@ export function Train() {
         renderStage(stageRef.current, session, cfgRef.current)
       }
     })
-    // 页面隐藏时自动暂停（后台计时器被节流，静默继续会破坏训练）
+    // Auto-pause when the page hides (background timers get throttled; silent continuation would corrupt the drill)
     const onVis = () => { if (document.hidden && session.state === 'running') session.pause() }
     document.addEventListener('visibilitychange', onVis)
     return () => { un(); document.removeEventListener('visibilitychange', onVis) }
   }, [phase, book])
 
-  // 键盘供能（critique H7 归零项）：空格暂停/继续，←/→ 翻跳，Esc 退出保存
+  // Keyboard support (critique H7): Space pause/resume, ←/→ skip, Esc exit-with-save
   useEffect(() => {
     if (phase !== 'train') return
     const onKey = (e: KeyboardEvent) => {
@@ -173,7 +173,7 @@ export function Train() {
 
   if (!book) return null
 
-  // ---- 配置（C 流程第 2 步） ----
+  // ---- Config (flow C, step 2) ----
   if (phase === 'config') {
     const c = cfg
     const contPct = savedProgress && savedProgress.unit_offset > 0 && savedProgress.unit_offset < savedProgress.total_units
@@ -212,7 +212,7 @@ export function Train() {
     )
   }
 
-  // ---- 训练（全屏舞台）。根节点 key 与配置相位区分：React 按位置复用同位 div，会把 ref 直写的舞台残留进配置页 ----
+  // ---- Training (fullscreen stage). The root key distinguishes phases: React would reuse the same-position div and leak the ref-written stage into the config page ----
   if (phase === 'train') {
     const skipWord = cfg.mode === 'flash' ? '一组' : cfg.mode === 'blackout' ? '一段' : '一段闪视'
     return (
@@ -256,7 +256,7 @@ export function Train() {
     )
   }
 
-  // ---- 成果 ----
+  // ---- Result ----
   return (
     <Result
       key={doneRec?.id ?? 'none'}
@@ -271,7 +271,7 @@ export function Train() {
 
 type NumKey = Exclude<keyof Cfg, 'mode'>
 
-// 涂黑每行容量：舞台宽 = min(80vw, 42em)（vc-zone 10vw×2 padding + blkpage max-width），配置态无 DOM 直接算
+// Blackout line capacity: stage width = min(80vw, 42em) (vc-zone 10vw x2 padding + blkpage max-width); computed directly since the config phase has no DOM
 function blkCpl(c: Cfg): number {
   return Math.floor(Math.min(0.8 * window.innerWidth / c.fontBlk, 42))
 }
@@ -280,7 +280,7 @@ function fmtNum(v: number): string {
   return String(+(+v).toFixed(2))
 }
 
-// 步进器：± 按钮微步 + 中间输入框直填任意值（回车/失焦提交，越界钳回范围）
+// Stepper: +/- buttons for small steps + a middle input for arbitrary values (commit on Enter/blur, out-of-range values clamp back)
 function StepRow({ label, k, min, max, step, value, onSet }: {
   label: string
   k: NumKey

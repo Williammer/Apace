@@ -1,4 +1,4 @@
-// 速度区间与判定 —— 中文按字/分（默读舒适区 300–500），英文按词/分（成人 200–400）
+// Speed zones and verdicts — Chinese in chars/min (comfortable silent reading 300–500), English in words/min (adult 200–400)
 export const BAND_CJK: readonly [number, number] = [300, 500]
 export const BAND_LAT: readonly [number, number] = [200, 400]
 
@@ -13,7 +13,7 @@ export function judge(wpm: number, cjk: boolean): Judge {
 
 export const JUDGE_LABEL: Record<Judge, string> = { slow: '↓ 偏慢', ok: '在区间', fast: '↑ 偏快' }
 
-// 规则模板教练（v2-01 定稿：正式版由 AI 依历史生成，这里给诚实的规则句）
+// Rule-template coach (v2-01 decision: the production version generates from history via AI; this gives honest rule-based lines)
 export function coachLine(wpm: number, comp: number | null, cjk: boolean): string {
   const [lo, hi] = bandFor(cjk)
   const j = judge(wpm, cjk)

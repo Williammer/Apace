@@ -1,5 +1,5 @@
-// 正文字体（与主题平行的独立维度）：key 存 localStorage，应用 = html[data-font]
-// 字体栈全部走系统字（楷体例外：仓耳今楷05 走 app/fonts 本地 webfont），离线即用
+// Body font (an independent dimension parallel to themes): key persisted in localStorage, applied via html[data-font]
+// All font stacks use system fonts (except Kaiti: TsangerJinKai 05 ships as a local webfont in fonts/), works offline
 export interface AppFont { key: string; name: string; stack: string }
 
 export const FONTS: AppFont[] = [
@@ -22,6 +22,6 @@ export function applyFont(key: string): void {
 }
 
 export function setFont(key: string): void {
-  try { localStorage.setItem(KEY, key) } catch { /* 非关键数据 */ }
+  try { localStorage.setItem(KEY, key) } catch { /* non-critical data */ }
   applyFont(key)
 }
