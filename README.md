@@ -97,4 +97,4 @@ src/
 
 ## License
 
-Not yet chosen — the code is currently private to its author.
+Proprietary — all rights reserved. This repository is private. If the client is ever open-sourced, the plan is open core: permissive license (Apache-2.0) on the client, AI/backend code stays closed. Public launch requires Terms of Service and a Privacy Policy.
