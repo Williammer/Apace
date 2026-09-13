@@ -2,6 +2,8 @@
 
 **A science-based speed-reading trainer and immersive enjoyable reader — built for reading in the AI era.**
 
+**中文名：Apace 十行** —— 「一目十行」的「一目」换成 Apace：用 Apace，一目十行。把成语练成本领。
+
 A local-first speed-reading trainer for your own books. Import PDF / EPUB / TXT, drill with three evidence-inspired training modes, read daily with timed sessions, and measure what you actually retain — all in your browser, nothing uploaded.
 
 Built for Chinese and English text on equal footing: reading speed is counted in characters per minute (字/分) for CJK books and words per minute for Latin ones.

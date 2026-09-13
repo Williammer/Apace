@@ -77,7 +77,7 @@ AI 能力（问答、摘要、自适应计划）是第二层增值，v1.5+ 才�
 
 ## Brand Commitments
 
-- 产品名（2026-09-13 确认）：**Apace**（GitHub 仓库 Williammer/Apace；旧名「速读训练 SpeedRead Lab」与 efficient-reading-app 弃用）；
+- 产品名（2026-09-13 确认）：**Apace**（GitHub 仓库 Williammer/Apace；旧名「速读训练 SpeedRead Lab」与 efficient-reading-app 弃用）；中文全名 **Apace 十行**——「一目十行」（《梁书》「读书十行俱下」）以 Apace 代「一目」，嵌字成篇；中文 slogan：把「一目十行」练成本领；
 - 产品描述（tagline）：A science-based speed-reading trainer and immersive enjoyable reader — built for reading in the AI era.
 - 界面语言：中文为主（含英文样例场景）。
 - 代码许可（2026-09-13 决定）：专有 all rights reserved，仓库私有；公开上线前需补 ToS 与 Privacy Policy（付费档条款在其内）；若未来打隐私信任牌开源，走 open core——客户端 Apache-2.0、AI/后端闭源；
