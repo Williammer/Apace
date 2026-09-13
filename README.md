@@ -1,4 +1,4 @@
-# Apace
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/apace-mark-dark.svg"><img src="assets/brand/apace-mark-light.svg" height="32" alt="Apace mark"></picture> Apace
 
 **A science-based speed-reading trainer and immersive enjoyable reader — built for reading in the AI era.**
 
