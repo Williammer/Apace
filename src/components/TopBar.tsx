@@ -45,11 +45,11 @@ export function TopBar() {
   return (
     <header className="vc-top">
       <div className="brand">
-        <svg className="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <svg className="mark" viewBox="11.5 8.5 41 47" aria-hidden="true">
           <path d="M15 52 L32 12 L49 52" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M22 38 H32" fill="none" stroke="var(--hue)" strokeWidth="7" strokeLinecap="round" />
         </svg>
-        Apace
+        pace
       </div>
       <nav className="toptabs" aria-label="页面">
         {TABS.map(t => (

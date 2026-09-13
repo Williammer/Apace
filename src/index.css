@@ -133,7 +133,7 @@ button { font: inherit; color: inherit }
 /* ===== Top bar: serif brand + light/dark quick-flip + theme entry (v3 design language) ===== */
 .vc-top { width: min(560px, 94vw); display: flex; align-items: baseline; gap: 12px; padding: 26px 0 14px; border-bottom: 1px solid var(--hair); margin-bottom: 8px; flex-wrap: wrap }
 .vc-top .brand { font-family: var(--serif); font-size: 21px; font-weight: 600; letter-spacing: -.01em }
-.vc-top .brand .mark { width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .32em }
+.vc-top .brand .mark { width: .7em; height: .8em; vertical-align: -.02em; margin-right: .04em }
 .vc-top .acts { margin-left: auto; display: flex; gap: 8px; align-self: center }
 .vc-top .acts button { padding: 5px 12px; font-size: 13px; color: var(--muted); border: 1px solid var(--hair-2); border-radius: 3px; background: none; cursor: pointer }
 .vc-top .acts button:hover { color: var(--hue-deep); border-color: var(--hue) }
