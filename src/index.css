@@ -1096,6 +1096,33 @@ button {
   align-items: flex-end;
   justify-content: center;
 }
+/* The scrim is a native <dialog> (top layer + focus trap + Esc): neutralize UA dialog chrome; the dialog box itself is the dim layer. UA gives modal dialogs width/height: fit-content, so inset:0 alone doesn't stretch the box — size it explicitly, divided by --z like every other viewport-fill rule (zoom: var(--z) at the root). */
+dialog.tp-scrim {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: calc(100vw / var(--z));
+  height: calc(100dvh / var(--z));
+  color: inherit;
+  font: inherit;
+}
+dialog.tp-scrim::backdrop {
+  background: transparent;
+}
+/* Transparent full-bleed close button = the scrim's click surface */
+.tp-dismiss {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: default;
+}
+.tp-sheet {
+  position: relative;
+}
 @media (min-width: 560px) {
   .tp-scrim {
     align-items: center;
@@ -1209,7 +1236,12 @@ button {
   cursor: pointer;
   border-radius: 3px;
 }
-.tp-fam:last-child {
+.tp-fams {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tp-fams li:last-child .tp-fam {
   border-bottom-color: transparent;
 }
 .tp-fam:hover {
@@ -1658,6 +1690,12 @@ button {
 }
 
 /* ===== Library (v3 library: import CTA + labels + book rows) ===== */
+/* Real <button> (was a role="button" div): reset UA button chrome the block layout doesn't already set */
+button.lib-imp {
+  display: block;
+  font: inherit;
+  color: inherit;
+}
 .lib-imp {
   width: min(560px, 94vw);
   margin-top: 14px;

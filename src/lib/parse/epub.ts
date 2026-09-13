@@ -47,19 +47,23 @@ export async function parseEpub(
       new URL(href, 'file:///' + fromDir).pathname.slice(1),
     ).replace(/^\.\//, '')
 
+  // Read all spine files first (parallel zip decompression), then parse in order so offset bookkeeping and progress reporting stay sequential
+  const entries = await Promise.all(
+    spine.map(async (href) => {
+      const path = norm(href, base)
+      const f = zip.file(path) ?? zip.file(path.replace(/^\.\//, ''))
+      if (!f) return null
+      return { path, s: await f.async('string') }
+    }),
+  )
   const parts: string[] = []
   const partOff = new Map<string, number>() // normalized path -> offset in the concatenated text
   let acc = 0
   let n = 0
-  for (const href of spine) {
-    const path = norm(href, base)
-    const f = zip.file(path) ?? zip.file(path.replace(/^\.\//, ''))
-    if (!f) continue
+  for (const e of entries) {
+    if (!e) continue
     if (++n % 3 === 0) onProgress?.(`解析 EPUB 第 ${n} 章…`)
-    const html = new DOMParser().parseFromString(
-      await f.async('string'),
-      'text/html',
-    )
+    const html = new DOMParser().parseFromString(e.s, 'text/html')
     const out: string[] = []
     xtext(html.body ?? html.documentElement, out)
     const t = out
@@ -68,7 +72,7 @@ export async function parseEpub(
       .replace(/\n{2,}/g, '\n\n')
       .trim()
     if (t) {
-      if (!partOff.has(path)) partOff.set(path, acc)
+      if (!partOff.has(e.path)) partOff.set(e.path, acc)
       parts.push(t)
       acc += t.length + 2 // '\n\n'.length
     }

@@ -3,9 +3,23 @@
   "env": {
     "browser": true
   },
+  "jsPlugins": [
+    { "name": "react-doctor", "specifier": "oxlint-plugin-react-doctor" }
+  ],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": "warn"
+    "react/only-export-components": "warn",
+    "react-doctor/no-fetch-in-effect": "warn",
+    "react-doctor/no-derived-state": "warn",
+    "react-doctor/no-derived-state-effect": "warn",
+    "react-doctor/no-initialize-state": "warn",
+    "react-doctor/no-chain-state-updates": "warn",
+    "react-doctor/no-event-handler": "warn",
+    "react-doctor/no-adjust-state-on-prop-change": "warn",
+    "react-doctor/no-reset-all-state-on-prop-change": "warn",
+    "react-doctor/no-pass-live-state-to-parent": "warn",
+    "react-doctor/no-pass-data-to-parent": "warn",
+    "react-doctor/effect-needs-cleanup": "warn"
   },
   "options": {
     "typeAware": true

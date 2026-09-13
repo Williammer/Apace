@@ -90,7 +90,7 @@ export function Quiz({
         {q.opts.map((t, i) => (
           <button
             type="button"
-            key={i}
+            key={t}
             className={
               answered ? (i === q.ok ? 'ok' : i === pick ? 'no' : 'dim') : ''
             }

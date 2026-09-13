@@ -111,16 +111,17 @@ export function Reader() {
   const [curToc, setCurToc] = useState(0)
   const toc = useMemo(() => book?.toc ?? [], [book])
 
+  // Persist after render: the state updater stays pure (React may double-invoke or discard updaters)
+  useEffect(() => {
+    try {
+      localStorage.setItem('sr:readcfg', JSON.stringify(cfg))
+    } catch {
+      /* non-critical data */
+    }
+  }, [cfg])
+
   function setCfg(patch: Partial<ReadCfg>) {
-    setCfgState((c) => {
-      const n = { ...c, ...patch }
-      try {
-        localStorage.setItem('sr:readcfg', JSON.stringify(n))
-      } catch {
-        /* non-critical data */
-      }
-      return n
-    })
+    setCfgState((c) => ({ ...c, ...patch }))
   }
 
   // Return to the last-read paragraph (read progress); runs once on the book's first layout
@@ -431,7 +432,7 @@ export function Reader() {
           {toc.map((e, i) => (
             <button
               type="button"
-              key={i}
+              key={`${e.para}-${e.t}`}
               className={i === curToc ? 'on' : ''}
               onClick={() => jumpToc(e.para)}
             >
@@ -500,7 +501,8 @@ export function Reader() {
       >
         {paras.map((p, i) => (
           <p
-            key={i}
+            key={starts[i]}
+            role="button"
             className={`rp${panelIdx === i ? ' sel' : ''}`}
             tabIndex={0}
             onClick={() => setPanelIdx(i)}
@@ -518,7 +520,7 @@ export function Reader() {
       <p className="note">点任意段落看伴读要点 · 无压力模式不评分</p>
 
       {sel != null && panelIdx != null && (
-        <div className="rpanel" role="complementary" aria-label="伴读面板">
+        <aside className="rpanel" aria-label="伴读面板">
           <div className="ph">
             <b>伴读</b>
             <button type="button" onClick={() => setPanelIdx(null)}>
@@ -549,7 +551,7 @@ export function Reader() {
           >
             用本段做闪视训练
           </button>
-        </div>
+        </aside>
       )}
     </div>
   )

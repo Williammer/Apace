@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -222,24 +222,25 @@ export function Train() {
   }, [phase, book])
 
   // Keyboard support (critique H7): Space pause/resume, ←/→ skip, Esc exit-with-save
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (
+      e.target instanceof HTMLElement &&
+      /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)
+    )
+      return
+    if (e.code === 'Space') {
+      e.preventDefault()
+      onToggle()
+    } else if (e.key === 'ArrowLeft') skipBy(-1)
+    else if (e.key === 'ArrowRight') skipBy(1)
+    else if (e.key === 'Escape') exitTrain()
+  })
   useEffect(() => {
     if (phase !== 'train') return
-    const onKey = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLElement &&
-        /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)
-      )
-        return
-      if (e.code === 'Space') {
-        e.preventDefault()
-        onToggle()
-      } else if (e.key === 'ArrowLeft') skipBy(-1)
-      else if (e.key === 'ArrowRight') skipBy(1)
-      else if (e.key === 'Escape') exitTrain()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [phase, onToggle, exitTrain, skipBy])
+    const h = (e: KeyboardEvent) => onKey(e)
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [phase])
 
   if (!book) return null
 
@@ -356,7 +357,7 @@ export function Train() {
             aria-valuenow={0}
           />
         </div>
-        <div className="vc-zone" onClick={onToggle}>
+        <div className="vc-zone">
           <button
             type="button"
             className="edge l"
@@ -369,7 +370,22 @@ export function Train() {
           >
             ‹
           </button>
-          <div className="stg" ref={stageRef} />
+          <div
+            className="stg"
+            ref={stageRef}
+            role="button"
+            tabIndex={0}
+            aria-label="暂停/继续训练"
+            onClick={onToggle}
+            onKeyDown={(e) => {
+              // Space/Enter activate this focused control; stop propagation so the window Space listener doesn't double-fire
+              if (e.code === 'Space' || e.key === 'Enter') {
+                e.preventDefault()
+                e.stopPropagation()
+                onToggle()
+              }
+            }}
+          />
           <button
             type="button"
             className="edge r"
@@ -452,18 +468,16 @@ function StepRow({
   value: number
   onSet: (patch: Partial<Cfg>) => void
 }) {
-  const [txt, setTxt] = useState(fmtNum(value))
-  const focused = useRef(false)
-  useEffect(() => {
-    if (!focused.current) setTxt(fmtNum(value))
-  }, [value])
+  // txt is derived from the value prop unless the user is mid-edit (edit = raw input text, null = not editing) — a derived value can't be clobbered by prop changes mid-edit, so no sync effect is needed
+  const [edit, setEdit] = useState<string | null>(null)
+  const txt = edit ?? fmtNum(value)
   const clamp = (v: number) => Math.min(max, Math.max(min, +(+v).toFixed(2)))
   const bump = (d: number) =>
     onSet({ [k]: clamp(value + d * step) } as Partial<Cfg>)
   const commit = () => {
     const v = parseFloat(txt)
     if (Number.isFinite(v)) onSet({ [k]: clamp(v) } as Partial<Cfg>)
-    setTxt(fmtNum(clamp(Number.isFinite(v) ? v : value)))
+    setEdit(null)
   }
   return (
     <div className="vc-steprow">
@@ -482,15 +496,9 @@ function StepRow({
           inputMode="decimal"
           aria-label={label}
           value={txt}
-          onChange={(e) => setTxt(e.target.value)}
-          onFocus={(e) => {
-            focused.current = true
-            e.target.select()
-          }}
-          onBlur={() => {
-            focused.current = false
-            commit()
-          }}
+          onChange={(e) => setEdit(e.target.value)}
+          onFocus={(e) => e.target.select()}
+          onBlur={commit}
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur()
           }}

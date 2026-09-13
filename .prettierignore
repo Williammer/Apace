@@ -8,3 +8,5 @@ lessons
 reference
 MISSION.md
 NOTES.md
+*.baseline.json
+coverage

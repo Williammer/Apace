@@ -110,8 +110,10 @@ export function Library() {
 
   // Same as Manage: delete executes immediately + a 6-second undo window (the closure holds the only copy of the book text; a stack prevents overwrites)
   async function removeBook(b: Book) {
-    const recs = await db.sessions.where('book_id').equals(b.id).toArray()
-    const prog = await db.progress.where('book_id').equals(b.id).toArray()
+    const [recs, prog] = await Promise.all([
+      db.sessions.where('book_id').equals(b.id).toArray(),
+      db.progress.where('book_id').equals(b.id).toArray(),
+    ])
     const hadLast = localStorage.getItem('sr:last') === b.id
     await deleteBookCascade(b.id)
     if (hadLast) localStorage.removeItem('sr:last')
@@ -194,24 +196,17 @@ export function Library() {
       <Rail lit={lit} />
       <TopBar />
 
-      <div
+      <button
+        type="button"
         className={`lib-imp${dragOver ? ' over' : ''}`}
         onClick={() => fileRef.current?.click()}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            fileRef.current?.click()
-          }
-        }}
       >
         <b>导入本地书籍</b>
         <span className="sub">点按或拖入文件 · 也可是整个文件夹</span>
         <span className="fmts mono" aria-hidden="true">
           PDF · EPUB · TXT
         </span>
-      </div>
+      </button>
       <input
         ref={fileRef}
         type="file"
@@ -254,7 +249,18 @@ export function Library() {
         </div>
       )}
       {error && (
-        <div className="vc-err" role="alert" onClick={() => setError(null)}>
+        <div
+          className="vc-err"
+          role="alert"
+          tabIndex={0}
+          onClick={() => setError(null)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setError(null)
+            }
+          }}
+        >
           {error}（点击关闭）
         </div>
       )}

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import {
   FAMS,
@@ -34,6 +34,7 @@ export function TopBar() {
   const [open, setOpen] = useState(false)
   const [font, setFontSel] = useState(loadFont)
   const m = resolvedMode(sel)
+  const dlgRef = useRef<HTMLDialogElement>(null)
 
   function quickFlip() {
     setSel({ fam: sel.fam, mode: m === 'dark' ? 'light' : 'dark' })
@@ -42,13 +43,12 @@ export function TopBar() {
     setSel({ fam: sel.fam, mode })
   }
 
+  // Native <dialog>: top layer + focus trap + Esc for free; 'close' (incl. Esc) syncs state back
   useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const d = dlgRef.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    else if (!open && d.open) d.close()
   }, [open])
 
   return (
@@ -105,14 +105,15 @@ export function TopBar() {
         </button>
       </div>
       {open && (
-        <div className="tp-scrim" onClick={() => setOpen(false)}>
-          <div
-            className="tp-sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-label="界面主题"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <dialog
+          ref={dlgRef}
+          className="tp-scrim"
+          aria-label="界面主题"
+          onClose={() => setOpen(false)}
+        >
+          {/* Click-outside dismiss as a real (transparent) button: keyboard users get Esc natively, screen readers get a labeled close affordance. Placed AFTER the sheet so showModal()'s initial focus lands inside the sheet, not on the invisible button */}
+          <div className="tp-sheet">
+            {' '}
             <h3>界面主题</h3>
             <p className="tp-sub">五族各分亮暗 · 训练记录会记住当次明暗</p>
             <div className="tp-seg" role="group" aria-label="明暗">
@@ -159,37 +160,37 @@ export function TopBar() {
                 </button>
               ))}
             </div>
-            <div role="list" aria-label="主题族">
+            <ul className="tp-fams" aria-label="主题族">
               {FAMS.map((f) => (
-                <button
-                  type="button"
-                  key={f.key}
-                  role="listitem"
-                  className={`tp-fam${sel.fam === f.key ? ' on' : ''}`}
-                  aria-pressed={sel.fam === f.key}
-                  style={
-                    {
-                      '--sw-hue': SWATCH[f.key].lt,
-                      '--sw-paper-d': SWATCH[f.key].dkPaper,
-                      '--sw-hue-d': SWATCH[f.key].dkHue,
-                    } as CSSProperties
-                  }
-                  onClick={() => setSel({ fam: f.key, mode: sel.mode })}
-                >
-                  <span className="nm">
-                    <b>{f.name}</b>
-                    <span>
-                      {f.sub} · 夜：{f.darkName}
+                <li key={f.key}>
+                  <button
+                    type="button"
+                    className={`tp-fam${sel.fam === f.key ? ' on' : ''}`}
+                    aria-pressed={sel.fam === f.key}
+                    style={
+                      {
+                        '--sw-hue': SWATCH[f.key].lt,
+                        '--sw-paper-d': SWATCH[f.key].dkPaper,
+                        '--sw-hue-d': SWATCH[f.key].dkHue,
+                      } as CSSProperties
+                    }
+                    onClick={() => setSel({ fam: f.key, mode: sel.mode })}
+                  >
+                    <span className="nm">
+                      <b>{f.name}</b>
+                      <span>
+                        {f.sub} · 夜：{f.darkName}
+                      </span>
                     </span>
-                  </span>
-                  <span className="sw" aria-hidden="true">
-                    <i />
-                    <i className="dk" />
-                  </span>
-                  <span className="mark">{sel.fam === f.key ? '✓' : ''}</span>
-                </button>
+                    <span className="sw" aria-hidden="true">
+                      <i />
+                      <i className="dk" />
+                    </span>
+                    <span className="mark">{sel.fam === f.key ? '✓' : ''}</span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
             <button
               type="button"
               className="tp-close"
@@ -198,7 +199,13 @@ export function TopBar() {
               收起
             </button>
           </div>
-        </div>
+          <button
+            type="button"
+            className="tp-dismiss"
+            aria-label="关闭主题面板"
+            onClick={() => setOpen(false)}
+          />
+        </dialog>
       )}
     </header>
   )

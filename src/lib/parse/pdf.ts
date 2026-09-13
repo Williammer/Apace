@@ -16,32 +16,35 @@ export async function parsePdf(
   onProgress?: (msg: string) => void,
 ): Promise<{ text: string; toc?: TocEntry[] }> {
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise
-  const pages: string[] = []
-  for (let i = 1; i <= pdf.numPages; i++) {
-    onProgress?.(`解析 PDF ${i}/${pdf.numPages} 页`)
-    const tc = await (await pdf.getPage(i)).getTextContent()
-    const rows: { y: number; parts: { x: number; s: string }[] }[] = []
-    for (const raw of tc.items as unknown as PdfTextItem[]) {
-      if (!raw.str) continue
-      const y = Math.round(raw.transform[5])
-      const row = rows.find((r) => Math.abs(r.y - y) < 3)
-      if (row) row.parts.push({ x: raw.transform[4], s: raw.str })
-      else rows.push({ y, parts: [{ x: raw.transform[4], s: raw.str }] })
-    }
-    rows.sort((a, b) => b.y - a.y)
-    const lines = rows
-      .map((r) => {
-        let line = ''
-        for (const p of r.parts.sort((a, b) => a.x - b.x)) {
-          if (line && /[A-Za-z0-9]$/.test(line) && /^[A-Za-z0-9]/.test(p.s))
-            line += ' '
-          line += p.s
-        }
-        return line.trim()
-      })
-      .filter(Boolean)
-    pages.push(lines.join('\n'))
-  }
+  // Pages are independent: extract text in parallel (pdf.js worker round-trips dominate), report progress by completions
+  let parsed = 0
+  const pages = await Promise.all(
+    Array.from({ length: pdf.numPages }, async (_, k) => {
+      const tc = await (await pdf.getPage(k + 1)).getTextContent()
+      onProgress?.(`解析 PDF ${++parsed}/${pdf.numPages} 页`)
+      const rows: { y: number; parts: { x: number; s: string }[] }[] = []
+      for (const raw of tc.items as unknown as PdfTextItem[]) {
+        if (!raw.str) continue
+        const y = Math.round(raw.transform[5])
+        const row = rows.find((r) => Math.abs(r.y - y) < 3)
+        if (row) row.parts.push({ x: raw.transform[4], s: raw.str })
+        else rows.push({ y, parts: [{ x: raw.transform[4], s: raw.str }] })
+      }
+      rows.sort((a, b) => b.y - a.y)
+      const lines = rows
+        .map((r) => {
+          let line = ''
+          for (const p of r.parts.sort((a, b) => a.x - b.x)) {
+            if (line && /[A-Za-z0-9]$/.test(line) && /^[A-Za-z0-9]/.test(p.s))
+              line += ' '
+            line += p.s
+          }
+          return line.trim()
+        })
+        .filter(Boolean)
+      return lines.join('\n')
+    }),
+  )
   const pageOff: number[] = []
   let acc = 0
   for (const p of pages) {
@@ -62,18 +65,22 @@ export async function parsePdf(
         }
       }
       walk(outline)
-      const out: TocEntry[] = []
-      for (const it of flat) {
-        const dest =
-          typeof it.dest === 'string'
-            ? await pdf.getDestination(it.dest)
-            : it.dest
-        const ref = Array.isArray(dest) ? dest[0] : null
-        if (ref == null) continue
-        const idx = await pdf.getPageIndex(ref as never)
-        if (!it.title?.trim() || pageOff[idx] == null) continue
-        out.push({ t: it.title.trim().slice(0, 16), off: pageOff[idx] })
-      }
+      // Outline lookups are independent; Promise.all keeps the original order
+      const out = (
+        await Promise.all(
+          flat.map(async (it) => {
+            const dest =
+              typeof it.dest === 'string'
+                ? await pdf.getDestination(it.dest)
+                : it.dest
+            const ref = Array.isArray(dest) ? dest[0] : null
+            if (ref == null) return null
+            const idx = await pdf.getPageIndex(ref as never)
+            if (!it.title?.trim() || pageOff[idx] == null) return null
+            return { t: it.title.trim().slice(0, 16), off: pageOff[idx] }
+          }),
+        )
+      ).filter((x): x is TocEntry => x != null)
       if (out.length >= 2) toc = out
     }
   } catch {
