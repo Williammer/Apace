@@ -1,6 +1,9 @@
 import type { Mode } from './cfg'
 
-export const MODES: Record<Mode, { name: string; desc: string; hint: string; daily?: true }> = {
+export const MODES: Record<
+  Mode,
+  { name: string; desc: string; hint: string; daily?: true }
+> = {
   rsvp: {
     name: '逐词快闪',
     desc: '文字定在一点闪现，眼睛不动',
@@ -27,9 +30,15 @@ export const MODES: Record<Mode, { name: string; desc: string; hint: string; dai
 // The training config page lists trainable modes only (read is a record dimension, not a trainable mode)
 export const TRAIN_MODES = ['rsvp', 'flash', 'blackout'] as const
 
-export const STATE_LABEL = { idle: '就绪', running: '训练中', paused: '已暂停', done: '已完成' } as const
+export const STATE_LABEL = {
+  idle: '就绪',
+  running: '训练中',
+  paused: '已暂停',
+  done: '已完成',
+} as const
 
-export const unitWord = (b: { cjk: boolean } | null | undefined) => (b && !b.cjk ? '词' : '字')
+export const unitWord = (b: { cjk: boolean } | null | undefined) =>
+  b && !b.cjk ? '词' : '字'
 
 export function fmtTime(ms: number): string {
   const s = Math.floor(ms / 1000)

@@ -12,10 +12,10 @@ Built for Chinese and English text on equal footing: reading speed is counted in
 
 ### Three training modes
 
-| Mode | What it does |
-| --- | --- |
-| **RSVP word flash** (逐词快闪) | Words flash at a fixed point. The ORP (optimal recognition point) key character is pinned to the stage axis so your gaze never wanders. Configurable WPM and chunk size. |
-| **Line-group flash** (行组闪视) | Several full lines flip as a group — a multi-line reading drill. Lines are packed *within* a paragraph and never glued across paragraph boundaries. Optional vertical offset (±px, 6px steps) if you prefer reading above center. |
+| Mode                                | What it does                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **RSVP word flash** (逐词快闪)      | Words flash at a fixed point. The ORP (optimal recognition point) key character is pinned to the stage axis so your gaze never wanders. Configurable WPM and chunk size.                                                                                                                                              |
+| **Line-group flash** (行组闪视)     | Several full lines flip as a group — a multi-line reading drill. Lines are packed _within_ a paragraph and never glued across paragraph boundaries. Optional vertical offset (±px, 6px steps) if you prefer reading above center.                                                                                     |
 | **Progressive blackout** (整段涂黑) | A full page of paragraphs stays resident; read paragraphs become a tinted band, the current one is marked by a floating side bar. Pages always fit the viewport — no scrollbar (adaptive line-height/size squeeze). Single-line paragraphs share a step with the next paragraph, with original line breaks preserved. |
 
 Every mode supports **live reconfiguration while paused** (interval, sizes, offsets) — position is anchored in unit space, so nothing jumps or re-reads.
@@ -33,7 +33,7 @@ A distraction-free serif reading view with a three-state timer (start / pause / 
 
 - Import PDF / EPUB / TXT; parsing (pdf.js, hand-rolled OPF/spine EPUB reader) happens entirely in the browser.
 - TOC anchors are detected per format (EPUB nav / PDF outline / TXT heading patterns) and mapped to paragraph indexes.
-- Reading states transition automatically: any progress → *reading*, finished → *read*; custom labels are never touched. Recently read books sort to the top.
+- Reading states transition automatically: any progress → _reading_, finished → _read_; custom labels are never touched. Recently read books sort to the top.
 - Deletions execute immediately with a 6-second undo window.
 
 ### Six theme families × light/dark
@@ -66,12 +66,12 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Vite dev server |
-| `npm run build` | Type-check + production build |
-| `npm test` | Vitest (25 unit tests: unit tokenization, step building, timing, offset mapping) |
-| `npm run preview` | Preview the production build |
+| Command           | Purpose                                                                          |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`     | Vite dev server                                                                  |
+| `npm run build`   | Type-check + production build                                                    |
+| `npm test`        | Vitest (25 unit tests: unit tokenization, step building, timing, offset mapping) |
+| `npm run preview` | Preview the production build                                                     |
 
 ## Architecture notes
 

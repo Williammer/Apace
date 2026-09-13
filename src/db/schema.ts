@@ -12,8 +12,8 @@ export interface Book {
   text: string
   cjk: boolean
   is_sample?: boolean
-  label?: string        // library label (want-reading / reading / finished / custom), non-indexed
-  toc?: { t: string; para: number }[]  // TOC anchors (detected at import: EPUB nav / PDF outline / TXT heading patterns, stored as paragraph indexes), non-indexed
+  label?: string // library label (want-reading / reading / finished / custom), non-indexed
+  toc?: { t: string; para: number }[] // TOC anchors (detected at import: EPUB nav / PDF outline / TXT heading patterns, stored as paragraph indexes), non-indexed
   created_at: number
   updated_at: number
   deleted_at: null
@@ -27,13 +27,13 @@ export interface SessionRec {
   units: number
   duration_ms: number
   rating: number | null
-  comp?: number          // post-reading comprehension score 0–100, nullable: no quiz taken
+  comp?: number // post-reading comprehension score 0–100, nullable: no quiz taken
   finished_at: number
   updated_at: number
   deleted_at: null
   user_id: null
-  theme_fam?: ThemeFam   // UI theme family during the session (v3: light/dark is a first-class dimension)
-  theme_mode?: 'light' | 'dark'  // nullable: added later, older records lack it
+  theme_fam?: ThemeFam // UI theme family during the session (v3: light/dark is a first-class dimension)
+  theme_mode?: 'light' | 'dark' // nullable: added later, older records lack it
 }
 export interface Progress {
   id: string
@@ -60,7 +60,12 @@ db.version(1).stores({
 
 const now = () => Date.now()
 
-export async function addBook(b: { title: string; text: string; is_sample?: boolean; toc?: { t: string; para: number }[] }): Promise<Book> {
+export async function addBook(b: {
+  title: string
+  text: string
+  is_sample?: boolean
+  toc?: { t: string; para: number }[]
+}): Promise<Book> {
   const book: Book = {
     id: uuid(),
     title: b.title,
@@ -86,11 +91,28 @@ export async function deleteBookCascade(bookId: string): Promise<void> {
   })
 }
 
-export async function recordSession(book: Book, mode: Mode, wpm: number, units: number, durationMs: number, theme: { fam: ThemeFam; mode: 'light' | 'dark' }): Promise<SessionRec> {
+export async function recordSession(
+  book: Book,
+  mode: Mode,
+  wpm: number,
+  units: number,
+  durationMs: number,
+  theme: { fam: ThemeFam; mode: 'light' | 'dark' },
+): Promise<SessionRec> {
   const rec: SessionRec = {
-    id: uuid(), book_id: book.id, mode, wpm, units, duration_ms: durationMs,
-    rating: null, finished_at: now(), updated_at: now(), deleted_at: null, user_id: null,
-    theme_fam: theme.fam, theme_mode: theme.mode,
+    id: uuid(),
+    book_id: book.id,
+    mode,
+    wpm,
+    units,
+    duration_ms: durationMs,
+    rating: null,
+    finished_at: now(),
+    updated_at: now(),
+    deleted_at: null,
+    user_id: null,
+    theme_fam: theme.fam,
+    theme_mode: theme.mode,
   }
   await db.sessions.add(rec)
   return rec
@@ -106,22 +128,50 @@ export async function setSessionComp(id: string, comp: number): Promise<void> {
 }
 
 // Library edits: title / label
-export async function updateBook(id: string, patch: { title?: string; label?: string }): Promise<void> {
+export async function updateBook(
+  id: string,
+  patch: { title?: string; label?: string },
+): Promise<void> {
   await db.books.update(id, { ...patch, updated_at: now() })
 }
 
-export async function saveProgress(bookId: string, unitOffset: number, totalUnits: number, mode: Mode): Promise<void> {
+export async function saveProgress(
+  bookId: string,
+  unitOffset: number,
+  totalUnits: number,
+  mode: Mode,
+): Promise<void> {
   const ex = await db.progress.where('book_id').equals(bookId).first()
   if (ex) {
-    await db.progress.update(ex.id, { unit_offset: unitOffset, total_units: totalUnits, mode, updated_at: now() })
+    await db.progress.update(ex.id, {
+      unit_offset: unitOffset,
+      total_units: totalUnits,
+      mode,
+      updated_at: now(),
+    })
   } else {
-    await db.progress.add({ id: uuid(), book_id: bookId, unit_offset: unitOffset, total_units: totalUnits, mode, updated_at: now(), deleted_at: null, user_id: null })
+    await db.progress.add({
+      id: uuid(),
+      book_id: bookId,
+      unit_offset: unitOffset,
+      total_units: totalUnits,
+      mode,
+      updated_at: now(),
+      deleted_at: null,
+      user_id: null,
+    })
   }
   // Auto state transitions: any progress -> reading; finished -> read. Only preset states are taken over (want-reading/reading/unlabeled); custom labels untouched, finished never regresses
   const b = await db.books.get(bookId)
   if (b && (b.label == null || b.label === '想读' || b.label === '在读')) {
-    const next = totalUnits > 0 && unitOffset >= totalUnits ? '已读' : unitOffset > 0 ? '在读' : b.label
-    if (next !== b.label) await db.books.update(bookId, { label: next, updated_at: now() })
+    const next =
+      totalUnits > 0 && unitOffset >= totalUnits
+        ? '已读'
+        : unitOffset > 0
+          ? '在读'
+          : b.label
+    if (next !== b.label)
+      await db.books.update(bookId, { label: next, updated_at: now() })
   }
 }
 

@@ -1,0 +1,2 @@
+# Full gate before every commit: lint -> format check -> tests -> type-check + build
+npm run verify

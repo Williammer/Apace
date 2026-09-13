@@ -1,7 +1,17 @@
-import { blockify, chunkify, lineify, mergeThin, toUnits, unitLen } from './units'
+import {
+  blockify,
+  chunkify,
+  lineify,
+  mergeThin,
+  toUnits,
+  unitLen,
+} from './units'
 import { loadCfg, type Cfg, type Mode } from './cfg'
 
-export interface Step { s: string; u: number }
+export interface Step {
+  s: string
+  u: number
+}
 export type SessionState = 'idle' | 'running' | 'paused' | 'done'
 
 // ---- Pure-function core (testable): step construction / advance / timing / offset mapping ----
@@ -10,7 +20,7 @@ export type SessionState = 'idle' | 'running' | 'paused' | 'done'
 export function buildSteps(text: string, cfg: Cfg, cpl = 0): Step[] {
   if (cfg.mode === 'blackout') {
     const blocks = mergeThin(blockify(text), cpl)
-    return blocks.map(s => ({ s, u: unitLen(s) }))
+    return blocks.map((s) => ({ s, u: unitLen(s) }))
   }
   if (cfg.mode === 'flash') return lineify(text, cfg.perLine)
   return chunkify(toUnits(text), cfg.chunk)
@@ -22,8 +32,10 @@ export function nextIdx(mode: Mode, idx: number, lines: number): number {
 }
 
 export function stepDelayMs(step: Step, cfg: Cfg): number {
-  if (cfg.mode === 'rsvp') return Math.max(40, (60000 / cfg.wpm) * Math.max(1, step.u))
-  if (cfg.mode === 'flash') return cfg.secPerLine * 1000 * Math.max(1, cfg.lines)
+  if (cfg.mode === 'rsvp')
+    return Math.max(40, (60000 / cfg.wpm) * Math.max(1, step.u))
+  if (cfg.mode === 'flash')
+    return cfg.secPerLine * 1000 * Math.max(1, cfg.lines)
   return cfg.exposure * 1000
 }
 
@@ -45,7 +57,7 @@ export class Session {
   book: { id: string; title: string; text: string; cjk: boolean } | null = null
   cfg: Cfg
   mode: Mode = 'rsvp'
-  cpl = 0        // blackout line capacity: reused on restart so merging survives a re-run
+  cpl = 0 // blackout line capacity: reused on restart so merging survives a re-run
   steps: Step[] = []
   prefix: number[] = [0]
   idx = 0
@@ -55,18 +67,30 @@ export class Session {
   private last = 0
   private subs = new Set<() => void>()
 
-  constructor(cfg: Cfg) { this.cfg = cfg }
+  constructor(cfg: Cfg) {
+    this.cfg = cfg
+  }
 
   subscribe(fn: () => void): () => void {
     this.subs.add(fn)
     fn()
-    return () => { this.subs.delete(fn) }
+    return () => {
+      this.subs.delete(fn)
+    }
   }
-  private emit(): void { for (const f of this.subs) f() }
+  private emit(): void {
+    for (const f of this.subs) f()
+  }
 
-  totalUnits(): number { return this.prefix[this.prefix.length - 1] || 0 }
-  unitOffset(): number { return this.prefix[Math.min(this.idx, this.steps.length)] }
-  progress(): number { return this.steps.length ? this.idx / this.steps.length : 0 }
+  totalUnits(): number {
+    return this.prefix[this.prefix.length - 1] || 0
+  }
+  unitOffset(): number {
+    return this.prefix[Math.min(this.idx, this.steps.length)]
+  }
+  progress(): number {
+    return this.steps.length ? this.idx / this.steps.length : 0
+  }
 
   prepare(book: Session['book'], cfg: Cfg, cpl = this.cpl): void {
     this.stopTimer()
@@ -79,7 +103,8 @@ export class Session {
     this.state = 'idle'
     this.steps = book ? buildSteps(book.text, cfg, cpl) : []
     this.prefix = [0]
-    for (const st of this.steps) this.prefix.push(this.prefix[this.prefix.length - 1] + st.u)
+    for (const st of this.steps)
+      this.prefix.push(this.prefix[this.prefix.length - 1] + st.u)
     this.emit()
   }
 
@@ -139,8 +164,15 @@ export class Session {
   skip(n: number): void {
     if (!this.steps.length) return
     this.idx = Math.max(0, Math.min(this.steps.length, this.idx + n))
-    if (this.idx >= this.steps.length) { this.finish(); return }
-    if (this.state === 'running') { this.stopTimer(); this.last = performance.now(); this.schedule() }
+    if (this.idx >= this.steps.length) {
+      this.finish()
+      return
+    }
+    if (this.state === 'running') {
+      this.stopTimer()
+      this.last = performance.now()
+      this.schedule()
+    }
     this.emit()
   }
 
@@ -152,10 +184,16 @@ export class Session {
   }
 
   private stopTimer(): void {
-    if (this.timer) { clearTimeout(this.timer); this.timer = null }
+    if (this.timer) {
+      clearTimeout(this.timer)
+      this.timer = null
+    }
   }
   private schedule(): void {
-    this.timer = setTimeout(() => this.tick(), stepDelayMs(this.steps[this.idx], this.cfg))
+    this.timer = setTimeout(
+      () => this.tick(),
+      stepDelayMs(this.steps[this.idx], this.cfg),
+    )
   }
   private tick(): void {
     const now = performance.now()

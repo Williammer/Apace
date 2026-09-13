@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { buildSteps, idxForOffset, nextIdx, stepDelayMs, Session } from './session'
+import {
+  buildSteps,
+  idxForOffset,
+  nextIdx,
+  stepDelayMs,
+  Session,
+} from './session'
 import { DEFAULT_CFG } from './cfg'
 import { unitLen } from './units'
 
-const TEXT = '第一段落内容在这里。第二句继续测试一下。\n\nSecond paragraph with several english words for testing chunking.'
+const TEXT =
+  '第一段落内容在这里。第二句继续测试一下。\n\nSecond paragraph with several english words for testing chunking.'
 
 describe('buildSteps', () => {
   it('rsvp packs by chunk size, total units conserved', () => {
@@ -11,8 +18,12 @@ describe('buildSteps', () => {
     expect(steps.reduce((n, s) => n + s.u, 0)).toBe(unitLen(TEXT))
   })
   it('flash line width = perLine', () => {
-    const steps = buildSteps(TEXT, { ...DEFAULT_CFG, mode: 'flash', perLine: 4 })
-    expect(steps.every(s => s.u >= 1 && s.u <= 4)).toBe(true)
+    const steps = buildSteps(TEXT, {
+      ...DEFAULT_CFG,
+      mode: 'flash',
+      perLine: 4,
+    })
+    expect(steps.every((s) => s.u >= 1 && s.u <= 4)).toBe(true)
   })
   it('blackout steps = paragraphs', () => {
     const steps = buildSteps(TEXT, { ...DEFAULT_CFG, mode: 'blackout' })
@@ -34,14 +45,27 @@ describe('nextIdx (flash flips a whole group, spec baseline)', () => {
 describe('stepDelayMs', () => {
   const step = { s: 'x', u: 2 }
   it('rsvp: units spread into the interval, floor 40ms', () => {
-    expect(stepDelayMs(step, { ...DEFAULT_CFG, mode: 'rsvp', wpm: 600 })).toBe(200)
-    expect(stepDelayMs({ s: 'x', u: 1 }, { ...DEFAULT_CFG, mode: 'rsvp', wpm: 600 })).toBe(100)
+    expect(stepDelayMs(step, { ...DEFAULT_CFG, mode: 'rsvp', wpm: 600 })).toBe(
+      200,
+    )
+    expect(
+      stepDelayMs({ s: 'x', u: 1 }, { ...DEFAULT_CFG, mode: 'rsvp', wpm: 600 }),
+    ).toBe(100)
   })
   it('flash: seconds-per-line x visible lines', () => {
-    expect(stepDelayMs(step, { ...DEFAULT_CFG, mode: 'flash', secPerLine: 0.5, lines: 3 })).toBe(1500)
+    expect(
+      stepDelayMs(step, {
+        ...DEFAULT_CFG,
+        mode: 'flash',
+        secPerLine: 0.5,
+        lines: 3,
+      }),
+    ).toBe(1500)
   })
   it('blackout: fixed exposure', () => {
-    expect(stepDelayMs(step, { ...DEFAULT_CFG, mode: 'blackout', exposure: 2 })).toBe(2000)
+    expect(
+      stepDelayMs(step, { ...DEFAULT_CFG, mode: 'blackout', exposure: 2 }),
+    ).toBe(2000)
   })
 })
 

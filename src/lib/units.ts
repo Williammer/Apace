@@ -1,9 +1,13 @@
 // Dual-script tokenization — unit: latin word = 1, CJK char = 1, punctuation/whitespace = 0 (display-attached)
 // Prototype-verified behavior (spec baseline): full-width punctuation is an independent 0-unit token and never swallows the following CJK char
 
-export interface Unit { s: string; u: 0 | 1; latin: boolean }
+export interface Unit {
+  s: string
+  u: 0 | 1
+  latin: boolean
+}
 
-const URE = /([A-Za-z0-9'’\-]+)|([⺀-鿿豈-﫿぀-ヿ가-힯])|([^\s])|(\s+)/g
+const URE = /([A-Za-z0-9'’-]+)|([⺀-鿿豈-﫿぀-ヿ가-힯])|([^\s])|(\s+)/g
 
 export function toUnits(text: string): Unit[] {
   const out: Unit[] = []
@@ -24,12 +28,18 @@ export function unitLen(s: string): number {
   return n
 }
 
-export interface Chunk { s: string; u: number }
+export interface Chunk {
+  s: string
+  u: number
+}
 
 // A flash-mode "line": packed within one paragraph up to target units, never glued across paragraphs (user rule: paragraph boundaries must survive)
 export function lineify(text: string, target: number): Chunk[] {
   const out: Chunk[] = []
-  for (const p of text.split(/\n{2,}/).map(s => s.trim()).filter(Boolean)) {
+  for (const p of text
+    .split(/\n{2,}/)
+    .map((s) => s.trim())
+    .filter(Boolean)) {
     out.push(...chunkify(toUnits(p), target))
   }
   return out
@@ -53,20 +63,28 @@ export function chunkify(units: Unit[], target: number): Chunk[] {
     if (u >= target) flush()
   }
   flush()
-  return chunks.filter(c => c.s)
+  return chunks.filter((c) => c.s)
 }
 
 // Blackout "paragraph": prefer natural paragraphs; split overlong ones at sentence ends, ~<=140 units
 export function blockify(text: string): string[] {
-  const paras = text.split(/\n{2,}/).map(s => s.trim()).filter(Boolean)
+  const paras = text
+    .split(/\n{2,}/)
+    .map((s) => s.trim())
+    .filter(Boolean)
   const blocks: string[] = []
   for (const p of paras) {
-    if (unitLen(p) <= 140) { blocks.push(p); continue }
+    if (unitLen(p) <= 140) {
+      blocks.push(p)
+      continue
+    }
     const sents = p.match(/[^。！？.!?\n]+[。！？.!?]*\s*/g) || [p]
     let acc = ''
     for (const s of sents) {
-      if (acc && unitLen(acc) + unitLen(s) > 140) { blocks.push(acc.trim()); acc = s }
-      else acc += s
+      if (acc && unitLen(acc) + unitLen(s) > 140) {
+        blocks.push(acc.trim())
+        acc = s
+      } else acc += s
     }
     if (acc.trim()) blocks.push(acc.trim())
   }
