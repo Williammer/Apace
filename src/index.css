@@ -1,12 +1,12 @@
 * { box-sizing: border-box; margin: 0; padding: 0 }
 html, body { height: 100% }
 
-/* Desktop-wide 130%: the equivalent of browser cmd+ (zoom shares the browser-scaling mechanism, fonts and layout scale proportionally).
+/* Desktop-wide 150%: the equivalent of browser cmd+ (zoom shares the browser-scaling mechanism, fonts and layout scale proportionally).
    Viewport units resolve against the pre-zoom viewport and don't shrink with zoom -> viewport-fill rules divide by --z to compensate;
    vw width caps have px min() fallbacks and are unaffected */
 :root { --z: 1 }
 @media (min-width: 1024px) {
-  :root { --z: 1.3 }
+  :root { --z: 1.5 }
   html { zoom: var(--z) }
   html, body { height: auto } /* 100% resolves against the pre-zoom viewport; under zoom it would fake-overflow into a scrollbar */
 }

@@ -47,7 +47,7 @@ Four CJK body fonts (Kaiti webfont, Songti, Fangsong, Heiti) selectable site-wid
 
 ### Platform behavior
 
-- Desktop renders at a 130% zoom equivalent (browser cmd+ semantics), mobile stays 100%.
+- Desktop renders at a 150% zoom equivalent (browser cmd+ semantics), mobile stays 100%.
 - Keyboard: `Space` pause/resume, `←`/`→` skip, `Esc` exit-with-save. Auto-pause when the tab hides.
 - Accessibility: visible focus rings, real buttons, ARIA roles/labels, screen-reader status lines.
 
