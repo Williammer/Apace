@@ -86,7 +86,7 @@ AI 能力（问答、摘要、自适应计划）是第二层增值，v1.5+ 才�
 - 本仓库即代码本体（v3 探索产物 `prototype/`、旧 `app/` 树已于 2026-09-10 清理；原型验收基线已内化为 vitest 断言与代码内红线注释）；
 - `README.md`——现行功能与技术说明（2026-09-13 随定名 Apace 对齐重写）；
 - vitest 25/25 绿（单位切分、步进构建、计时、偏移映射、跨配置续读精确恢复）；
-- `research/stack-selection-report.md`、`wayfinder/`、`plan/stage0-implementation.md` 已删除（2026-09-10 判过期）；栈选型与 v1 决策要点的存活摘要在本文件与 git 历史；
+- `specs/research/stack-selection-report.md`、`specs/wayfinder/`（v1 决策注册表 + 5 工单）——2026-09-10 判过期删除，2026-09-13 复原为**决策档案**；§5.3 重开触发条件与 §5.4 逃生舱清单的唯一存世副本在该报告。档案为时点快照，与现状冲突时以本文件为准（例：wayfinder 记「v1 仅星级评分」，cloze quiz 其后已落地）；`plan/stage0-implementation.md` 仍删（已执行完）；
 - **没有**：用户证言、真实使用数据、性能基准——未来工作不得虚构这些。
 
 ## Product Principles
