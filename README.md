@@ -1,6 +1,6 @@
 # Apace
 
-**A science-based speed-reading trainer and immersive reader — built for reading in the AI era.**
+**A science-based speed-reading trainer and immersive enjoyable reader — built for reading in the AI era.**
 
 A local-first speed-reading trainer for your own books. Import PDF / EPUB / TXT, drill with three evidence-inspired training modes, read daily with timed sessions, and measure what you actually retain — all in your browser, nothing uploaded.
 
