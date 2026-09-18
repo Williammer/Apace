@@ -1,21 +1,8 @@
 {
   "finding_counts": {
-    "src/components/Quiz.tsx": {
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "src/components/Stats.tsx": {
-      "crap_high": {
-        "count": 1
-      },
+    "design-system/src/components/Button.tsx": {
       "crap_moderate": {
-        "count": 2
-      }
-    },
-    "src/components/TopBar.tsx": {
-      "crap_moderate": {
-        "count": 2
+        "count": 1
       }
     },
     "src/db/schema.ts": {
@@ -58,14 +45,6 @@
     "src/lib/parse/pdf.ts": {
       "crap_moderate": {
         "count": 4
-      }
-    },
-    "src/lib/quiz.ts": {
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 2
       }
     },
     "src/lib/theme.ts": {
@@ -111,31 +90,37 @@
         "count": 1
       },
       "crap_moderate": {
-        "count": 4
+        "count": 5
       }
     },
     "src/routes/Train.tsx": {
       "complexity_critical": {
-        "count": 1
+        "count": 2
       },
       "crap_critical": {
         "count": 2
       },
       "crap_high": {
         "count": 3
+      },
+      "crap_moderate": {
+        "count": 1
       }
     },
     "src/stage/render.ts": {
       "crap_high": {
-        "count": 2
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 4
       }
     }
   },
   "runtime_coverage_findings": [],
   "target_keys": [
     "src/lib/h.ts:untested risk",
-    "src/lib/import.ts:untested risk",
     "src/lib/parse/epub.ts:complexity",
+    "src/lib/import.ts:untested risk",
     "src/lib/parse/pdf.ts:untested risk",
     "src/routes/Reader.tsx:complexity",
     "src/routes/Train.tsx:complexity"

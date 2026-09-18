@@ -1,23 +1,41 @@
 {
   "clone_groups": [
-    "src/routes/Library.tsx:409-426|src/routes/Manage.tsx:115-137",
-    "src/lib/quiz.ts:105-107|src/lib/quiz.ts:139-143|src/routes/Reader.tsx:50-54",
-    "src/lib/quiz.ts:114-120|src/lib/quiz.ts:87-93",
-    "src/routes/Library.tsx:76-109|src/routes/Manage.tsx:40-59",
-    "src/routes/Home.tsx:14-22|src/routes/Library.tsx:68-75"
+    "design-system/src/tokens.css:1-246|src/index.css:1-250",
+    "design-system/src/lib/theme.ts:51-72|src/lib/theme.ts:49-70",
+    "design-system/src/lib/fonts.ts:9-33|src/lib/fonts.ts:10-34",
+    "design-system/src/lib/theme.ts:14-49|src/lib/theme.ts:12-47",
+    "design-system/src/lib/quiz.ts:105-107|design-system/src/lib/quiz.ts:139-143|src/routes/Reader.tsx:55-59",
+    "design-system/src/lib/quiz.ts:114-120|design-system/src/lib/quiz.ts:87-93",
+    "design-system/src/lib/quiz.ts:15-58|src/lib/quiz.ts:7-50",
+    "design-system/src/lib/theme.ts:76-80|src/lib/theme.ts:74-78",
+    "design-system/src/components.css:506-514|design-system/src/components.css:984-992",
+    "src/routes/Home.tsx:12-20|src/routes/Library.tsx:72-79",
+    "src/routes/Reader.tsx:85-95|src/routes/Train.tsx:75-85"
   ],
   "clone_fingerprints": [
-    "dup:60f03a97:2",
+    "dup:3dbf727e:2",
+    "dup:f9c59026:2",
+    "dup:e44106f0:2",
+    "dup:c2791561:2",
     "dup:7b691068:3",
     "dup:0a6bb466:2",
-    "dup:07e76cba:2",
-    "dup:ac86d5fa:2"
+    "dup:6d2c2bb2:2",
+    "dup:c1de7498:2",
+    "dup:c126e692:2",
+    "dup:9966bbd2:2",
+    "dup:1b91820e:2"
   ],
   "normalized_clone_fingerprints": [
+    "dup:7bf8e520:2",
+    "dup:c77b3abb6f87acd9-r4:2",
+    "dup:c77b3abb6f87acd9-r6:2",
+    "dup:53362fd2:2",
+    "dup:c77b3abb6f87acd9-r5:3",
     "dup:c77b3abb6f87acd9-r3:2",
-    "dup:c77b3abb6f87acd9-r4:3",
-    "dup:c77b3abb6f87acd9-r2:2",
-    "dup:af39c2b8:2",
-    "dup:c77b3abb6f87acd9-r1:2"
+    "dup:9753c889:2",
+    "dup:c77b3abb6f87acd9-r7:2",
+    "dup:e482ee9a:2",
+    "dup:c77b3abb6f87acd9-r1:2",
+    "dup:c77b3abb6f87acd9-r2:2"
   ]
 }
