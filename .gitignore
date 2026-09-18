@@ -9,3 +9,17 @@ reports/mutation/
 
 # vitest coverage output
 coverage/
+.playwright-mcp
+storybook-static/
+
+# fallow tool caches (graph/churn binaries)
+.fallow/
+
+# one-off design-verification screenshots at repo root
+/final-*.png
+
+# impeccable review-run screenshots
+.impeccable/review/
+
+# npm lockfile retired in favor of pnpm
+package-lock.json

@@ -1,0 +1,2007 @@
+/* ===== Base UI primitives, Apace-skinned: panels (paper-2 / hair-2 / 4px radius / popover shadow),
+   menus (13px, hue-band hover), selects (stepper-family), sliders (hairline track, hue fill),
+   tooltips (same .tip language as Hint) ===== */
+
+/* --- Panels: the shared floating-layer look (dialog / menu / popover popups) --- */
+.ds-panel {
+  background: var(--paper-2);
+  border: 1px solid var(--hair-2);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent);
+  font-size: 13px;
+  color: var(--ink);
+}
+.ds-panel-pad {
+  padding: 14px 16px;
+  min-width: 220px;
+}
+
+/* Dialog */
+.ds-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  z-index: 60;
+}
+.ds-dialog {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  z-index: 61;
+}
+.ds-dialog .ds-panel {
+  width: min(92vw, 420px);
+}
+.ds-dialog-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.ds-dialog-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+/* Menu */
+.ds-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  color: var(--ink);
+  outline: none;
+  transition: background 0.1s;
+}
+.ds-menu-item:hover,
+.ds-menu-item[data-highlighted] {
+  background: var(--hue-band);
+  color: var(--hue-deep);
+}
+
+/* Segmented control (single-choice ToggleGroup; context sizing via an extra class) */
+.ds-seg {
+  display: flex;
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.ds-seg button {
+  padding: 5px 13px;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  border-right: 1px solid var(--hair);
+  cursor: pointer;
+}
+.ds-seg button:last-child {
+  border-right: 0;
+}
+.ds-seg button[data-pressed] {
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  font-weight: 600;
+}
+
+/* Select (stepper-family look: paper bg, hair-2 border, 3px radius, 13px) */
+.ds-select-trigger {
+  appearance: none;
+  padding: 6px 26px 6px 10px;
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--hue-deep);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ds-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--hue);
+  box-shadow: 0 0 0 3px var(--hue-band);
+}
+
+/* Slider */
+.ds-slider {
+  width: 240px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+.ds-slider-track {
+  width: 100%;
+  height: 3px;
+  background: var(--hair-2);
+  border-radius: 2px;
+  position: relative;
+}
+.ds-slider-indicator {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--hue);
+  border-radius: 2px;
+}
+.ds-slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--hue);
+  /* no transform: Base UI centers the thumb via its inline `translate` —
+     a CSS transform here double-shifts it off the track */
+  cursor: grab;
+}
+.ds-slider-thumb:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--hue-band);
+}
+
+/* Tooltip popup reuses the .tip look from Hint (tokens.css) without the hover machinery */
+.ds-tooltip {
+  /* hover tooltip: never intercept the pointer between anchor and popup */
+  pointer-events: none;
+  background: var(--paper-2);
+  border: 1px solid var(--hair-2);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent);
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink);
+  max-width: 248px;
+}
+
+/* ===== App pattern copies (visual parity with Apace; app code untouched) ===== */
+
+/* Mode card (app .vc-mode) */
+.ds-modecard {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  padding: 13px 16px;
+  cursor: pointer;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+.ds-modecard:hover {
+  border-color: var(--hue);
+}
+.ds-modecard[aria-pressed='true'] {
+  border-color: var(--hue-deep);
+  background: var(--hue-band);
+}
+.ds-modecard b {
+  font-size: 14.5px;
+}
+.ds-modecard span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Star rating (app .stars) */
+.ds-stars {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+.ds-stars button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 26px;
+  line-height: 1;
+  /* color states live once in the R1 rule below */
+  transition:
+    color 0.15s,
+    transform 0.1s;
+}
+.ds-stars button:hover {
+  transform: scale(1.15);
+}
+
+/* ===== Base UI rebuilds of app patterns (same visuals, Base UI DOM) ===== */
+
+/* Checkbox root (Base UI renders a button; visuals = the app's 18px self-drawn box) */
+.ds-check {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  background: var(--paper);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+.ds-check[data-checked] {
+  background: var(--hue);
+  border-color: var(--hue);
+}
+.ds-check:focus-visible {
+  outline: none;
+  border-color: var(--hue);
+  box-shadow: 0 0 0 3px var(--hue-band);
+}
+.ds-check-mark {
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--paper);
+  border-bottom: 2px solid var(--paper);
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+/* Mode card group + card (Base UI Toggle: data-pressed = selected) */
+.ds-modecards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ds-modecard[data-pressed] {
+  border-color: var(--hue-deep);
+  background: var(--hue-band);
+}
+
+/* Hint trigger (pure-CSS tooltip — the ⓘ circle) */
+.ds-hint-ic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-left: 2px;
+  vertical-align: -3px;
+  color: var(--muted);
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: help;
+  z-index: 1;
+}
+.ds-hint-ic:hover,
+.ds-hint-ic:focus-visible {
+  color: var(--hue-deep);
+}
+.ds-hint-ic:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--hue-band);
+}
+/* The tip floats ABOVE the icon (bottom-anchored): near the anchor, never under
+   the pointer, and no portal — CSS positioning survives the app's desktop zoom */
+.ds-tip {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 248px;
+  padding: 10px 12px;
+  background: var(--paper-2);
+  border: 1px solid var(--hair-2);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink);
+  text-align: left;
+  cursor: auto;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.12s;
+}
+.ds-hint-ic:hover .ds-tip,
+.ds-hint-ic:focus-visible .ds-tip {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Form field (Base UI Field family) */
+.ds-field {
+  display: grid;
+  gap: 6px;
+  max-width: none; /* fills its row; constrain from the layout, not the component */
+}
+.ds-field-label {
+  font-size: 13px;
+  color: var(--ink);
+}
+.ds-field-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.ds-field-input {
+  padding: 8px 10px;
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+.ds-field-input:focus-visible {
+  outline: none;
+  border-color: var(--hue);
+  box-shadow: 0 0 0 3px var(--hue-band);
+}
+.ds-field-error {
+  font-size: 12px;
+  color: var(--err);
+}
+
+/* ===== Audit fixes (2026-09-16 impeccable audit) ===== */
+
+/* F1 · Touch targets ≥24px (WCAG 2.2): visual size unchanged, hit area grown via ::after slop */
+.ds-check::after,
+.ds-hint-ic::after {
+  content: '';
+  position: absolute;
+  inset: -3px; /* 18px visual -> 24px hit */
+}
+.ds-check,
+.ds-hint-ic {
+  position: relative;
+}
+.ds-slider-thumb::after {
+  content: '';
+  position: absolute;
+  inset: -4px; /* 16px visual -> 24px hit */
+}
+.vc-steprow .ctr button::after {
+  content: '';
+  position: absolute;
+  inset: -6px; /* 32px visual -> 44px touch */
+}
+.vc-steprow .ctr button {
+  position: relative;
+}
+
+/* F3 · Menu items: keyboard focus ring (data-highlighted covers arrow-nav; focus covers click-focus) */
+.ds-menu-item:focus-visible {
+  outline: none;
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  box-shadow: 0 0 0 3px var(--hue-band);
+}
+
+/* F4 · Checkbox mark only when checked (no ghost placeholder border) */
+.ds-check:not([data-checked]) .ds-check-mark {
+  display: none;
+}
+
+/* F5 · Reduced motion: color transitions off, nothing else moves */
+@media (prefers-reduced-motion: reduce) {
+  .ds-check,
+  .ds-hint-ic,
+  .ds-menu-item,
+  .ds-modecard,
+  .ds-stars button,
+  .vc-steprow .ctr button,
+  .vc-go,
+  .vc-go-sm,
+  .ds-tooltip,
+  .ds-panel {
+    transition: none;
+  }
+}
+
+/* F6 · Check row: drop the app's stepper-column optical nudge (-3px) — rows align at the same left edge */
+.vc-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  margin-left: 0;
+}
+
+/* F7 · Slider fills its container (was fixed 240px — right edges never aligned in forms) */
+.ds-slider {
+  width: 100%;
+}
+
+/* F8 · One control-height token (44px): input, select trigger, stepper buttons AND value box equal */
+.ds-field-input,
+.ds-select-trigger {
+  height: 44px;
+  box-sizing: border-box;
+}
+.vc-steprow .ctr button,
+.vc-steprow .val {
+  height: 44px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* F9 · caret retired with the Base UI positioner: the native select draws its own
+   (kept slot: any future custom caret belongs here, token-colored) */
+
+/* ===== TopBar / Rail / Quiz (app copies, 2026-09-16; SoT since the Apace migration) ===== */
+/* No flex-wrap: brand + tabs + acts share one row at every width — the 640px block below
+   shrinks them onto one line instead (visual contract: TopBar stays on one line) */
+.vc-top {
+  width: min(560px, 94vw);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 26px 0 14px;
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 8px;
+}
+.vc-top .brand {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.vc-top .brand .mark {
+  width: 0.7em;
+  height: 0.8em;
+  vertical-align: -0.02em;
+  margin-right: 0.04em;
+}
+.vc-top .acts {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-self: center;
+}
+.vc-top .acts button {
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+.vc-top .acts button:hover {
+  color: var(--hue-deep);
+  border-color: var(--hue);
+}
+.vc-top .acts button[aria-pressed='true'],
+.vc-top .acts button[aria-expanded='true'] {
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  border-color: var(--hue-deep);
+  font-weight: 600;
+}
+/* ===== Theme picker (top-bar entry; v3 design language: paper card + hairlines + family rows) ===== */
+.tp-scrim {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  z-index: 60;
+}
+/* The scrim is a native <dialog> (top layer + focus trap + Esc): neutralize UA dialog chrome; the dialog box itself is the dim layer. UA gives modal dialogs width/height: fit-content, so inset:0 alone doesn't stretch the box — size it explicitly, divided by --z like every other viewport-fill rule (zoom: var(--z) at the root). */
+dialog.tp-scrim {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: calc(100vw / var(--z));
+  height: calc(100dvh / var(--z));
+  color: inherit;
+  font: inherit;
+}
+dialog.tp-scrim::backdrop {
+  background: transparent;
+}
+/* Transparent full-bleed close button = the scrim's click surface */
+.tp-dismiss {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: default;
+}
+/* Positioning context for the corner ×; z-index keeps the sheet clickable above
+   the full-coverage dismiss layer that follows it in the DOM */
+.tp-box {
+  position: relative;
+  z-index: 1;
+}
+/* Corner ×: stays put while the sheet scrolls (it lives outside the scroller) */
+.tp-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tp-x:hover {
+  color: var(--ink);
+  background: var(--hue-band);
+}
+/* Mode picker: three quiet Buttons (aria-pressed), one visual family */
+.tp-mode {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tp-sheet {
+  position: relative;
+  /* z-index: the full-coverage dismiss button follows in DOM; without this it
+     swallows every click on the sheet (dialog opened but unselectable) */
+  z-index: 1;
+  background: var(--paper);
+  border: 1px solid var(--hair-2);
+  border-radius: 8px 8px 0 0;
+  width: min(500px, 100vw);
+  max-height: calc(86dvh / var(--z));
+  overflow-y: auto;
+  padding: 20px 20px 26px;
+}
+@media (min-width: 560px) {
+  .tp-sheet {
+    border-radius: 6px;
+  }
+}
+.tp-sheet :is(h2, h3) {
+  font-family: var(--serif);
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+.tp-sheet .tp-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+/* Body-font picker (small capsules in one row, each previewing in its own font) */
+.tp-fonts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+.tp-fonts button {
+  padding: 5px 13px;
+  font-size: 13px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--hair-2);
+  border-radius: 99px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
+}
+.tp-fonts button:hover {
+  border-color: var(--hue);
+  color: var(--hue-deep);
+}
+.tp-fonts button.on {
+  border-color: var(--hue-deep);
+  color: var(--hue-deep);
+  background: var(--hue-band);
+  font-weight: 600;
+}
+.tp-fam {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 12px;
+  border: 1px solid transparent;
+  border-bottom: 1px solid var(--hair);
+  background: none;
+  cursor: pointer;
+  border-radius: 3px;
+}
+.tp-fams {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tp-fams li:last-child .tp-fam {
+  border-bottom-color: transparent;
+}
+.tp-fam:hover {
+  background: var(--paper-2);
+}
+.tp-fam.on {
+  border-color: var(--hue-deep);
+  background: var(--hue-band);
+}
+.tp-fam .nm {
+  flex: 1;
+  min-width: 0;
+}
+.tp-fam .nm b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 600;
+}
+.tp-fam .nm span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.tp-fam .sw {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.tp-fam .sw i {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid var(--hair-2);
+  background: var(--paper);
+  position: relative;
+}
+.tp-fam .sw i::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  width: 12px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--sw-hue, var(--hue));
+}
+.tp-fam .sw i.dk {
+  background: var(--sw-paper-d, #191613);
+}
+.tp-fam .sw i.dk::after {
+  background: var(--sw-hue-d, #c8502e);
+}
+.tp-fam .mark {
+  color: var(--hue-deep);
+  font-family: var(--mono);
+  font-size: 11px;
+  min-width: 18px;
+  text-align: right;
+}
+/* Rail hidden below 880px (the media query below brings it back as the fixed left edge) */
+.rail {
+  display: none;
+}
+@media (min-width: 880px) {
+  .rail {
+    display: flex;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 56px;
+    flex-direction: column;
+    align-items: center;
+    border-right: 1px solid var(--hair);
+    background: var(--paper);
+    z-index: 5;
+  }
+  .rail .mark {
+    font-family: var(--serif);
+    font-size: 17px;
+    padding: 18px 0 8px;
+    color: var(--hue-deep);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .rail .mark:hover {
+    color: var(--hue);
+  }
+  .rail .mark:focus-visible {
+    outline: 1px solid var(--hue);
+    outline-offset: 3px;
+  }
+  .rail .axis {
+    flex: 1;
+    width: 1px;
+    background: var(--hair-2);
+    position: relative;
+    margin: 10px 0;
+  }
+  .rail .axis i {
+    position: absolute;
+    left: -2.5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--hair-2);
+    transition: background 0.2s;
+  }
+  .rail .axis i.on {
+    background: var(--hue);
+  }
+  .rail .foot {
+    padding: 12px 0 16px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+  }
+  .rail-on {
+    padding-left: 56px;
+  }
+}
+.toptabs {
+  display: flex;
+  gap: 2px;
+  align-self: center;
+}
+/* button skin: the R4 bordered form below is the one definition */
+.qz {
+  text-align: left;
+  margin-top: 12px;
+}
+.qz-i {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+.qz-t {
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.7;
+  margin: 8px 0 14px;
+}
+.qz-opts {
+  display: grid;
+  gap: 8px;
+}
+.qz-opts button {
+  text-align: left;
+  padding: 11px 14px;
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  font-size: 14px;
+  background: var(--paper-2);
+  cursor: pointer;
+  color: var(--ink);
+}
+.qz-opts button:hover {
+  border-color: var(--hue);
+}
+.qz-opts button.ok {
+  border-color: var(--hue-deep);
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  font-weight: 600;
+}
+.qz-opts button.no {
+  border-style: dashed;
+  color: var(--muted);
+}
+.qz-opts button.dim {
+  opacity: 0.45;
+}
+.qz-why {
+  margin-top: 12px;
+  padding: 11px 14px;
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.qz-why b {
+  color: var(--hue-deep);
+}
+.qz-acts {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+/* actions render DS Button variants (primary-sm / quiet) — no parallel button skin here */
+.qz-acts .vc-go-sm {
+  font-size: 14px;
+  padding: 11px 22px;
+}
+.qz-acts .ds-btn-quiet {
+  font-size: 14px;
+  padding: 11px 18px;
+}
+.qz-score {
+  text-align: center;
+  padding: 14px 0 4px;
+}
+.qz-score b {
+  font-size: 46px;
+  font-weight: 500;
+  color: var(--hue-deep);
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.qz-score > span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.qz-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 10px 0 6px;
+}
+.qz-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--hue);
+}
+.qz-dots i.miss {
+  background: none;
+  border: 1.5px solid var(--hue);
+}
+.qz-note {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+/* Narrow-viewport top bar stays on ONE line (visual contract): this block shrinks brand,
+   tabs and acts to fit ~330px at a 375px viewport. Below ~340px the row overflows rather
+   than wraps — accepted; wrap is deliberately not a fallback */
+@media (max-width: 640px) {
+  .vc-top {
+    gap: 8px;
+  }
+  .vc-top .brand {
+    font-size: 17px;
+  }
+  .toptabs {
+    gap: 2px;
+  }
+  .toptabs button {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .vc-top .acts {
+    gap: 5px;
+  }
+  .vc-top .acts button {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+}
+
+/* ===== 2026-09-16 round-2 fixes ===== */
+
+/* R1 · Star states: unselected glyph lightened far away from the selected hue
+   (was var(--muted) — visually indistinguishable from var(--hue) at glyph size) */
+.ds-stars button {
+  color: color-mix(in srgb, var(--muted) 40%, var(--paper));
+}
+.ds-stars button.on {
+  color: var(--hue);
+}
+
+/* R3 · Button family (quiet = TopBar acts; tab = nav tabs, stronger presence) */
+.ds-btn-quiet {
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.ds-btn-quiet:hover,
+.ds-btn-tab:hover {
+  color: var(--hue-deep);
+  border-color: var(--hue);
+}
+.ds-btn-quiet[aria-pressed='true'],
+.ds-btn-quiet[aria-expanded='true'] {
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  border-color: var(--hue-deep);
+  font-weight: 600;
+}
+.ds-btn-tab {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  background: var(--paper);
+  cursor: pointer;
+  font-family: inherit;
+}
+.ds-btn-tab.on,
+.ds-btn-tab[aria-current='page'] {
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  border-color: var(--hue-deep);
+}
+
+/* R4 · TopBar tabs join the acts family (was borderless muted text — read as unstyled);
+   active tab carries the band fill. The app keeps its own tabs; this is the DS restyle. */
+.toptabs button {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.toptabs button:hover {
+  color: var(--hue-deep);
+  border-color: var(--hue);
+}
+.toptabs button[aria-current='page'] {
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  border-color: var(--hue-deep);
+}
+
+/* ===== Base UI conversion of the theme picker (2026-09-16) ===== */
+/* Dialog.Popup takes over the old dialog.tp-scrim fullscreen dock role.
+   Bottom sheet on phones; vertically centered from 560px up (was bottom-docked
+   at every width — the flex-end below is the mobile default, not the desktop rule) */
+.tp-popup {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: calc(100vw / var(--z));
+  height: calc(100dvh / var(--z));
+  color: inherit;
+  font: inherit;
+  background: none;
+  z-index: 61;
+  outline: none;
+}
+@media (min-width: 560px) {
+  .tp-popup {
+    align-items: center;
+  }
+}
+/* Toggle/ToggleGroup use data-pressed where the app copy used .on */
+.tp-fonts button[data-pressed] {
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  font-weight: 600;
+}
+.tp-fam[data-pressed] {
+  border-color: var(--hue-deep);
+}
+/* the check mark is the selected-family indicator — hidden on every other row */
+.tp-fam:not([data-pressed]) .mark {
+  visibility: hidden;
+}
+
+/* ===== Apace migration (2026-09-16): classes the app now consumes from here (SoT moved into the DS) ===== */
+
+/* Section shell (SessionStats root; pages keep their own copy — sections are page layout too) */
+.vc-sect {
+  width: min(560px, 94vw);
+  margin-top: 28px;
+}
+.vc-sect h3 {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.vc-sect .note {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* Stepper row base family (the F1/F8 modifiers above predate this copy and layer on top of it) */
+.vc-steprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.vc-steprow .val {
+  width: 76px;
+  padding: 6px 4px;
+  text-align: center;
+  color: var(--hue-deep);
+  font-weight: 600;
+  font-size: 13px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  background: var(--paper);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.vc-steprow .val:focus {
+  outline: none;
+  border-color: var(--hue);
+  box-shadow: 0 0 0 3px var(--hue-band);
+}
+.vc-steprow .ctr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vc-steprow .ctr button {
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  border: 1px solid var(--hair-2);
+  background: var(--paper-2);
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--hue-deep);
+  touch-action: manipulation;
+  transition:
+    transform 0.08s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.vc-steprow .ctr button:hover {
+  background: var(--hue-band);
+  border-color: var(--hue);
+}
+.vc-steprow .ctr button:active {
+  transform: scale(0.85);
+  border-color: var(--hue-deep);
+}
+
+/* Primary actions — .vc-go the one solid block per screen, .vc-go-sm its inline size */
+.vc-go {
+  margin-top: 16px;
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.vc-go:hover {
+  filter: brightness(0.93);
+}
+.vc-go-sm {
+  border: 0;
+  border-radius: 3px;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 11px 16px;
+  white-space: nowrap;
+}
+.vc-go-sm:hover {
+  filter: brightness(0.93);
+}
+/* Inline primary: the prescription card's row-level CTA — same solid block, auto width,
+   no card-rhythm margin (Button variant="primary" inline) */
+.vc-go.inline {
+  margin-top: 0;
+  width: auto;
+  padding: 13px 28px;
+}
+
+/* Undo toast (delete feedback, 6-second window owned by the routes) */
+.vc-undo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  padding: 8px 8px 8px 16px;
+  border-radius: 3px;
+  font-size: 13px;
+  width: min(500px, 94vw);
+  margin-top: 10px;
+}
+.vc-undo button {
+  border: 0;
+  background: none;
+  color: var(--hue-deep);
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+
+/* Section header (SessionStats head; pages keep their own copy for Reader) */
+.sect-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.sect-h h3 {
+  margin-bottom: 0;
+}
+.ds-btn-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.ds-btn-link:hover {
+  color: var(--hue-deep);
+}
+
+/* Last-six-sessions table (v3 tb): sun/moon marks + zone bar + verdict */
+.tb {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.tb th {
+  font-weight: 500;
+  color: var(--muted);
+  text-align: left;
+  font-size: 11px;
+  padding: 0 8px 8px 0;
+  border-bottom: 1px solid var(--hair-2);
+  white-space: nowrap;
+}
+.tb td {
+  padding: 9px 8px 9px 0;
+  border-bottom: 1px solid var(--hair);
+  white-space: nowrap;
+  color: var(--ink);
+}
+.tb th.num,
+.tb td.mono {
+  text-align: right;
+}
+.tdot {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--hair-2);
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.tdot i {
+  font-style: normal;
+  font-size: 10px;
+}
+.tdot.moon {
+  border-style: dashed;
+}
+.rbar {
+  position: relative;
+  width: 72px;
+  height: 6px;
+  background: color-mix(in srgb, var(--hair) 55%, transparent);
+  border-radius: 99px;
+  display: inline-block;
+  vertical-align: middle;
+}
+.rbar .band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--hue-band);
+  border: 1px solid var(--hair-2);
+  border-radius: 99px;
+}
+.rbar .dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--hue);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.jd {
+  color: var(--muted);
+}
+.jd.ok {
+  color: var(--hue-deep);
+}
+
+/* Trend chart (v3 trend: dual series by mark — light solid/filled, dark dashed/hollow) */
+.dimsrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+/* the dimension switcher renders DS Buttons (.ds-btn-quiet, aria-pressed) — no parallel skin here */
+.legend {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+}
+.trend {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 10px;
+}
+.trend .grid {
+  stroke: var(--hair);
+  stroke-width: 1;
+}
+.trend .band {
+  fill: var(--hue-band);
+}
+.trend .tick {
+  font: 10px var(--mono);
+  fill: var(--muted);
+}
+.trend .num {
+  font: 11px var(--mono);
+  fill: var(--hue-deep);
+}
+.trend .ln-l {
+  fill: none;
+  stroke: var(--hue);
+  stroke-width: 1.6;
+}
+.trend .ln-d {
+  fill: none;
+  stroke: var(--hue);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+}
+.trend .dt-l {
+  fill: var(--hue);
+}
+.trend .dt-d {
+  fill: var(--paper);
+  stroke: var(--hue);
+  stroke-width: 1.5;
+}
+
+/* Record-row list (DS List component): hairline stack of one-line rows */
+.vc-mrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 13px;
+  color: var(--ink);
+}
+.vc-mrow.dense {
+  font-size: 12.5px;
+}
+.vc-mrow-h {
+  border-bottom: 1px solid var(--hair-2);
+  margin-top: 6px;
+}
+.vc-mrow .dim {
+  color: var(--muted);
+}
+.vc-mrow .del {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: var(--err);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 8px 10px;
+  margin-right: -10px;
+}
+
+/* ===== Reader companions (2026-09-17 migration): TOC column + side drawer ===== */
+
+/* TOC anchor column: fixed at >=1200px beside the reading area; the host page opts in
+   via .has-toc on its root (rail 56px + column 176px = 232px page inset) */
+.rd-toc {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .rd.has-toc .rd-toc {
+    display: block;
+    position: fixed;
+    left: 56px;
+    top: 128px;
+    bottom: 32px;
+    width: 176px;
+    overflow-y: auto;
+    padding: 4px 14px 24px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hair-2) transparent;
+  }
+  .rd-toc button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    border-left: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 5px 4px 5px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rd-toc button:hover {
+    color: var(--hue-deep);
+  }
+  .rd-toc button[aria-current='location'] {
+    color: var(--hue-deep);
+    border-left-color: var(--hue);
+    font-weight: 600;
+  }
+  .rd.has-toc {
+    padding-left: 232px;
+  }
+}
+
+/* Side drawer (non-modal companion panel): right-docked paper-2 sheet, bottom sheet
+   below 880px; content styles belong to the host */
+.ds-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(340px, 88vw);
+  background: var(--paper-2);
+  border-left: 1px solid var(--hair-2);
+  z-index: 9;
+  overflow-y: auto;
+  padding: 22px 20px;
+  animation: ds-drawer-in 0.25s ease-out;
+}
+@keyframes ds-drawer-in {
+  from {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (max-width: 879px) {
+  .ds-drawer {
+    top: auto;
+    height: 62dvh;
+    border-left: 0;
+    border-top: 1px solid var(--hair-2);
+    width: 100vw;
+    animation-name: ds-drawer-up;
+  }
+}
+@keyframes ds-drawer-up {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.ds-drawer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.ds-drawer-head :is(h2, b) {
+  font-family: var(--serif);
+  font-size: 16px;
+}
+.ds-drawer-close {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.ds-drawer-close:hover {
+  color: var(--hue-deep);
+}
+
+/* ===== Blackout paragraph stage (2026-09-17 migration from the app sheet) ===== */
+.stg-blkpage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  max-width: 42em;
+  width: 100%;
+  text-align: left;
+  padding: 4px 0;
+}
+.stg-blkpage .blkg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+.stg-blkpage .blk {
+  line-height: var(--blk-lh, 1.8);
+  margin: 0;
+}
+.stg-blkpage .blkg.todo .blk {
+  color: var(--ink);
+  opacity: 0.92;
+}
+.stg-blkpage .blkg.cur {
+  position: relative;
+}
+.stg-blkpage .blkg.cur .blk {
+  color: var(--ink);
+}
+/* Current-step bar: floats in negative space, takes no layout, never squeezes text; spans the whole group on merged steps */
+.stg-blkpage .blkg.cur::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--hue);
+}
+/* Done step: band background on the group (merged steps form one block), in-group text transparent — line-height/wrapping pixel-identical to real text */
+.stg-blkpage .blkg.done {
+  background: var(--hue-band);
+  border-radius: 0.35em;
+}
+/* Word-by-word guide (blackout): already-guided units take the done band color — same read = band semantics */
+.stg-blkpage .blk .gu {
+  background: var(--hue-band);
+  border-radius: 2px;
+}
+.stg-blkpage .blkg.done .blk {
+  color: transparent;
+  user-select: none;
+}
+
+/* ===== Daily reader page shell (2026-09-17 migration; formerly .rd-scoped app styles) ===== */
+.rd-top {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--paper);
+  padding-bottom: 24px;
+}
+.rtools {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: min(720px, 94vw);
+  padding: 14px 0 14px;
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 26px;
+  flex-wrap: wrap;
+}
+.rtools .t {
+  font-family: var(--serif);
+  font-size: 17px;
+}
+.rtools .by {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.rtools .sp {
+  flex: 1;
+}
+.tmr {
+  font-size: 13px;
+  color: var(--hue-deep);
+}
+.tgl {
+  padding: 7px 14px;
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+}
+.tgl:hover {
+  color: var(--hue-deep);
+  border-color: var(--hue);
+}
+.tgl.on {
+  border-color: var(--hue-deep);
+  color: var(--hue-deep);
+  background: var(--hue-band);
+  font-weight: 600;
+}
+.tgl.settle {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-weight: 600;
+}
+.rplist {
+  width: min(720px, 94vw);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 2.1;
+}
+.rp {
+  text-indent: 2em;
+  margin-bottom: 0.3em;
+  cursor: pointer;
+  border-radius: 2px;
+  padding: 2px 4px;
+}
+.rp:hover {
+  background: var(--paper-2);
+}
+.rp.sel {
+  background: var(--hue-band);
+  box-shadow: 0 0 0 1px var(--hue) inset;
+}
+.rd-note {
+  width: min(720px, 94vw);
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 20px;
+}
+
+/* Layout popover (Aa): line-height / font size / page width */
+.rd-cfgwrap {
+  position: relative;
+  display: inline-flex;
+}
+.rd-cfg {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(250px, 86vw);
+  background: var(--paper-2);
+  border: 1px solid var(--hair-2);
+  border-radius: 4px;
+  padding: 14px 16px;
+  z-index: 20;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.rd-cfg h4 {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.14em;
+  margin-bottom: 10px;
+}
+.rd-cfg .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 4px 0;
+}
+.rd-cfg .row > span:first-child {
+  color: var(--muted);
+}
+.rd-cfg .ctr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rd-cfg .ctr button {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--hair-2);
+  background: var(--paper);
+  border-radius: 3px;
+  cursor: pointer;
+  color: var(--hue-deep);
+  font-size: 14px;
+  line-height: 1;
+}
+.rd-cfg .ctr button:hover {
+  border-color: var(--hue);
+  background: var(--hue-band);
+}
+.rd-cfg .ctr b {
+  font-size: 11.5px;
+  min-width: 46px;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ===== Trainer shells (2026-09-17 migration): stage, chrome, result ===== */
+
+/* Training stage (shared by RSVP / flash / blackout, written via refs) */
+.stg {
+  width: 100%;
+  align-self: stretch;
+  display: flex;
+  text-align: center;
+  line-height: 1.6;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-2) transparent;
+}
+.stg::-webkit-scrollbar {
+  width: 4px;
+}
+.stg::-webkit-scrollbar-thumb {
+  background: var(--hair-2);
+  border-radius: 99px;
+}
+.stg > * {
+  margin: auto;
+} /* short content centers vertically; an overlong real-book blackout page turns scrollable */
+.stg .w {
+  position: relative;
+  display: flex;
+  width: 100%;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.stg .w .a,
+.stg .w .c {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stg .w .a {
+  text-align: right;
+}
+.stg .w .c {
+  text-align: left;
+}
+.stg .w .pv {
+  color: var(--hue);
+}
+.stg .w::before,
+.stg .w::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 2px;
+  height: 0.22em;
+  background: var(--muted);
+  opacity: 0.55;
+}
+.stg .w::before {
+  top: -0.45em;
+}
+.stg .w::after {
+  bottom: -0.45em;
+}
+.stg-flash {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+}
+.stg-flash .ln {
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.stg .hint {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+/* Flow header (dots + mono heading) */
+.vc-dots {
+  display: flex;
+  gap: 8px;
+  padding: 26px 0 4px;
+  align-items: center;
+}
+.vc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--hair-2);
+  transition: 0.25s;
+}
+.vc-dot.on {
+  background: var(--hue);
+  width: 26px;
+}
+.vc-h {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin: 10px 0 4px;
+  letter-spacing: 0.12em;
+}
+
+/* Start-position row (label + DS Select) */
+.vc-contline {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--hue-deep);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vc-contline label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* TOC row obeys the stepper grid: label left, control flush right */
+.vc-contline:has(.ds-select-trigger) label {
+  flex: 1;
+  justify-content: space-between;
+}
+
+/* Fullscreen training chrome */
+.vc-train {
+  position: fixed;
+  inset: 0;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.vc-train .vtop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--hair);
+}
+.vc-train .vtop .bk {
+  border: 0;
+  background: none;
+  padding: 8px 10px 8px 0;
+  margin: -8px 0;
+  cursor: pointer;
+  color: var(--hue-deep);
+  font-size: 12.5px;
+}
+.vc-train .vprog {
+  height: 3px;
+  background: var(--hair);
+}
+.vc-train .vprog i {
+  display: block;
+  height: 100%;
+  background: var(--hue);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.12s linear; /* compositor-only: written every tick */
+}
+.vc-zone {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10vw;
+  position: relative;
+  cursor: pointer;
+}
+.vc-zone .edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 20%;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 32px;
+  cursor: pointer;
+  user-select: none;
+}
+.vc-zone .edge:hover {
+  background: var(--hue-band);
+}
+.vc-zone .edge.l {
+  left: 0;
+}
+.vc-zone .edge.r {
+  right: 0;
+}
+/* Pause config dropdown (reuses rd-cfg visuals) */
+.vc-train .tcfgwrap {
+  position: relative;
+  margin-left: 12px;
+}
+.vc-train .cfgbtn {
+  border: 1px solid var(--hair-2);
+  background: none;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--hue-deep);
+  cursor: pointer;
+}
+.vc-train .cfgbtn[aria-expanded='true'] {
+  background: var(--hue-band);
+  border-color: var(--hue-deep);
+  font-weight: 600;
+}
+.vc-train .tcfg {
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(300px, 92vw);
+}
+.vc-train .tcfg .vc-steprow {
+  padding: 3px 0;
+}
+/* Pause/resume signal layer: paused = a large faint pause mark; resume = one play pop */
+.pzmark,
+.plpop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.pzmark svg {
+  width: min(38vw, 180px);
+  height: min(38vw, 180px);
+  fill: color-mix(in srgb, var(--hue) 42%, transparent);
+  animation: sr-fadein 0.18s ease-out;
+}
+.plpop svg {
+  width: min(30vw, 140px);
+  height: min(30vw, 140px);
+  fill: color-mix(in srgb, var(--hue) 62%, transparent);
+  animation: sr-playpop 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes sr-fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sr-playpop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+/* Result card */
+.vc-res .big {
+  font-size: 62px;
+  font-weight: 700;
+  color: var(--hue-deep);
+  text-align: center;
+  line-height: 1.1;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.vc-res .cap {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 4px 0 20px;
+}
+.vc-res .row {
+  display: flex;
+  justify-content: space-around;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.vc-res .row b {
+  display: block;
+  text-align: center;
+  color: var(--ink);
+  font-size: 17px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 2px;
+}
+.vc-res .btns {
+  display: flex;
+  gap: 10px;
+}
+.vc-res .btns button {
+  flex: 1;
+  padding: 13px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.vc-res .again {
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  border: 0;
+}
+.vc-res .again:hover {
+  filter: brightness(0.93);
+}
+.vc-res .swap {
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  border: 1px solid var(--hue-deep);
+}
+.vc-res .star-label {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+  margin: 14px 0 2px;
+}
+.vc-res .star-sub {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 16px;
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "mutate": [
+    "src/components/Segmented.tsx",
+    "src/components/Toc.tsx",
+    "src/components/Drawer.tsx",
+    "src/components/ParagraphStage.tsx",
+    "src/components/Reader.tsx",
+    "src/components/Trainer.tsx",
+    "src/components/SessionStats.tsx",
+    "src/components/UndoToast.tsx"
+  ],
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text", "progress", "json"],
+  "concurrency": 2,
+  "timeoutMS": 15000,
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 75
+  }
+}

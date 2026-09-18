@@ -1,0 +1,267 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  height: 100%;
+}
+:root {
+  --z: 1;
+}
+@media (min-width: 1024px) {
+  :root {
+    --z: 1.5;
+  }
+  html {
+    zoom: var(--z);
+  }
+  html,
+  body {
+    height: auto;
+  } /* 100% resolves against the pre-zoom viewport; under zoom it would fake-overflow into a scrollbar */
+}
+body {
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* TsangerJinKai 05: split into unicode-range woff2 chunks (public/fonts/kai-w03|w05, loaded via
+   <link> in index.html). W03 = regular body default, W05 = bold; W02/W04 unused, not registered.
+   Re-split after replacing fonts/*.ttf: npx cn-font-split -i fonts/仓耳今楷05-W03.ttf -o public/fonts/kai-w03 --css.fontFamily 仓耳今楷05 --css.fontWeight 400 --css.fontDisplay swap --css.compress true --testHtml false */
+
+/* ═══════════ Body font (html[data-font], default Kaiti) ═══════════ */
+html {
+  --app-font: '仓耳今楷05', 'Kaiti SC', 'STKaiti', 'KaiTi';
+}
+html[data-font='song'] {
+  --app-font: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun';
+}
+html[data-font='fang'] {
+  --app-font: 'STFangsong', 'FangSong';
+}
+html[data-font='hei'] {
+  --app-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei';
+}
+
+/* ═══════════ Theme tokens: 6 families x light/dark (v3 prototype round + warm, all WCAG-checked) ═══════════
+   Slots: paper base / paper-2 raised surface (cards) / ink body text / muted secondary / hair·hair-2 hairlines
+        hue accent (lines & marks) / hue-band band fill / hue-deep emphasized text / btn-bg·btn-ink buttons */
+:root {
+  --serif: var(--app-font), 'Songti SC', Georgia, serif;
+  --sans:
+    var(--app-font), -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Hiragino Sans GB', sans-serif;
+  /* the mono stack ends with the body font: monospace stacks carry no CJK, Chinese would leak to the system font */
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, var(--app-font), monospace;
+}
+html[data-mode='light'] {
+  --err: #a04040;
+  --err-bg: #fbeaea;
+  --err-bd: #e3b1b1;
+}
+html[data-mode='dark'] {
+  --err: #e08585;
+  --err-bg: #3a2222;
+  --err-bd: #5a3434;
+}
+
+/* plain Pure Monochrome / Ink on Paper (black-on-white light, white-on-black dark) */
+html[data-thm='plain'][data-mode='light'] {
+  --paper: #ffffff;
+  --paper-2: #fafafa;
+  --ink: #000000;
+  --muted: #5f5f5f;
+  --hair: #d9d9d9;
+  --hair-2: #c6c6c6;
+  --hue: #000000;
+  --hue-band: #ebebeb;
+  --hue-deep: #000000;
+  --btn-bg: #000000;
+  --btn-ink: #ffffff;
+}
+html[data-thm='plain'][data-mode='dark'] {
+  --paper: #000000;
+  --paper-2: #0a0a0a;
+  --ink: #ffffff;
+  --muted: #a0a0a0;
+  --hair: #3a3a3a;
+  --hair-2: #4a4a4a;
+  --hue: #ffffff;
+  --hue-band: #1f1f1f;
+  --hue-deep: #ffffff;
+  --btn-bg: #ffffff;
+  --btn-ink: #000000;
+}
+/* obs Brass Observatory / Midnight Observatory */
+html[data-thm='obs'][data-mode='light'] {
+  --paper: #f2f3f7;
+  --paper-2: #f7f8fb;
+  --ink: #1e2230;
+  --muted: #5d6478;
+  --hair: #d8dbe4;
+  --hair-2: #c3c7d5;
+  --hue: #6f5a20;
+  --hue-band: #e9e4d0;
+  --hue-deep: #57450f;
+  --btn-bg: #6f5a20;
+  --btn-ink: #fdfcf7;
+}
+html[data-thm='obs'][data-mode='dark'] {
+  --paper: #0d1020;
+  --paper-2: #121629;
+  --ink: #eff3fa;
+  --muted: #97a0be;
+  --hair: #474f6f;
+  --hair-2: #545d7d;
+  --hue: #c9a86a;
+  --hue-band: #262217;
+  --hue-deep: #d9bc84;
+  --btn-bg: #c9a86a;
+  --btn-ink: #12100c;
+}
+/* lab Daytime Laboratory / Night Laboratory */
+html[data-thm='lab'][data-mode='light'] {
+  --paper: #fcfcfa;
+  --paper-2: #fdfdfb;
+  --ink: #1a1d1e;
+  --muted: #5b6467;
+  --hair: #e0e4e3;
+  --hair-2: #c9d0cf;
+  --hue: #2a7484;
+  --hue-band: #dcedf0;
+  --hue-deep: #1d5663;
+  --btn-bg: #2a7484;
+  --btn-ink: #fcfcfa;
+}
+html[data-thm='lab'][data-mode='dark'] {
+  --paper: #101214;
+  --paper-2: #15181b;
+  --ink: #f3f6f8;
+  --muted: #949ea6;
+  --hair: #49515b;
+  --hair-2: #565f68;
+  --hue: #4fa8b8;
+  --hue-band: #16323a;
+  --hue-deep: #6fc0cf;
+  --btn-bg: #4fa8b8;
+  --btn-ink: #12100c;
+}
+/* room Proofing Room / Darkroom */
+html[data-thm='room'][data-mode='light'] {
+  --paper: #f8f6f4;
+  --paper-2: #fbfaf8;
+  --ink: #211d1c;
+  --muted: #6b6461;
+  --hair: #ded9d4;
+  --hair-2: #cbc4bd;
+  --hue: #a63b2b;
+  --hue-band: #f1e0db;
+  --hue-deep: #7e2d20;
+  --btn-bg: #a63b2b;
+  --btn-ink: #f8f6f4;
+}
+html[data-thm='room'][data-mode='dark'] {
+  --paper: #0c0b0b;
+  --paper-2: #121010;
+  --ink: #f8f3ef;
+  --muted: #a8a09b;
+  --hair: #554c49;
+  --hair-2: #655a56;
+  --hue: #c24434;
+  --hue-band: #2c1a16;
+  --hue-deep: #dd7a63;
+  --btn-bg: #c24434;
+  --btn-ink: #f7f2ea;
+}
+/* lamp Daylight Windowsill / Under the Lamp */
+html[data-thm='lamp'][data-mode='light'] {
+  --paper: #faf6ec;
+  --paper-2: #fdfaf1;
+  --ink: #262016;
+  --muted: #6e6353;
+  --hair: #e4dcc9;
+  --hair-2: #d1c6ac;
+  --hue: #8a6a25;
+  --hue-band: #f1e9d3;
+  --hue-deep: #6b5219;
+  --btn-bg: #8a6a25;
+  --btn-ink: #faf6ec;
+}
+html[data-thm='lamp'][data-mode='dark'] {
+  --paper: #141009;
+  --paper-2: #1c1710;
+  --ink: #fbf4e2;
+  --muted: #ada086;
+  --hair: #584c3d;
+  --hair-2: #67593f;
+  --hue: #e6c689;
+  --hue-band: #2a2318;
+  --hue-deep: #eed3a4;
+  --btn-bg: #e6c689;
+  --btn-ink: #141009;
+}
+/* lamp dark: the lampshade's cone of light covers only the top (no small text there); the body returns to pure paper */
+html[data-thm='lamp'][data-mode='dark'] body {
+  background: radial-gradient(
+    120% 460px at 50% 0,
+    #3a2c15 0%,
+    #241b0d 55%,
+    var(--paper) 100%
+  );
+}
+/* warm Warm Paper / Warm Night — science-based eye-comfort family: light = positive-polarity warm cream + soft ink (11.3:1, avoiding the 21:1 overshoot);
+   dark = #17-grade warm gray (not pure black) + warm-white text (12.2:1, halation-safe) + amber low-blue accent (desaturated per Material dark guidance) */
+html[data-thm='warm'][data-mode='light'] {
+  --paper: #f6f2e9;
+  --paper-2: #faf7f0;
+  --ink: #37332b;
+  --muted: #57503f;
+  --hair: #dcd4c4;
+  --hair-2: #cbc1ac;
+  --hue: #4e6e5d;
+  --hue-band: #e3e9e1;
+  --hue-deep: #3a5a49;
+  --btn-bg: #4e6e5d;
+  --btn-ink: #f6f2e9;
+}
+html[data-thm='warm'][data-mode='dark'] {
+  --paper: #171512;
+  --paper-2: #1e1b18;
+  --ink: #f0ebe0;
+  --muted: #a8a193;
+  --hair: #585246;
+  --hair-2: #655e52;
+  --hue: #d2a25f;
+  --hue-band: #2b2519;
+  --hue-deep: #e0b673;
+  --btn-bg: #a87f42;
+  --btn-ink: #191612;
+}
+
+html[data-mode='dark'] {
+  color-scheme: dark;
+}
+body {
+  height: 100%;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+::selection {
+  background: var(--hue);
+  color: var(--btn-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--hue);
+  outline-offset: 2px;
+}
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Component styles live once in components.css (the old control-family copies here
+   carried pre-audit fossils like the #6b675c caret — removed with the SoT migration) */

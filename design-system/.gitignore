@@ -1,0 +1,9 @@
+# Build outputs
+storybook-static/
+coverage/
+
+# Stryker report
+reports/mutation/
+
+# storybook upgrade/doctor debug output
+debug-storybook.log
