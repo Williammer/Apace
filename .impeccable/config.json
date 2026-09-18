@@ -1,0 +1,38 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "charter",
+        "createdAt": "2026-09-14T00:51:51.302Z",
+        "reason": "Teaching workspace (assets/teach/course.css, lessons/*.html) uses its own Tufte-style serif stack since lesson 0001; teaching docs are not app UI surface, DESIGN.md governs the Apace app only"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "lessons/0002-fallow-structure-analysis.html"
+        ],
+        "createdAt": "2026-09-14T00:53:57.407Z",
+        "reason": "False positive verified 2026-09-14: body line-height is 1.75 (assets/teach/course.css line 35); the only 1.3 is on h1, a single-line heading, not body text"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "lessons/0002-fallow-structure-analysis.html"
+        ],
+        "createdAt": "2026-09-14T00:53:57.423Z",
+        "reason": "Pre-existing teaching-workspace callout convention (assets/teach/course.css .case + quiz feedback, since lesson 0001): admonition-style side accent for print-oriented lesson cards, attribution unknown per hook; revisit if user prefers subtler accent"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "var(--serif)",
+        "createdAt": "2026-09-16T14:20:08.363Z",
+        "reason": "Test file: regex string asserting the RAIL mark uses the app's documented serif token — a source-string literal, not a font usage"
+      }
+    ]
+  }
+}

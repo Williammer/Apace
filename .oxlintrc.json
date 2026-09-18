@@ -19,7 +19,20 @@
     "react-doctor/no-reset-all-state-on-prop-change": "warn",
     "react-doctor/no-pass-live-state-to-parent": "warn",
     "react-doctor/no-pass-data-to-parent": "warn",
-    "react-doctor/effect-needs-cleanup": "warn"
+    "react-doctor/effect-needs-cleanup": "warn",
+    "react-doctor/alt-text": "warn",
+    "react-doctor/aria-props": "warn",
+    "react-doctor/aria-role": "warn",
+    "react-doctor/aria-proptypes": "warn",
+    "react-doctor/aria-unsupported-elements": "warn",
+    "react-doctor/html-has-lang": "warn",
+    "react-doctor/click-events-have-key-events": "warn",
+    "react-doctor/interactive-supports-focus": "warn",
+    "react-doctor/heading-has-content": "warn",
+    "react-doctor/anchor-is-valid": "warn",
+    "react-doctor/anchor-has-content": "warn",
+    "react-doctor/label-has-associated-control": "warn",
+    "react-doctor/no-autofocus": "warn"
   },
   "options": {
     "typeAware": true

@@ -52,7 +52,7 @@ rounded:
   control: '3px' # buttons, tabs, inputs
   panel: '4px' # cards, popovers
   sheet: '8px' # bottom sheets
-  pill: '99px' # filter chips only
+  pill: '99px' # chips, chip-class tags, capsule bars
 spacing:
   xs: '4px'
   sm: '8px'
@@ -66,10 +66,17 @@ components:
     rounded: '{rounded.control}'
     padding: '15px'
     height: 'full-row'
-  nav-tab:
-    textColor: '{colors.muted}'
+  button-primary-sm:
+    backgroundColor: '{colors.btn-bg}'
+    textColor: '{colors.btn-ink}'
     rounded: '{rounded.control}'
-    padding: '5px 12px'
+    padding: '11px 16px'
+    fontSize: '13.5px'
+  nav-tab:
+    backgroundColor: '{colors.paper}'
+    borderColor: '{colors.hair-2}'
+    rounded: '{rounded.control}'
+    padding: '6px 14px'
   nav-tab-active:
     backgroundColor: '{colors.hue-band}'
     textColor: '{colors.hue-deep}'
@@ -164,7 +171,7 @@ The palette is a paper-and-ink system: one warm paper ground, one soft ink, one 
 
 ## Layout
 
-A single narrow column, centered: content width `min(560px, 94vw)` (reading column `min(720px, 94vw)`, stage text capped at 42em). Structure is vertical: top bar → cards/sections → footnote link; sections separate by full-width hairlines and generous whitespace, never by color blocks. The **left rail** (讀 mark, six-dot axis, SRL footnote) appears at ≥880px and yields 56px of left margin; the reading room adds its TOC column at ≥1200px. Desktop (≥1024px) renders at a 130% zoom equivalent (browser cmd+ semantics, `zoom: 1.3`, viewport-unit rules divided by a `--z` compensator); mobile keeps 100% with a one-row top bar at ≤640px. The training stage is a fullscreen fixed overlay: status readout bar → hairline progress rule → centered stage with invisible 20% edge-flip zones. Spacing rhythm: 4/8/12/16/24px; card padding 24px; the app breathes through bottom whitespace, not packed grids.
+A single narrow column, centered: content width `min(560px, 94vw)` (reading column `min(720px, 94vw)`, stage text capped at 42em). Structure is vertical: top bar → cards/sections → footnote link; sections separate by full-width hairlines and generous whitespace, never by color blocks. The **left rail** (讀 mark, six-dot axis, SRL footnote) appears at ≥880px and yields 56px of left margin; the reading room adds its TOC column at ≥1200px. Desktop (≥1024px) renders at a 150% zoom equivalent (browser cmd+ semantics, `zoom: var(--z)` with `--z: 1.5`, viewport-unit rules divided by the `--z` compensator); mobile keeps 100% with a one-row top bar at ≤640px. The training stage is a fullscreen fixed overlay: status readout bar → hairline progress rule → centered stage with invisible 20% edge-flip zones. Spacing rhythm: 4/8/12/16/24px; card padding 24px; the app breathes through bottom whitespace, not packed grids.
 
 ## Elevation & Depth
 
@@ -179,22 +186,26 @@ Flat by doctrine. Surfaces separate by tonal steps (paper vs raised paper) and 1
 
 ## Shapes
 
-Small-radius form language: controls 3px, panels 4px, stage marks 2px, bottom sheets 8px; the 99px pill belongs exclusively to filter chips. Borders are 1px and low-contrast; the dashed border is reserved for the import drop-zone (the one "container waiting to be filled"). Two signature geometries: the **ORP mark** (single-stroke round-cap "A" whose crossbar stops at the reading axis, x=32) and the **floating side bar** — a 3px accent rule suspended in negative space at the current paragraph's left edge, taking no layout, spanning merged step groups. Type-level geometry: the done-band hugs text with no padding, pixel-identical to the real line-height it replaces.
+Small-radius form language: controls 3px, panels 4px, stage marks 2px, bottom sheets 8px; the 99px pill is chip-class geometry — filter chips and small tags (theme-mode dots, keyword pills) — and doubles as the capsule radius of measurement bars (zone bar, progress dots). Borders are 1px and low-contrast; the dashed border is a negative/distinguishing mark — the import drop-zone (the one "container waiting to be filled"), the dark-series trend line and moon tag, and the wrong-answer option — never a positive or resting state. Two signature geometries: the **ORP mark** (single-stroke round-cap "A" whose crossbar stops at the reading axis, x=32) and the **floating side bar** — a 3px accent rule suspended in negative space at the current paragraph's left edge, taking no layout, spanning merged step groups. Type-level geometry: the done-band hugs text with no padding, pixel-identical to the real line-height it replaces.
 
 ## Components
 
 Restrained instrument controls throughout: hairline borders, small radii, quiet hovers (a band fill or a border shift, never motion), the accent spent only on state.
 
+**Source of truth.** UI components live in the `@apace/ds` pnpm workspace package (`design-system/src/components/*`), styled by `design-system/src/components.css`; the app imports from `@apace/ds` and loads that css once in `src/main.tsx` — the app has no `src/components` of its own. Tokens and the six theme families stay in the app's `src/index.css` (mirrored to `design-system/src/tokens.css` for Storybook; the two are kept in sync); the app stylesheet retains page composition (`.vc-root`, `.vc-card`, book rows), the training stage (`.stg`), and the reading room. Interaction behavior comes from `@base-ui/react` (headless primitives) — every visible property is DS css on the token chassis; no library look leaks through.
+
 ### Buttons
 
 - **Shape:** 3px radius.
 - **Primary:** button face (`{colors.btn-bg}`) + button ink, full-row, 15px padding, 16px semibold text — the screen's one solid block.
+- **Primary-sm:** the same solid block at inline size — 13.5px text, 11px/16px padding, no-wrap — for quiz and panel actions.
 - **Secondary/Ghost:** 1px hairline-strong border, muted ink text; hover shifts to accent-deep text + accent border. Text-only ghost buttons (library row actions) pair a 13px feather-stroke inline SVG (zap / open book / pencil / trash) with the label; delete renders in Error Red.
+- **The `Button` component** exposes four variants in one visual language: `primary` / `primary-sm` / `quiet` (hairline outline, muted — the top-bar acts) / `tab` (quiet plus band fill when active, `aria-current` for the current page).
 - **Focus:** 2px accent outline, 2px offset; inputs additionally gain a 3px accent-band ring.
 
 ### Chips
 
-- Filter chips: 99px pill, 1px hairline-strong border, transparent ground, muted ink; active = accent band fill + accent-deep text + accent-deep border. Never used for anything but filtering.
+- Filter chips: 99px pill, 1px hairline-strong border, transparent ground, muted ink; active = accent band fill + accent-deep text + accent-deep border. Chip-class tags (theme-mode dots, reader keyword pills) share the geometry; the pill is never given to a primary control.
 
 ### Cards / Containers
 
@@ -203,10 +214,19 @@ Restrained instrument controls throughout: hairline borders, small radii, quiet 
 ### Inputs / Fields
 
 - Stepper value fields: paper ground, 1px hairline-strong border, 3px radius, centered mono tabular value in accent-deep; focus ring 3px accent band. ± buttons are 32px squares (44px on coarse pointers) with an 0.08s press scale.
+- Select: stepper-family trigger — paper ground, 1px hairline-strong border, 3px radius, 13px accent-deep value with a hairline chevron; options are plain strings or `{ value, label }` pairs when the stored value and the human text differ; the popup rides the popover shadow as a `ds-panel` menu.
 
 ### Navigation
 
-- Top-bar tabs: borderless text buttons (13px, muted); the current tab gets accent-band fill + accent-deep text. No underlines, no icons. Mobile (≤640px): brand + theme buttons share row one, tabs fill row two — then all on one row at ≥640px with compact metrics.
+- Top-bar tabs: 13px semibold text buttons on paper ground with a 1px hairline-strong border; the current tab gets accent-band fill + accent-deep text + accent-deep border. No underlines, no icons. Mobile (≤640px): brand + theme buttons share row one, tabs fill row two — then all on one row at ≥640px with compact metrics.
+
+### SessionStats (measurement table)
+
+The 近六次测定 section: a 12px hairline table (date · light/dark mark · mode · wpm · zone bar · comprehension · duration · verdict) plus an SVG trend chart with switchable dimensions (速度 / 理解率 / 用时) and a comfort-band rect. The two theme-mode series are distinguished by marks, not a second hue: light = solid line + filled dots, dark = dashed line + hollow dots — The Quiet Accent Rule applied to data display.
+
+### UndoToast
+
+Delete feedback surface: accent-band fill, hue-deep 13px text, a bold borderless 撤销 action. The 6-second undo window and stack are owned by the routes; the DS ships the surface only.
 
 ### The Training Stage (signature)
 
@@ -226,12 +246,13 @@ At ≥880px: the 讀 mark (click = home), a six-dot position axis, and the SRL f
 - **Do** carry hue into every dark token; target ink 15-18:1, hairlines 2.3-2.9:1 (The Tinted Paper Rule).
 - **Do** keep the stage's render path free of any visual that burdens the 50-200ms cadence.
 - **Do** use punctuation (·, 《》, ——, ›) as separators before reaching for icons.
+- **Do** add UI components to `@apace/ds`, not the app; reuse its css families before writing new css anywhere.
 
 ### Don't:
 
 - **Don't** introduce a second accent hue, gradients, or decorative color blocks.
 - **Don't** use pure #000 or #fff in dark mode, or pure black/white in light mode.
 - **Don't** add gamification visual language (badges, streaks, celebration confetti) — calm is the product stance.
-- **Don't** give pill radii to anything but filter chips, or large radii (>8px) to anything.
+- **Don't** give pill radii to primary controls, or large radii (>8px) to anything — the pill is chip-class and capsule-bar geometry only.
 - **Don't** replace the serif identity face with a neutral system sans for body or headings.
 - **Don't** put icons where a number, a hairline, or punctuation can do the job.

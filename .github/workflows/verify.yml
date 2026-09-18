@@ -1,0 +1,39 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: 0 # skip husky install in CI (per husky docs)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # fallow audit needs merge-base history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22 # fallow + oxlint-plugin-react-doctor need >=22.13
+          cache: npm
+      - run: npm ci
+      - run: npm run verify # lint + fallow audit + prettier + vitest + tsc + vite build
+      - run: npx fallow dead-code # full-repo dead code: zero tolerance
+      - run: npx fallow audit --base origin/main # ratchet vs pushed state
+      - run: npm run test:coverage # coverage thresholds (src/lib ratchet)
+
+  design-system:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable pnpm
+      - run: pnpm -C design-system install --ignore-workspace # isolated DS deps; app stays npm-managed
+      - run: pnpm -C design-system exec tsc --noEmit -p tsconfig.json # types
+      - run: pnpm -C design-system test:coverage # 36 unit tests + coverage thresholds
+      - run: pnpm -C design-system build # storybook production build
+

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-13T16:55:00+08:00",
+  "generatedAt": "2026-09-16T23:55:00+08:00",
   "title": "Design System: Apace",
   "extensions": {
     "colorMeta": {
@@ -25,7 +25,7 @@
       "label":        { "displayName": "Label Mono", "purpose": "Every number, readout, and meta line; tabular numerals." }
     },
     "shadows": [
-      { "name": "popover", "value": "0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent)", "purpose": "Floating layers only (Aa popover, pause config panel). Nothing at rest casts a shadow." }
+      { "name": "popover", "value": "0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent)", "purpose": "Floating layers only (.ds-panel popovers, select/menu popups, pause config panel). Nothing at rest casts a shadow." }
     ],
     "motion": [
       { "name": "state-color", "value": "border-color .15s, background .15s, color .15s", "purpose": "Default hover/active transitions on controls." },
@@ -37,78 +37,127 @@
     "breakpoints": [
       { "name": "compact", "value": "640px", "purpose": "Top bar collapses to compact metrics on one row." },
       { "name": "rail", "value": "880px", "purpose": "Left rail (mark + dot axis + footnote) appears." },
-      { "name": "zoom", "value": "1024px", "purpose": "Desktop 130% zoom equivalent engages." },
+      { "name": "zoom", "value": "1024px", "purpose": "Desktop 150% zoom equivalent engages (zoom: var(--z), --z: 1.5)." },
       { "name": "toc", "value": "1200px", "purpose": "Reading room TOC column appears." }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Primary Button (vc-go)",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The screen's one solid block; the primary action.",
-      "html": "<button class=\"ds-btn\">开始训练</button>",
-      "css": ".ds-btn { width: 100%; padding: 15px; border: 0; border-radius: 3px; background: var(--btn-bg, #1d5c50); color: var(--btn-ink, #f4f2ea); font: 600 16px/1.4 \"TsangerJinKai 05\", \"Kaiti SC\", serif; letter-spacing: .06em; cursor: pointer; } .ds-btn:hover { background: var(--hue-deep, #123f36); } .ds-btn:focus-visible { outline: 2px solid var(--hue, #1d5c50); outline-offset: 2px; }"
+      "description": "The screen's one solid block; the primary action. DS Button variant 'primary' on Base UI. css: design-system/src/components.css.",
+      "html": "<button class=\"vc-go\">开始训练</button>",
+      "css": ".vc-go { margin-top: 16px; width: 100%; padding: 15px; border: 0; border-radius: 3px; background: var(--btn-bg); color: var(--btn-ink); font-size: 16px; font-weight: 600; letter-spacing: 0.06em; cursor: pointer; } .vc-go:hover { filter: brightness(0.93); } .vc-go:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; }"
+    },
+    {
+      "name": "Small Primary Button (vc-go-sm)",
+      "kind": "button",
+      "refersTo": "button-primary-sm",
+      "description": "The same solid block at inline size — quiz and panel actions. DS Button variant 'primary-sm'. css: design-system/src/components.css.",
+      "html": "<button class=\"vc-go-sm\">下一题</button>",
+      "css": ".vc-go-sm { border: 0; border-radius: 3px; background: var(--btn-bg); color: var(--btn-ink); font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 11px 16px; white-space: nowrap; } .vc-go-sm:hover { filter: brightness(0.93); }"
+    },
+    {
+      "name": "Quiet Button (ds-btn-quiet)",
+      "kind": "button",
+      "refersTo": null,
+      "description": "Hairline-outline muted action — the top-bar acts family (明暗速切/主题钮). DS Button variant 'quiet'; aria-pressed/expanded turns on the band fill. css: design-system/src/components.css.",
+      "html": "<button class=\"ds-btn-quiet\">明暗速切</button>",
+      "css": ".ds-btn-quiet { padding: 5px 12px; font-size: 13px; color: var(--muted); border: 1px solid var(--hair-2); border-radius: 3px; background: none; cursor: pointer; font-family: inherit; } .ds-btn-quiet:hover { color: var(--hue-deep); border-color: var(--hue); } .ds-btn-quiet[aria-pressed='true'], .ds-btn-quiet[aria-expanded='true'] { background: var(--hue-band); color: var(--hue-deep); border-color: var(--hue-deep); font-weight: 600; }"
+    },
+    {
+      "name": "Top-bar Tab",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Bordered 13px semibold tab on paper ground; band fill marks the current page (aria-current). DS TopBar (.toptabs). css: design-system/src/components.css.",
+      "html": "<nav class=\"toptabs\"><button aria-current=\"page\">训练台</button><button>阅读屋</button><button>书籍库</button></nav>",
+      "css": ".toptabs button { padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--hair-2); border-radius: 3px; background: var(--paper); cursor: pointer; } .toptabs button:hover { color: var(--hue-deep); border-color: var(--hue); } .toptabs button[aria-current='page'] { background: var(--hue-band); color: var(--hue-deep); border-color: var(--hue-deep); }"
     },
     {
       "name": "Filter Chip",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Label filter pill; the only pill radius in the system.",
-      "html": "<button class=\"ds-chip ds-chip-on\">在读 1</button> <button class=\"ds-chip\">想读 0</button>",
-      "css": ".ds-chip { padding: 5px 13px; font-size: 12.5px; color: var(--muted, #6b675c); border: 1px solid var(--hair-2, #c6c1b2); border-radius: 99px; background: none; cursor: pointer; } .ds-chip:hover { color: var(--hue-deep, #123f36); border-color: var(--hue, #1d5c50); } .ds-chip-on { background: var(--hue-band, #dbe7e1); color: var(--hue-deep, #123f36); border-color: var(--hue-deep, #123f36); font-weight: 600; }"
+      "description": "Label filter pill; chip-class geometry only. App page css (src/index.css .labrow), same family in DS theme picker (.tp-fonts button).",
+      "html": "<div class=\"labrow\"><button class=\"on\">在读 1</button><button>想读 0</button></div>",
+      "css": ".labrow button { padding: 5px 13px; font-size: 12.5px; color: var(--muted); background: none; border: 1px solid var(--hair-2); border-radius: 99px; cursor: pointer; } .labrow button:hover { color: var(--hue-deep); border-color: var(--hue); } .labrow button.on { background: var(--hue-band); color: var(--hue-deep); border-color: var(--hue-deep); font-weight: 600; }"
     },
     {
-      "name": "Card",
+      "name": "Card (vc-card)",
       "kind": "card",
       "refersTo": "card",
-      "description": "Flat raised-paper container; hairline border, no shadow.",
-      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-h\">今日处方</h3><p class=\"ds-card-sub\">《鲁迅《故乡》节选》 · 待读</p></div>",
-      "css": ".ds-card { background: var(--paper-2, #f8f7f0); border: 1px solid var(--hair-2, #c6c1b2); border-radius: 4px; padding: 24px; max-width: 500px; } .ds-card-h { font: 600 19px/1.4 \"TsangerJinKai 05\", \"Kaiti SC\", serif; letter-spacing: -.01em; margin: 0 0 4px; } .ds-card-sub { font-size: 12.5px; color: var(--muted, #6b675c); margin: 0; }"
+      "description": "Flat raised-paper container; hairline border, no shadow. App page css (src/index.css).",
+      "html": "<div class=\"vc-card\"><h2>今日处方</h2><p class=\"sub\">《鲁迅《故乡》节选》 · 待读</p></div>",
+      "css": ".vc-card { background: var(--paper-2); border: 1px solid var(--hair-2); border-radius: 4px; padding: 24px; width: min(500px, 94vw); margin-top: 12px; } .vc-card h2 { font-family: var(--serif); font-size: 19px; margin-bottom: 4px; letter-spacing: -0.01em; } .vc-card .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }"
     },
     {
-      "name": "Stepper Value Input",
+      "name": "Stepper Row (vc-steprow)",
       "kind": "input",
       "refersTo": "input-value",
-      "description": "Centered tabular mono value between ± controls.",
-      "html": "<div class=\"ds-step\"><button class=\"ds-step-btn\">−</button><input class=\"ds-val\" value=\"350\" /><button class=\"ds-step-btn\">+</button></div>",
-      "css": ".ds-step { display: flex; align-items: center; gap: 6px; } .ds-step-btn { width: 32px; height: 32px; border: 1px solid var(--hair-2, #c6c1b2); border-radius: 3px; background: var(--paper-2, #f8f7f0); color: var(--hue-deep, #123f36); font-size: 15px; cursor: pointer; transition: transform .08s ease; } .ds-step-btn:hover { background: var(--hue-band, #dbe7e1); border-color: var(--hue, #1d5c50); } .ds-step-btn:active { transform: scale(.85); } .ds-val { width: 76px; padding: 6px 4px; text-align: center; color: var(--hue-deep, #123f36); font: 600 13px ui-monospace, \"SF Mono\", Menlo, monospace; font-variant-numeric: tabular-nums; border: 1px solid var(--hair-2, #c6c1b2); border-radius: 3px; background: var(--paper, #f4f2ea); } .ds-val:focus { outline: none; border-color: var(--hue, #1d5c50); box-shadow: 0 0 0 3px var(--hue-band, #dbe7e1); }"
+      "description": "Label + hint left, [− value +] right; centered tabular mono value between ± controls. DS StepRow. css: design-system/src/components.css.",
+      "html": "<div class=\"vc-steprow\"><div class=\"ctr\"><button>−</button><input class=\"val\" value=\"350\" /><button>+</button></div></div>",
+      "css": ".vc-steprow .val { text-align: center; color: var(--hue-deep); font-weight: 600; font-size: 13px; font-family: var(--mono); font-variant-numeric: tabular-nums; border: 1px solid var(--hair-2); border-radius: 3px; background: var(--paper); transition: border-color .15s, background .15s; } .vc-steprow .val:focus { outline: none; border-color: var(--hue); box-shadow: 0 0 0 3px var(--hue-band); } .vc-steprow .ctr button { width: 32px; height: 32px; border-radius: 3px; border: 1px solid var(--hair-2); background: var(--paper-2); color: var(--hue-deep); cursor: pointer; transition: transform .08s ease, background .15s ease, border-color .15s ease; } .vc-steprow .ctr button:hover { background: var(--hue-band); border-color: var(--hue); } .vc-steprow .ctr button:active { transform: scale(.85); }"
     },
     {
-      "name": "Nav Tab",
-      "kind": "nav",
-      "refersTo": "nav-tab",
-      "description": "Borderless top-bar tab; band fill marks the current page.",
-      "html": "<nav class=\"ds-nav\"><button class=\"ds-tab ds-tab-on\">训练台</button><button class=\"ds-tab\">阅读屋</button><button class=\"ds-tab\">书籍库</button></nav>",
-      "css": ".ds-nav { display: flex; gap: 2px; } .ds-tab { padding: 5px 12px; font-size: 13px; color: var(--muted, #6b675c); border: 0; border-radius: 3px; background: none; cursor: pointer; } .ds-tab:hover { color: var(--hue-deep, #123f36); } .ds-tab-on { color: var(--hue-deep, #123f36); background: var(--hue-band, #dbe7e1); }"
+      "name": "Select (ds-select-trigger)",
+      "kind": "input",
+      "refersTo": "input-value",
+      "description": "Base UI Select skinned to the stepper family (paper / hair-2 / 3px / 13px); options are strings or {value,label} pairs; popup rides the popover shadow. css: design-system/src/components.css.",
+      "html": "<button class=\"ds-select-trigger\">第 1 章 · 故乡</button>",
+      "css": ".ds-select-trigger { display: inline-flex; align-items: center; gap: 8px; padding: 6px 26px 6px 10px; border: 1px solid var(--hair-2); border-radius: 3px; background: var(--paper); color: var(--hue-deep); font-size: 13px; cursor: pointer; position: relative; } .ds-select-trigger:focus-visible { outline: none; border-color: var(--hue); box-shadow: 0 0 0 3px var(--hue-band); }"
+    },
+    {
+      "name": "SessionStats Table (tb)",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Last-six-sessions measurements: hairline table with sun/moon dot tags and a capsule zone bar (comfort band + current speed point on a 0-800 domain). DS SessionStats. css: design-system/src/components.css.",
+      "html": "<table class=\"tb\"><tbody><tr><td class=\"mono\">9/16</td><td><span class=\"tdot\"><i>☀</i>亮</span></td><td class=\"mono\">412</td><td><span class=\"rbar\"><i class=\"band\"></i><i class=\"dot\"></i></span></td></tr></tbody></table>",
+      "css": ".tb { width: 100%; border-collapse: collapse; font-size: 12px; } .tb th { font-weight: 500; color: var(--muted); text-align: left; font-size: 11px; padding: 0 8px 8px 0; border-bottom: 1px solid var(--hair-2); } .tb td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--hair); white-space: nowrap; color: var(--ink); } .tdot { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); border: 1px solid var(--hair-2); border-radius: 99px; padding: 1px 8px; } .tdot.moon { border-style: dashed; } .rbar { position: relative; width: 72px; height: 6px; background: color-mix(in srgb, var(--hair) 55%, transparent); border-radius: 99px; display: inline-block; } .rbar .band { position: absolute; top: 0; bottom: 0; background: var(--hue-band); border: 1px solid var(--hair-2); border-radius: 99px; } .rbar .dot { position: absolute; top: 50%; width: 9px; height: 9px; }"
+    },
+    {
+      "name": "Trend Chart (trend)",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Dual-series SVG trend with switchable dimensions; series split by marks not a second hue — light = solid line + filled dots, dark = dashed line + hollow dots. DS SessionStats. css: design-system/src/components.css.",
+      "html": "<svg class=\"trend\" viewBox=\"0 0 560 156\"><rect class=\"band\"></rect><line class=\"grid\"></line><polyline class=\"ln-l\"></polyline><polyline class=\"ln-d\"></polyline><circle class=\"dt-l\" r=\"4.5\"></circle><circle class=\"dt-d\" r=\"4.5\"></circle></svg>",
+      "css": ".trend { width: 100%; height: auto; display: block; margin-top: 10px; } .trend .grid { stroke: var(--hair); stroke-width: 1; } .trend .band { fill: var(--hue-band); } .trend .tick { font: 10px var(--mono); fill: var(--muted); } .trend .num { font: 11px var(--mono); fill: var(--hue-deep); } .trend .ln-l { fill: none; stroke: var(--hue); stroke-width: 1.6; } .trend .ln-d { fill: none; stroke: var(--hue); stroke-width: 1.6; stroke-dasharray: 5 4; } .trend .dt-l { fill: var(--hue); } .trend .dt-d { fill: var(--paper); stroke: var(--hue); stroke-width: 1.5; }"
+    },
+    {
+      "name": "Undo Toast (vc-undo)",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Delete feedback: accent-band fill, hue-deep text, bold borderless 撤销 action; the 6-second undo window is owned by the routes. DS UndoToast. css: design-system/src/components.css.",
+      "html": "<div class=\"vc-undo\" role=\"status\"><span>已删除 2 本书</span><button>撤销</button></div>",
+      "css": ".vc-undo { display: flex; align-items: center; gap: 12px; justify-content: space-between; background: var(--hue-band); color: var(--hue-deep); padding: 8px 8px 8px 16px; border-radius: 3px; font-size: 13px; width: min(500px, 94vw); margin-top: 10px; } .vc-undo button { border: 0; background: none; color: var(--hue-deep); font-weight: 700; cursor: pointer; font-size: 13px; padding: 8px 10px; }"
     },
     {
       "name": "ORP Flash Word (signature)",
       "kind": "custom",
       "refersTo": null,
-      "description": "RSVP stage: the ORP key character pinned on the axis, hairline ticks above and below.",
-      "html": "<div class=\"ds-orp\"><span class=\"a">深冬</span><span class=\"pv">的</span><span class=\"c\">风穿过河谷</span></div>",
-      "css": ".ds-orp { position: relative; display: flex; width: 320px; font-weight: 700; letter-spacing: .02em; color: var(--ink, #23201a); font-size: 28px; } .ds-orp .a, .ds-orp .c { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-orp .a { text-align: right; } .ds-orp .c { text-align: left; } .ds-orp .pv { color: var(--hue, #1d5c50); } .ds-orp::before, .ds-orp::after { content: ''; position: absolute; left: 50%; width: 2px; height: .22em; background: var(--muted, #6b675c); opacity: .55; } .ds-orp::before { top: -.45em; } .ds-orp::after { bottom: -.45em; }"
+      "description": "RSVP stage: the ORP key character pinned on the axis, hairline ticks above and below. App stage css (src/index.css .stg .w); rendered via direct DOM writes.",
+      "html": "<div class=\"stg\"><div class=\"w\"><span class=\"a\">深冬</span><span class=\"pv\">的</span><span class=\"c\">风穿过河谷</span></div></div>",
+      "css": ".stg .w { position: relative; display: flex; width: 100%; font-weight: 700; letter-spacing: .02em; color: var(--ink); } .stg .w .a, .stg .w .c { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stg .w .a { text-align: right; } .stg .w .c { text-align: left; } .stg .w .pv { color: var(--hue); } .stg .w::before, .stg .w::after { content: ''; position: absolute; left: 50%; width: 2px; height: .22em; background: var(--muted); opacity: .55; } .stg .w::before { top: -.45em; } .stg .w::after { bottom: -.45em; }"
     },
     {
       "name": "Blackout Paragraph Group (signature)",
       "kind": "custom",
       "refersTo": null,
-      "description": "Resident page step: done group = accent band with transparent text; current group = floating side bar.",
-      "html": "<div class=\"ds-blk\"><div class=\"ds-blkg done\"><p class=\"ds-p\">我冒了严寒，回到相隔二千余里，别了二十余年的故乡去。</p></div><div class=\"ds-blkg cur\"><p class=\"ds-p\">第二日清早晨我到了我家的门口了。</p></div></div>",
-      "css": ".ds-blk { display: flex; flex-direction: column; gap: .8em; max-width: 42em; font-size: 16px; text-align: left; } .ds-blkg { display: flex; flex-direction: column; gap: .8em; } .ds-p { line-height: 1.8; margin: 0; } .ds-blkg.done { background: var(--hue-band, #dbe7e1); border-radius: .35em; } .ds-blkg.done .ds-p { color: transparent; user-select: none; } .ds-blkg.cur { position: relative; } .ds-blkg.cur::before { content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--hue, #1d5c50); }"
+      "description": "Resident page step: done group = accent band with transparent text (line-height pixel-identical); current group = floating side bar in negative space. App stage css (src/index.css .stg-blkpage).",
+      "html": "<div class=\"stg-blkpage\"><div class=\"blkg done\"><p class=\"blk\">我冒了严寒，回到相隔二千余里，别了二十余年的故乡去。</p></div><div class=\"blkg cur\"><p class=\"blk\">第二日清早晨我到了我家的门口了。</p></div></div>",
+      "css": ".stg-blkpage { display: flex; flex-direction: column; gap: .8em; max-width: 42em; width: 100%; text-align: left; } .stg-blkpage .blkg { display: flex; flex-direction: column; gap: .8em; } .stg-blkpage .blk { line-height: var(--blk-lh, 1.8); margin: 0; } .stg-blkpage .blkg.cur { position: relative; } .stg-blkpage .blkg.cur::before { content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--hue); } .stg-blkpage .blkg.done { background: var(--hue-band); border-radius: .35em; } .stg-blkpage .blkg.done .blk { color: transparent; user-select: none; }"
     }
   ],
   "narrative": {
     "northStar": "The Instrument & The Study",
-    "overview": "Apace runs on one token chassis — warm paper, soft ink, hairlines, a single instrument accent — expressed in two registers. The Instrument register (training desk, stage, measurement tables) behaves like a trusted measuring device: readout bar, hairline progress rule, tabular numerals that cross-verify, and a done-band that materializes how much has been read. The Study register (reading room, library) is a private paper-and-ink reading space: line-height 2.1, indented paragraphs, controls that recede behind the text. Color is scarce by doctrine: paper covers ~90-95% of any screen, the accent under 5% and only where meaning lives. Dark mode is never pure black on pure white; depth comes from tonal steps and 1px hairlines, and shadows exist only on floating layers.",
+    "overview": "Apace runs on one token chassis — warm paper, soft ink, hairlines, a single instrument accent — expressed in two registers. The Instrument register (training desk, stage, measurement tables) behaves like a trusted measuring device: readout bar, hairline progress rule, tabular numerals that cross-verify, and a done-band that materializes how much has been read. The Study register (reading room, library) is a private paper-and-ink reading space: line-height 2.1, indented paragraphs, controls that recede behind the text. Color is scarce by doctrine: paper covers ~90-95% of any screen, the accent under 5% and only where meaning lives. Dark mode is never pure black on pure white; depth comes from tonal steps and 1px hairlines, and shadows exist only on floating layers. Source of truth: UI components ship from the @apace/ds workspace package (design-system/src/components.css), headless behavior via @base-ui/react; tokens and the six theme families stay in the app's src/index.css (mirrored to design-system/src/tokens.css for Storybook).",
     "keyCharacteristics": [
       "One chassis, two registers: instrument (precise, restrained, trusted) and study (quiet, warm, private)",
       "Hairline skeleton: 1px lines structure everything; shadows only for floating layers",
       "Scarce accent: <5% of any screen, one solid block maximum, tied to state or action",
       "Tinted dark mode: no pure #000/#fff anywhere; six families x light/dark",
       "CJK-first typography: serif personality + tabular mono numerals; punctuation as separators",
-      "The left rail (mark, dot axis, footnote) is the site-wide signature composition"
+      "The left rail (mark, dot axis, footnote) is the site-wide signature composition",
+      "DS-as-SoT: components live in @apace/ds on headless Base UI; tokens stay app-side, mirrored for Storybook"
     ],
     "rules": [
       { "name": "The Quiet Accent Rule", "body": "The accent family occupies under 5% of any screen and marks exactly three things: current state, the brand mark, or the primary action. One solid accent block per screen, maximum.", "section": "colors" },
@@ -123,13 +172,14 @@
       "Do separate surfaces with 1px hairlines and tonal steps; reserve shadows for floating layers.",
       "Do carry hue into every dark token; target ink 15-18:1, hairlines 2.3-2.9:1.",
       "Do keep the stage's render path free of any visual that burdens the 50-200ms cadence.",
-      "Do use punctuation (·, 《》, ——, ›) as separators before reaching for icons."
+      "Do use punctuation (·, 《》, ——, ›) as separators before reaching for icons.",
+      "Do add UI components to @apace/ds, not the app; reuse its css families before writing new css anywhere."
     ],
     "donts": [
       "Don't introduce a second accent hue, gradients, or decorative color blocks.",
       "Don't use pure #000 or #fff in dark mode, or pure black/white in light mode.",
       "Don't add gamification visual language (badges, streaks, confetti) — calm is the product stance.",
-      "Don't give pill radii to anything but filter chips, or large radii (>8px) to anything.",
+      "Don't give pill radii to primary controls, or large radii (>8px) to anything — the pill is chip-class and capsule-bar geometry only.",
       "Don't replace the serif identity face with a neutral system sans for body or headings.",
       "Don't put icons where a number, a hairline, or punctuation can do the job."
     ]

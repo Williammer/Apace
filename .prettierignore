@@ -10,3 +10,7 @@ MISSION.md
 NOTES.md
 *.baseline.json
 coverage
+.playwright-mcp
+pnpm-lock.yaml
+package-lock.json
+reports

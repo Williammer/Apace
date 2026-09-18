@@ -5,10 +5,18 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'node',
+    // scope the app suite to app code — the design-system workspace runs its own vitest (jsdom)
+    include: ['src/**/*.test.{ts,tsx}'],
     coverage: {
       // An explicit include reports untested files too (0% rows) instead of silently omitting them
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.test.ts'],
+      // Ratchet: only src/lib is gated (components/routes are 0% — global thresholds would insta-fail).
+      // autoUpdate rewrites these numbers upward as coverage grows, so they only ever ratchet up.
+      thresholds: {
+        autoUpdate: true,
+        'src/lib/**/*.ts': { lines: 28.24, branches: 16.18 },
+      },
     },
   },
 })
