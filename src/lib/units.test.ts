@@ -6,7 +6,10 @@ import {
   emWidth,
   mergeThin,
   lineify,
+  paraUnitOffset,
+  startOffset,
   toUnits,
+  worstPageLines,
   unitLen,
 } from './units'
 import { buildSteps } from './session'
@@ -136,5 +139,61 @@ describe('lineify never crosses paragraph boundaries in flash mode', () => {
   it('buildSteps flash goes through lineify (short paragraphs stay their own line, never swallowed)', () => {
     const steps = buildSteps('甲乙丙\n\n丁', fls({ perLine: 16 }))
     expect(steps.map((s) => s.s)).toEqual(['甲乙丙', '丁'])
+  })
+})
+
+describe('paraUnitOffset maps TOC anchors (\\n+ paragraph space) to unit offsets', () => {
+  // /\n+/ split (Reader's paras model): ['第一章 引言', '速读训练第二段。', '第三章', '继续内容 here.']
+  const text = '第一章 引言\n\n速读训练第二段。\n\n第三章\n继续内容 here.'
+
+  it('paragraph 0 starts at zero', () => {
+    expect(paraUnitOffset(text, 0)).toBe(0)
+  })
+
+  it('offset equals the unit sum of preceding paragraphs (whitespace carries no units)', () => {
+    expect(paraUnitOffset(text, 1)).toBe(unitLen('第一章 引言'))
+    expect(paraUnitOffset(text, 3)).toBe(
+      unitLen('第一章 引言') + unitLen('速读训练第二段。') + unitLen('第三章'),
+    )
+  })
+
+  it('out-of-range index clamps to total units', () => {
+    expect(paraUnitOffset(text, 99)).toBe(unitLen(text))
+  })
+})
+
+describe('startOffset priority: chapter anchor > saved progress > from start', () => {
+  const text = '甲乙\n\n丙丁\n\n戊己'
+  const toc = [
+    { t: '一', para: 0 },
+    { t: '二', para: 2 },
+  ]
+
+  it('chapter anchor wins over saved progress', () => {
+    expect(startOffset(text, toc, 1, true, 1)).toBe(4) // para 2 -> 甲乙+丙丁 = 4 units
+  })
+
+  it('falls back to saved progress, then undefined', () => {
+    expect(startOffset(text, toc, null, true, 3)).toBe(3)
+    expect(startOffset(text, toc, null, false, 3)).toBeUndefined()
+    expect(startOffset(text, undefined, 1, false)).toBeUndefined() // no TOC, no crash
+  })
+})
+
+describe('worstPageLines takes the max line count across fixed-size step windows', () => {
+  it('wraps each step to ceil(units/cpl) lines, thin steps count as one line', () => {
+    // cpl 42: 40→1, 85→3 (42×2=84 < 85), 20→1, 42→1
+    expect(worstPageLines([40, 85, 20, 42], 42, 10)).toBe(1 + 3 + 1 + 1)
+  })
+
+  it('takes the worst window, not the first', () => {
+    // window 1: ten thin steps → 10 lines; window 2: two 220-unit steps → ceil(220/42)=6 each = 12
+    const units = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 220, 220]
+    expect(worstPageLines(units, 42, 10)).toBe(12)
+  })
+
+  it('empty and single-window edge cases', () => {
+    expect(worstPageLines([], 42, 10)).toBe(1)
+    expect(worstPageLines([5], 42, 10)).toBe(1)
   })
 })

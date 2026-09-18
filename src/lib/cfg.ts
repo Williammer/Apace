@@ -11,7 +11,9 @@ export interface Cfg {
   exposure: number // blackout: seconds per step
   font: number // stage font size px (RSVP / flash)
   fontBlk: number // blackout: paragraph font size px (reading layout, independent of stage font)
-  lift: number // flash: vertical offset px (positive = up, multiples of 6, 0 = centered)
+  lift: number // rsvp + flash: vertical offset px (positive = up, multiples of 6, 0 = centered) — one value, both stages move together
+  blkGuide: boolean // blackout: word-by-word highlight guide inside the current step, paced to span the exposure interval
+  blkDim: boolean // blackout: past steps render as the done band (default behavior)
 }
 
 // Default 350: Chinese silent reading sits around 300–500 chars/min, keeps a newcomer's first session readable (critique 2026-08-18)
@@ -26,6 +28,8 @@ export const DEFAULT_CFG: Cfg = {
   font: 56,
   fontBlk: 18,
   lift: 0,
+  blkGuide: false,
+  blkDim: true,
 }
 
 // Training config is a device-local preference, excluded from the sync surface (wayfinder data-model decision)

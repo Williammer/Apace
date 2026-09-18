@@ -1,17 +1,15 @@
-import { useEffect, useState } from 'react'
-
 // Theme = family x light/dark. Family is the 'world' (hue + paper feel); light/dark is a first-class dimension (sessions record it).
-// Families from the v3 prototype round: study/obs/lab/room/lamp (D1–D5); warm added later as the science-based eye-comfort family (listed first).
-export type ThemeFam = 'study' | 'obs' | 'lab' | 'room' | 'lamp' | 'warm'
-export type ThemeMode = 'system' | 'light' | 'dark'
+// Families from the v3 prototype round: obs/lab/room/lamp (D1–D5); warm is the science-based eye-comfort family (listed first); plain is the pure monochrome pair (black-on-white / white-on-black).
+export type ThemeFam = 'plain' | 'obs' | 'lab' | 'room' | 'lamp' | 'warm'
+type ThemeMode = 'system' | 'light' | 'dark'
 type Mode = 'light' | 'dark'
 
-export interface ThemeSel {
+interface ThemeSel {
   fam: ThemeFam
   mode: ThemeMode
 }
 
-export const FAMS: ReadonlyArray<{
+const FAMS: ReadonlyArray<{
   key: ThemeFam
   name: string
   sub: string
@@ -24,10 +22,10 @@ export const FAMS: ReadonlyArray<{
     darkName: '暖夜低蓝',
   },
   {
-    key: 'study',
-    name: '书房仪器',
-    sub: '纸面与墨绿，衬线仪表',
-    darkName: '墨玉书房',
+    key: 'plain',
+    name: '素白',
+    sub: '黑字白底，零装饰',
+    darkName: '纯黑',
   },
   {
     key: 'obs',
@@ -46,7 +44,7 @@ export const FAMS: ReadonlyArray<{
 ]
 
 const KEY = 'sr:theme'
-const DEFAULT_THEME: ThemeSel = { fam: 'study', mode: 'system' }
+const DEFAULT_THEME: ThemeSel = { fam: 'warm', mode: 'system' }
 
 export function loadTheme(): ThemeSel {
   try {
@@ -85,29 +83,4 @@ export function watchSystem(fn: () => void): () => void {
   const mq = matchMedia('(prefers-color-scheme: dark)')
   mq.addEventListener('change', fn)
   return () => mq.removeEventListener('change', fn)
-}
-
-// -- Lightweight subscription (typed setter, no state library) --
-const listeners = new Set<() => void>()
-
-function setTheme(sel: ThemeSel): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(sel))
-  } catch {
-    /* non-critical data */
-  }
-  applyTheme(sel)
-  listeners.forEach((fn) => fn())
-}
-
-export function useTheme(): [ThemeSel, (sel: ThemeSel) => void] {
-  const [sel, setSel] = useState(loadTheme)
-  useEffect(() => {
-    const fn = () => setSel(loadTheme())
-    listeners.add(fn)
-    return () => {
-      listeners.delete(fn)
-    }
-  }, [])
-  return [sel, setTheme]
 }

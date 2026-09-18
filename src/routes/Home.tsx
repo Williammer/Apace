@@ -1,12 +1,10 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type Book, type SessionRec } from '../db/schema'
+import { Button, SessionStats, useScrollLit } from '@apace/ds'
+import { db, bookTitle, type Book, type SessionRec } from '../db/schema'
 import { MODES } from '../lib/modes'
 import { bandFor } from '../lib/analysis'
-import { TopBar } from '../components/TopBar'
-import { Rail } from '../components/Rail'
-import { useScrollLit } from '../components/useScrollLit'
-import { SixSessions } from '../components/Stats'
+import { AppRail, AppTopBar } from '../chrome'
 
 // Training desk (v3-light layout): today's plan -> last six sessions -> materials
 export function Home() {
@@ -52,14 +50,14 @@ export function Home() {
 
   return (
     <div className="vc-root rail-on">
-      <Rail lit={lit} />
-      <TopBar />
+      <AppRail lit={lit} />
+      <AppTopBar path="/" />
 
       {rx && (
         <div className="rx">
           <h2>今日处方</h2>
           <p className="sub">
-            《{rx.title}》
+            {bookTitle(rx.title)}
             {contBook
               ? ` · 继续已读 ${Math.round((cont!.unit_offset / Math.max(1, cont!.total_units)) * 100)}% · ${MODES[cont!.mode].name}`
               : ` · ${rx.label ?? '待读'} · 全新开始`}
@@ -90,19 +88,23 @@ export function Home() {
               </span>
             </div>
             <div className="go">
-              <button
-                type="button"
-                className="vc-go"
+              <Button
+                variant="primary"
+                inline
                 onClick={() => goTrain(rx.id, !!contBook)}
               >
                 {contBook ? '继续训练' : '开始训练'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
-      <SixSessions sessions={sessions} books={books} />
+      <SessionStats
+        sessions={sessions}
+        books={books}
+        onAllRecords={() => void navigate({ to: '/manage' })}
+      />
 
       <section className="vc-sect">
         <h3>材料</h3>
@@ -115,7 +117,7 @@ export function Home() {
                 : null
             return (
               <button type="button" key={b.id} onClick={() => goTrain(b.id)}>
-                <span className="t">{b.title}</span>
+                <span className="t">{bookTitle(b.title)}</span>
                 <span className="m mono">
                   {pct != null
                     ? pct >= 100

@@ -28,6 +28,50 @@ export function unitLen(s: string): number {
   return n
 }
 
+// Unit offset of paragraph `para` — the TOC anchor space is the /\n+/ paragraph split (same as Reader's paras),
+// and whitespace carries 0 units, so the sum equals the whole-text unit prefix at that paragraph
+export function paraUnitOffset(text: string, para: number): number {
+  const ps = text
+    .split(/\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  let n = 0
+  for (let i = 0; i < para && i < ps.length; i++) n += unitLen(ps[i])
+  return n
+}
+
+// Pure: resolve a training start offset — chapter anchor wins, then saved progress, then from the start
+export function startOffset(
+  text: string,
+  toc: { t: string; para: number }[] | undefined,
+  chapIdx: number | null,
+  useCont: boolean,
+  saved?: number,
+): number | undefined {
+  const chap = chapIdx != null ? toc?.[chapIdx] : undefined
+  if (chap) return paraUnitOffset(text, chap.para)
+  if (useCont) return saved
+  return undefined
+}
+
+// Worst page-line count across fixed-size step windows: each step wraps to ceil(units / charsPerLine) lines.
+// Blackout fits its font against this worst case so every page renders at the same size
+export function worstPageLines(
+  units: number[],
+  charsPerLine: number,
+  page: number,
+): number {
+  const cpl = Math.max(1, charsPerLine)
+  let worst = 1
+  for (let i = 0; i < units.length; i += page) {
+    let lines = 0
+    for (let j = i; j < Math.min(i + page, units.length); j++)
+      lines += Math.max(1, Math.ceil(units[j] / cpl))
+    worst = Math.max(worst, lines)
+  }
+  return worst
+}
+
 export interface Chunk {
   s: string
   u: number

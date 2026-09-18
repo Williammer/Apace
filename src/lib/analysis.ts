@@ -5,17 +5,11 @@ const BAND_LAT: readonly [number, number] = [200, 400]
 export const bandFor = (cjk: boolean): readonly [number, number] =>
   cjk ? BAND_CJK : BAND_LAT
 
-export type Judge = 'slow' | 'ok' | 'fast'
+type Judge = 'slow' | 'ok' | 'fast'
 
-export function judge(wpm: number, cjk: boolean): Judge {
+function judge(wpm: number, cjk: boolean): Judge {
   const [lo, hi] = bandFor(cjk)
   return wpm < lo ? 'slow' : wpm > hi ? 'fast' : 'ok'
-}
-
-export const JUDGE_LABEL: Record<Judge, string> = {
-  slow: '↓ 偏慢',
-  ok: '在区间',
-  fast: '↑ 偏快',
 }
 
 // Rule-template coach (v2-01 decision: the production version generates from history via AI; this gives honest rule-based lines)

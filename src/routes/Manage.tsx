@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { List, UndoToast } from '@apace/ds'
 import {
+  bookTitle,
   clearSessions,
   db,
   deleteSession,
@@ -9,7 +10,8 @@ import {
   type SessionRec,
 } from '../db/schema'
 import { MODES } from '../lib/modes'
-import { TopBar } from '../components/TopBar'
+import { AppTopBar } from '../chrome'
+import { useUndoStack } from '../lib/undo'
 import { graphemes } from '../lib/graphemes'
 
 const trunc = (s: string, n = 14) => {
@@ -33,18 +35,12 @@ export function Manage() {
     [],
     [] as SessionRec[],
   )
-  const bookTitle = (id: string) =>
-    books.find((b) => b.id === id)?.title ?? '（已删除）'
+  const bookTitleById = (id: string) => {
+    const t = books.find((b) => b.id === id)?.title
+    return t ? bookTitle(t) : '（已删除）'
+  }
 
-  // Delete safety: immediate execution + a 6-second undo window beats an interrupting confirmation dialog
-  const [undos, setUndos] = useState<{ label: string; restore: () => void }[]>(
-    [],
-  )
-  useEffect(() => {
-    if (!undos.length) return
-    const t = setTimeout(() => setUndos([]), 6000)
-    return () => clearTimeout(t)
-  }, [undos])
+  const { setUndos, note, undoAll } = useUndoStack()
 
   async function clearAll() {
     const all = await db.sessions.toArray()
@@ -69,37 +65,43 @@ export function Manage() {
 
   return (
     <div className="vc-root">
-      <TopBar />
+      <AppTopBar path="/manage" />
 
       <div className="vc-card">
         <h2>阅读记录</h2>
         <div className="sub">
           训练与伴读的历史保存在本机浏览器；删除后 6 秒内可撤销
         </div>
-        <div className="vc-mrow vc-mrow-h">
-          <b>全部记录{sessions.length ? `（${sessions.length}）` : ''}</b>
-          {sessions.length > 0 && (
-            <button
-              type="button"
-              className="del"
-              onClick={() => void clearAll()}
-            >
-              清空全部
-            </button>
-          )}
-        </div>
-        {sessions.length === 0 && <div className="sub">暂无记录</div>}
-        {sessions.slice(0, 50).map((r) => (
-          <div className="vc-mrow" key={r.id} style={{ fontSize: '12.5px' }}>
-            <span className="dim">
-              {fmtAt(r.finished_at)} · {trunc(bookTitle(r.book_id), 10)} ·{' '}
+        <List
+          dense
+          headline={
+            <>
+              <b>全部记录{sessions.length ? `（${sessions.length}）` : ''}</b>
+              {sessions.length > 0 && (
+                <button
+                  type="button"
+                  className="del"
+                  onClick={() => void clearAll()}
+                >
+                  清空全部
+                </button>
+              )}
+            </>
+          }
+          rows={sessions.slice(0, 50)}
+          rowKey={(r) => r.id}
+          main={(r) => (
+            <>
+              {fmtAt(r.finished_at)} · {trunc(bookTitleById(r.book_id), 10)} ·{' '}
               {MODES[r.mode].name} · {r.wpm}/分
               {r.comp != null ? ` · 理解 ${r.comp}%` : ''}
               {r.theme_mode
                 ? ` · ${r.theme_mode === 'dark' ? '☾ 暗' : '☀ 亮'}`
                 : ''}
               {r.rating ? ` ★${r.rating}` : ''}
-            </span>
+            </>
+          )}
+          action={(r) => (
             <button
               type="button"
               className="del"
@@ -108,27 +110,12 @@ export function Manage() {
             >
               ×
             </button>
-          </div>
-        ))}
+          )}
+        />
+        {sessions.length === 0 && <div className="sub">暂无记录</div>}
       </div>
 
-      {undos.length > 0 && (
-        <div className="vc-undo" role="status">
-          <span>
-            {undos[undos.length - 1].label}
-            {undos.length > 1 ? `（共 ${undos.length} 项，将全部撤销）` : ''}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              undos.forEach((x) => x.restore())
-              setUndos([])
-            }}
-          >
-            撤销
-          </button>
-        </div>
-      )}
+      {note != null && <UndoToast note={note} onUndo={undoAll} />}
 
       <button
         type="button"

@@ -19,6 +19,10 @@ export interface Book {
   deleted_at: null
   user_id: null
 }
+
+// Display form: wrap in 《》 unless the title already carries them (some EPUB/PDF titles do)
+export const bookTitle = (t: string): string =>
+  t.includes('《') ? t : `《${t}》`
 export interface SessionRec {
   id: string
   book_id: string

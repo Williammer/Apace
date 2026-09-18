@@ -65,6 +65,8 @@ export class Session {
   state: SessionState = 'idle'
   private timer: ReturnType<typeof setTimeout> | null = null
   private last = 0
+  private stepAt = 0 // performance.now() when the current step began
+  private stepAcc = 0 // step-elapsed accumulated across pauses
   private subs = new Set<() => void>()
 
   constructor(cfg: Cfg) {
@@ -87,6 +89,17 @@ export class Session {
   }
   unitOffset(): number {
     return this.prefix[Math.min(this.idx, this.steps.length)]
+  }
+  // Elapsed time within the current step, pause-aware — drives the blackout word-by-word guide
+  stepElapsed(): number {
+    return (
+      this.stepAcc +
+      (this.state === 'running' ? performance.now() - this.stepAt : 0)
+    )
+  }
+  private startStepClock(): void {
+    this.stepAt = performance.now()
+    this.stepAcc = 0
   }
   progress(): number {
     return this.steps.length ? this.idx / this.steps.length : 0
@@ -118,6 +131,7 @@ export class Session {
     this.stopTimer()
     this.state = 'running'
     this.last = performance.now()
+    this.startStepClock()
     this.schedule()
     this.emit()
   }
@@ -131,6 +145,7 @@ export class Session {
   pause(): void {
     if (this.state !== 'running') return
     this.elapsed += performance.now() - this.last
+    this.stepAcc += performance.now() - this.stepAt
     this.stopTimer()
     this.state = 'paused'
     this.emit()
@@ -140,6 +155,7 @@ export class Session {
     if (this.state !== 'paused') return
     this.state = 'running'
     this.last = performance.now()
+    this.stepAt = performance.now()
     this.schedule()
     this.emit()
   }
@@ -171,6 +187,7 @@ export class Session {
     if (this.state === 'running') {
       this.stopTimer()
       this.last = performance.now()
+      this.startStepClock()
       this.schedule()
     }
     this.emit()
@@ -199,6 +216,7 @@ export class Session {
     const now = performance.now()
     this.elapsed += now - this.last
     this.last = now
+    this.startStepClock()
     this.idx = nextIdx(this.mode, this.idx, this.cfg.lines)
     if (this.idx >= this.steps.length) this.finish()
     else this.schedule()

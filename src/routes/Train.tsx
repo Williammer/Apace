@@ -2,6 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
+  bookTitle,
   db,
   rateSession,
   recordSession,
@@ -10,6 +11,7 @@ import {
   type SessionRec,
 } from '../db/schema'
 import { loadCfg, saveCfg, type Cfg } from '../lib/cfg'
+import { paraUnitOffset, startOffset, unitLen } from '../lib/units'
 import {
   MODES,
   STATE_LABEL,
@@ -19,8 +21,20 @@ import {
 } from '../lib/modes'
 import { loadTheme, resolvedMode } from '../lib/theme'
 import { session } from '../lib/session'
-import { renderStage } from '../stage/render'
-import { Quiz } from '../components/Quiz'
+import { renderStage, updateGuide } from '../stage/render'
+import {
+  Button,
+  CheckRow,
+  ModeCard,
+  ModeCardGroup,
+  Quiz,
+  Select,
+  StarRating,
+  StepRow,
+  TrainerConfig,
+  TrainerResult,
+  TrainerStage,
+} from '@apace/ds'
 import { setSessionComp } from '../db/schema'
 
 export function Train() {
@@ -31,7 +45,9 @@ export function Train() {
   const cfgRef = useRef(cfg)
   const [phase, setPhase] = useState<'config' | 'train' | 'done'>('config')
   const [doneRec, setDoneRec] = useState<SessionRec | null>(null)
-  const [useCont, setUseCont] = useState(() => contParam === true)
+  const [startSel, setStartSel] = useState(() =>
+    contParam === true ? 'cont' : 'start',
+  ) // 'start' from the beginning · 'cont' saved position · chapter index (empty-string values are not Select-compatible)
   const [paused, setPaused] = useState(false)
   const [playPop, setPlayPop] = useState(0)
   const [tcfgOpen, setTcfgOpen] = useState(false)
@@ -58,6 +74,16 @@ export function Train() {
     if (book) localStorage.setItem('sr:last', book.id)
   }, [books, book, navigate])
 
+  // Tab title carries the book while training for easy tab identification; restored on leave
+  useEffect(() => {
+    if (!book) return
+    const prev = document.title
+    document.title = `${bookTitle(book.title)} · Apace 十行`
+    return () => {
+      document.title = prev
+    }
+  }, [book])
+
   function setCfg(patch: Partial<Cfg>) {
     const next = { ...cfgRef.current, ...patch }
     cfgRef.current = next
@@ -70,7 +96,13 @@ export function Train() {
   function start() {
     if (!book) return
     session.prepare(book, cfgRef.current, blkCpl(cfgRef.current))
-    const off = useCont ? savedProgress?.unit_offset : undefined
+    const off = startOffset(
+      book.text,
+      book.toc,
+      startSel !== 'start' && startSel !== 'cont' ? Number(startSel) : null,
+      startSel === 'cont',
+      savedProgress?.unit_offset,
+    )
     if (off && off > 0 && off < session.totalUnits()) session.seek(off)
     session.begin()
     setPhase('train')
@@ -121,34 +153,72 @@ export function Train() {
       min: number,
       max: number,
       step: number,
+      hint?: string,
     ) =>
       rows.push(
         <StepRow
           key={label}
           label={label}
-          k={key}
           min={min}
           max={max}
           step={step}
           value={c[key]}
-          onSet={setCfg}
+          onSet={(v) => setCfg({ [key]: v } as Partial<Cfg>)}
+          hint={hint}
         />,
       )
+    const check = (label: string, k: 'blkGuide' | 'blkDim', hint?: string) =>
+      rows.push(
+        <CheckRow
+          key={label}
+          label={label}
+          checked={c[k]}
+          onCheck={(v) => setCfg({ [k]: v } as Partial<Cfg>)}
+          hint={hint}
+        />,
+      )
+    const liftHint =
+      '舞台整体的垂直位置：正值上移、负值下移（6px 步进）。逐词快闪与行组闪视共用同一个值，一起变化。'
     if (c.mode === 'rsvp') {
-      row(`速度（${uw}/分钟）`, 'wpm', 50, 9000, 10)
-      row(`每次闪视${uw}数`, 'chunk', 1, 16, 1)
+      row(`速度（${uw}/分钟）`, 'wpm', 50, 9000, 10, MODES.rsvp.hint)
+      row(
+        `每次闪视${uw}数`,
+        'chunk',
+        1,
+        16,
+        1,
+        `一次闪现的${uw}数：1 为严格逐${uw}，加大后变成小块闪视。`,
+      )
       row('字号', 'font', 12, 216, 1)
+      row('垂直偏移（px·正上负下）', 'lift', -600, 600, 6, liftHint)
     }
     if (c.mode === 'flash') {
-      row('速度（秒/行）', 'secPerLine', 0.1, 30, 0.1)
-      row('同屏行数', 'lines', 1, 15, 1)
+      row('速度（秒/行）', 'secPerLine', 0.1, 30, 0.1, MODES.flash.hint)
+      row(
+        '同屏行数',
+        'lines',
+        1,
+        15,
+        1,
+        '整组一起翻页：行数越多，一眼要吞下的信息越多。',
+      )
       row('每行字数', 'perLine', 4, 100, 1)
       row('字号', 'font', 12, 216, 1)
-      row('垂直偏移（px·正上负下）', 'lift', -600, 600, 6)
+      row('垂直偏移（px·正上负下）', 'lift', -600, 600, 6, liftHint)
     }
     if (c.mode === 'blackout') {
-      row('切换间隔（秒）', 'exposure', 0.5, 60, 0.1)
+      row('切换间隔（秒）', 'exposure', 0.5, 60, 0.1, MODES.blackout.hint)
       row('正文字号', 'fontBlk', 10, 58, 1)
+      check(
+        '逐词高亮引导',
+        'blkGuide',
+        '当前段的词在整个切换间隔内匀速点亮（速度由间隔与段长自动换算）；暂停时冻结。',
+      )
+      check(
+        '已读段落涂黑',
+        'blkDim',
+        '开启（默认）：已读段落整段以色带隐去。关闭：已读段落保持正常显示。',
+      )
     }
     return rows
   }
@@ -197,7 +267,8 @@ export function Train() {
       }
       const pct = Math.round(session.progress() * 100)
       if (progRef.current) {
-        progRef.current.style.width = pct + '%'
+        // scaleX fill: compositor-only, no layout on the per-tick hot path (red line 3)
+        progRef.current.style.transform = `scaleX(${session.progress()})`
         progRef.current.setAttribute('aria-valuenow', String(pct))
       }
       // Progress readout: units read and percentage written directly per tick (red line 1: no React state)
@@ -215,17 +286,32 @@ export function Train() {
       if (document.hidden && session.state === 'running') session.pause()
     }
     document.addEventListener('visibilitychange', onVis)
+    // Word-by-word guide (blackout): the highlight moves between ticks — incremental class flips only,
+    // never a stage rebuild (rebuilding every 100ms destroyed DOM nodes under the cursor and ate clicks)
+    const guide = setInterval(() => {
+      const c = cfgRef.current
+      if (
+        c.mode === 'blackout' &&
+        c.blkGuide &&
+        session.state === 'running' &&
+        stageRef.current
+      )
+        updateGuide(stageRef.current, session, c)
+    }, 100)
     return () => {
       un()
+      clearInterval(guide)
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [phase, book])
 
-  // Keyboard support (critique H7): Space pause/resume, ←/→ skip, Esc exit-with-save
+  // Keyboard support (critique H7): Space pause/resume, ←/→ skip, Esc exit-with-save.
+  // Focused buttons keep their own keys (Space on a stepper +/- or edge skip must
+  // activate that button, not the global pause) — BUTTON joins the exclusions.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (
       e.target instanceof HTMLElement &&
-      /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)
+      /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)
     )
       return
     if (e.code === 'Space') {
@@ -259,55 +345,67 @@ export function Train() {
         : null
 
     return (
-      <div className="vc-root" key="config">
-        <div className="vc-dots">
-          <span className="vc-dot on" />
-        </div>
-        <div className="vc-h">怎么练 · {book.title}</div>
-        <div className="vc-card">
-          <h2>怎么练？</h2>
-          <div className="sub">
-            {book.title} · 全文 {book.text.length.toLocaleString()} 字符
-          </div>
-          <div className="vc-modes">
-            {TRAIN_MODES.map((k) => (
-              <button
-                type="button"
-                key={k}
-                className={`vc-mode ${c.mode === k ? 'on' : ''}`}
-                aria-pressed={c.mode === k}
-                onClick={() => setCfg({ mode: k })}
-              >
-                <b>{MODES[k].name}</b>
-                <span>{MODES[k].desc}</span>
-              </button>
-            ))}
-          </div>
-          <div className="vc-steps">{cfgRows(c)}</div>
-          <div className="vc-modehint">{MODES[c.mode].hint}</div>
-          {contPct != null && (
-            <div className="vc-contline">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={useCont}
-                  onChange={(e) => setUseCont(e.target.checked)}
-                />
-                从上次位置继续（已读 {contPct}%）
-              </label>
-            </div>
-          )}
-          <button className="vc-go" onClick={start}>
-            开始训练
+      <TrainerConfig
+        key="config"
+        heading={`怎么练 · ${bookTitle(book.title)}`}
+        cardTitle="怎么练？"
+        cardSub={`${bookTitle(book.title)} · 全文 ${book.text.length.toLocaleString()} 字符`}
+        onStart={start}
+        footer={
+          <button
+            className="vc-mgmt-toggle"
+            onClick={() => void navigate({ to: '/' })}
+          >
+            ‹ 换一本书
           </button>
-        </div>
-        <button
-          className="vc-mgmt-toggle"
-          onClick={() => void navigate({ to: '/' })}
+        }
+      >
+        <ModeCardGroup
+          value={c.mode}
+          onValue={(v) => setCfg({ mode: v as Cfg['mode'] })}
         >
-          ‹ 换一本书
-        </button>
-      </div>
+          {TRAIN_MODES.map((k) => (
+            <ModeCard
+              key={k}
+              value={k}
+              title={MODES[k].name}
+              desc={MODES[k].desc}
+            />
+          ))}
+        </ModeCardGroup>
+        <div className="vc-steps">{cfgRows(c)}</div>
+        {(contPct != null || (book.toc && book.toc.length >= 2)) && (
+          <div className="vc-contline">
+            <label>
+              开始位置
+              <Select
+                ariaLabel="开始位置"
+                value={startSel}
+                onValue={setStartSel}
+                options={[
+                  { value: 'start', label: '从头开始' },
+                  ...(contPct != null
+                    ? [
+                        {
+                          value: 'cont',
+                          label: `从上次位置继续（已读 ${contPct}%）`,
+                        },
+                      ]
+                    : []),
+                  ...(book.toc ?? []).map((e, i) => {
+                    const pct = Math.round(
+                      (paraUnitOffset(book.text, e.para) /
+                        Math.max(1, unitLen(book.text))) *
+                        100,
+                    )
+                    return { value: String(i), label: `${e.t}（${pct}%）` }
+                  }),
+                ]}
+              />
+            </label>
+          </div>
+        )}
+      </TrainerConfig>
     )
   }
 
@@ -320,106 +418,29 @@ export function Train() {
           ? '一段'
           : '一段闪视'
     return (
-      <div className="vc-train" key="train">
-        <div className="vtop">
-          <button type="button" className="bk" onClick={exitTrain}>
-            ‹ 退出
-          </button>
-          <span style={{ marginLeft: 'auto' }}>{book.title}</span>
-          <span ref={stateRef} style={{ marginLeft: 12 }} aria-live="polite" />
-          <span ref={charsRef} className="mono" style={{ marginLeft: 12 }} />
-          {paused && (
-            <div className="tcfgwrap">
-              <button
-                type="button"
-                className="cfgbtn"
-                aria-expanded={tcfgOpen}
-                onClick={() => setTcfgOpen((o) => !o)}
-              >
-                配置
-              </button>
-              {tcfgOpen && (
-                <div className="rd-cfg tcfg" role="group" aria-label="训练配置">
-                  <h4>训练配置 · 即时生效</h4>
-                  {cfgRows(cfg)}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-        <div className="vprog">
-          <i
-            ref={progRef}
-            role="progressbar"
-            aria-label="阅读进度"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={0}
-          />
-        </div>
-        <div className="vc-zone">
-          <button
-            type="button"
-            className="edge l"
-            aria-label={`后退${skipWord}`}
-            onClick={(e) => {
-              e.stopPropagation()
-              e.currentTarget.blur()
-              skipBy(-1)
-            }}
-          >
-            ‹
-          </button>
-          <div
-            className="stg"
-            ref={stageRef}
-            role="button"
-            tabIndex={0}
-            aria-label="暂停/继续训练"
-            onClick={onToggle}
-            onKeyDown={(e) => {
-              // Space/Enter activate this focused control; stop propagation so the window Space listener doesn't double-fire
-              if (e.code === 'Space' || e.key === 'Enter') {
-                e.preventDefault()
-                e.stopPropagation()
-                onToggle()
-              }
-            }}
-          />
-          <button
-            type="button"
-            className="edge r"
-            aria-label={`前进${skipWord}`}
-            onClick={(e) => {
-              e.stopPropagation()
-              e.currentTarget.blur()
-              skipBy(1)
-            }}
-          >
-            ›
-          </button>
-          {paused && (
-            <div className="pzmark" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <rect x="5" y="4" width="5.5" height="16" rx="2" />
-                <rect x="13.5" y="4" width="5.5" height="16" rx="2" />
-              </svg>
-            </div>
-          )}
-          {playPop > 0 && (
-            <div
-              key={playPop}
-              className="plpop"
-              aria-hidden="true"
-              onAnimationEnd={() => setPlayPop(0)}
-            >
-              <svg viewBox="0 0 24 24">
-                <path d="M8 5.1v13.8c0 .8.9 1.3 1.6.9l10.8-6.9c.6-.4.6-1.4 0-1.8L9.6 4.2C8.9 3.8 8 4.3 8 5.1z" />
-              </svg>
-            </div>
-          )}
-        </div>
-      </div>
+      <TrainerStage
+        key="train"
+        onExit={exitTrain}
+        title={bookTitle(book.title)}
+        stageRef={stageRef}
+        progRef={progRef}
+        stateRef={stateRef}
+        charsRef={charsRef}
+        paused={paused}
+        playPop={playPop}
+        onPlayPopEnd={() => setPlayPop(0)}
+        onSkip={skipBy}
+        onToggleStage={onToggle}
+        skipWord={skipWord}
+        tcfgOpen={tcfgOpen}
+        onToggleTcfg={() => setTcfgOpen((o) => !o)}
+        tcfg={
+          <>
+            <h4>训练配置 · 即时生效</h4>
+            {cfgRows(cfg)}
+          </>
+        }
+      />
     )
   }
 
@@ -439,80 +460,12 @@ export function Train() {
   )
 }
 
-type NumKey = Exclude<keyof Cfg, 'mode'>
+// Numeric cfg keys only — StepRow steppers take numbers; booleans (blkGuide/blkDim) and 'mode' are excluded
+type NumKey = { [K in keyof Cfg]: Cfg[K] extends number ? K : never }[keyof Cfg]
 
 // Blackout line capacity: stage width = min(80vw, 42em) (vc-zone 10vw x2 padding + blkpage max-width); computed directly since the config phase has no DOM
 function blkCpl(c: Cfg): number {
   return Math.floor(Math.min((0.8 * window.innerWidth) / c.fontBlk, 42))
-}
-
-function fmtNum(v: number): string {
-  return String(+(+v).toFixed(2))
-}
-
-// Stepper: +/- buttons for small steps + a middle input for arbitrary values (commit on Enter/blur, out-of-range values clamp back)
-function StepRow({
-  label,
-  k,
-  min,
-  max,
-  step,
-  value,
-  onSet,
-}: {
-  label: string
-  k: NumKey
-  min: number
-  max: number
-  step: number
-  value: number
-  onSet: (patch: Partial<Cfg>) => void
-}) {
-  // txt is derived from the value prop unless the user is mid-edit (edit = raw input text, null = not editing) — a derived value can't be clobbered by prop changes mid-edit, so no sync effect is needed
-  const [edit, setEdit] = useState<string | null>(null)
-  const txt = edit ?? fmtNum(value)
-  const clamp = (v: number) => Math.min(max, Math.max(min, +(+v).toFixed(2)))
-  const bump = (d: number) =>
-    onSet({ [k]: clamp(value + d * step) } as Partial<Cfg>)
-  const commit = () => {
-    const v = parseFloat(txt)
-    if (Number.isFinite(v)) onSet({ [k]: clamp(v) } as Partial<Cfg>)
-    setEdit(null)
-  }
-  return (
-    <div className="vc-steprow">
-      <span>{label}</span>
-      <div className="ctr">
-        <button
-          type="button"
-          aria-label={`减少${label}`}
-          onClick={() => bump(-1)}
-        >
-          −
-        </button>
-        <input
-          className="val"
-          type="text"
-          inputMode="decimal"
-          aria-label={label}
-          value={txt}
-          onChange={(e) => setEdit(e.target.value)}
-          onFocus={(e) => e.target.select()}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') e.currentTarget.blur()
-          }}
-        />
-        <button
-          type="button"
-          aria-label={`增加${label}`}
-          onClick={() => bump(1)}
-        >
-          +
-        </button>
-      </div>
-    </div>
-  )
 }
 
 function Result({
@@ -533,15 +486,12 @@ function Result({
   const [comp, setComp] = useState<number | null>(rec?.comp ?? null)
   if (!rec) return null
   return (
-    <div className="vc-root">
-      <div className="vc-dots">
-        <span className="vc-dot on" />
-      </div>
-      <div className="vc-h">阅读完成</div>
-      <div className="vc-card vc-res">
-        <div className="big">{rec.wpm}</div>
-        <div className="cap">{unit}/分钟</div>
-        <div className="row">
+    <TrainerResult
+      heading="阅读完成"
+      big={rec.wpm}
+      cap={`${unit}/分钟`}
+      facts={
+        <>
           <span>
             <b>{fmtTime(rec.duration_ms)}</b>用时
           </span>
@@ -557,33 +507,29 @@ function Result({
               {rec.theme_mode === 'dark' ? '暗' : '亮'}色训练
             </span>
           )}
-        </div>
-        <div className="star-label">还记得多少？</div>
-        <div className="star-sub">为刚读内容的回忆质量打分，只记给你自己看</div>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <div className="stars" role="radiogroup" aria-label="回忆质量评分">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button
-                type="button"
-                key={n}
-                role="radio"
-                aria-checked={rating === n}
-                aria-label={`${n} 星`}
-                className={rating != null && rating >= n ? 'on' : ''}
-                onClick={() => {
-                  setRating(n)
-                  void rateSession(rec.id, n)
-                }}
-              >
-                ★
-              </button>
-            ))}
+        </>
+      }
+      rating={
+        <>
+          <div className="star-label">还记得多少？</div>
+          <div className="star-sub">
+            为刚读内容的回忆质量打分，只记给你自己看
           </div>
-        </div>
-        <span className="sr-only" role="status">
-          {rating != null ? `已评 ${rating} 星` : ''}
-        </span>
-
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <StarRating
+              value={rating ?? 0}
+              onValue={(n) => {
+                setRating(n)
+                void rateSession(rec.id, n)
+              }}
+            />
+          </div>
+          <span className="sr-only" role="status">
+            {rating != null ? `已评 ${rating} 星` : ''}
+          </span>
+        </>
+      }
+      quiz={
         <div className="vc-quizzone">
           <div className="star-label">理解测验</div>
           <div className="star-sub">
@@ -595,16 +541,15 @@ function Result({
             </p>
           )}
           {!quizOpen && (
-            <button
-              type="button"
-              className="vc-go-sm"
+            <Button
+              variant="primary-sm"
               onClick={() => {
                 setComp(null)
                 setQuizOpen(true)
               }}
             >
               {comp != null ? '再测一次' : '做理解测验'}
-            </button>
+            </Button>
           )}
           {quizOpen && (
             <Quiz
@@ -618,16 +563,9 @@ function Result({
             />
           )}
         </div>
-
-        <div className="btns">
-          <button type="button" className="again" onClick={onAgain}>
-            再来一遍
-          </button>
-          <button type="button" className="swap" onClick={onSwap}>
-            换一本书
-          </button>
-        </div>
-      </div>
-    </div>
+      }
+      onAgain={onAgain}
+      onSwap={onSwap}
+    />
   )
 }

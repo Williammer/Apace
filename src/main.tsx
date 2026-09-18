@@ -4,8 +4,10 @@ import { router } from './router'
 import { applyTheme, loadTheme, watchSystem } from './lib/theme'
 import { applyFont, loadFont } from './lib/fonts'
 import './index.css'
+// DS component styles load after the app sheet: the design system is the SoT for its components
+import '@apace/ds/src/components.css'
 
-// Apply theme and font tokens before render to avoid a first-paint flash / wrong font (default: study · follow system · Kaiti)
+// Apply theme and font tokens before render to avoid a first-paint flash / wrong font (default: warm · follow system · Kaiti)
 applyTheme(loadTheme())
 applyFont(loadFont())
 watchSystem(() => applyTheme(loadTheme()))

@@ -1,12 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, deleteBookCascade, updateBook, type Book } from '../db/schema'
+import { UndoToast, useScrollLit } from '@apace/ds'
+import {
+  db,
+  deleteBookCascade,
+  updateBook,
+  bookTitle,
+  type Book,
+} from '../db/schema'
 import { importFile } from '../lib/import'
-import { TopBar } from '../components/TopBar'
-import { Rail } from '../components/Rail'
-import { useScrollLit } from '../components/useScrollLit'
+import { AppRail, AppTopBar } from '../chrome'
 import { graphemes } from '../lib/graphemes'
+import { useUndoStack } from '../lib/undo'
 
 const PRESETS = ['想读', '在读', '已读']
 const trunc = (s: string, n = 16) => {
@@ -63,9 +69,7 @@ export function Library() {
     title: string
     label: string
   } | null>(null)
-  const [undos, setUndos] = useState<{ label: string; restore: () => void }[]>(
-    [],
-  )
+  const { setUndos, note, undoAll } = useUndoStack()
 
   const books = useLiveQuery(
     () => db.books.orderBy('created_at').reverse().toArray(),
@@ -79,12 +83,6 @@ export function Library() {
       ? Math.min(100, Math.round((p.unit_offset / p.total_units) * 100))
       : null
   }
-
-  useEffect(() => {
-    if (!undos.length) return
-    const t = setTimeout(() => setUndos([]), 6000)
-    return () => clearTimeout(t)
-  }, [undos])
 
   async function onFiles(files: File[]) {
     setError(null)
@@ -120,7 +118,7 @@ export function Library() {
     setUndos((u) => [
       ...u,
       {
-        label: `已删除《${trunc(b.title)}》及 ${recs.length} 条记录`,
+        label: `已删除${bookTitle(trunc(b.title))}及 ${recs.length} 条记录`,
         restore: () => {
           void db
             .transaction('rw', db.books, db.sessions, db.progress, async () => {
@@ -193,8 +191,8 @@ export function Library() {
           void onFiles(Array.from(e.dataTransfer.files))
       }}
     >
-      <Rail lit={lit} />
-      <TopBar />
+      <AppRail lit={lit} />
+      <AppTopBar path="/library" />
 
       <button
         type="button"
@@ -240,7 +238,7 @@ export function Library() {
               }}
             >
               <span>
-                <b>{b.title}</b>
+                <b>{bookTitle(b.title)}</b>
                 <span>{b.chars.toLocaleString()} 字符</span>
               </span>
               <span className="go">开始训练 ›</span>
@@ -338,7 +336,7 @@ export function Library() {
         ) : (
           <div className="book" key={b.id}>
             <div className="bi">
-              <b>{b.title}</b>
+              <b>{bookTitle(b.title)}</b>
               <span className="meta mono">
                 {b.is_sample ? '样例' : '导入'} ·{' '}
                 {b.text.length.toLocaleString()} 字符
@@ -375,7 +373,7 @@ export function Library() {
               </button>
               <button
                 type="button"
-                aria-label={`编辑《${trunc(b.title, 10)}》`}
+                aria-label={`编辑${bookTitle(trunc(b.title, 10))}`}
                 onClick={() =>
                   setEditing({ id: b.id, title: b.title, label: b.label ?? '' })
                 }
@@ -390,7 +388,7 @@ export function Library() {
               <button
                 type="button"
                 className="del"
-                aria-label={`删除《${trunc(b.title, 10)}》`}
+                aria-label={`删除${bookTitle(trunc(b.title, 10))}`}
                 onClick={() => void removeBook(b)}
               >
                 <Ico
@@ -406,23 +404,7 @@ export function Library() {
         )
       })}
 
-      {undos.length > 0 && (
-        <div className="vc-undo" role="status">
-          <span>
-            {undos[undos.length - 1].label}
-            {undos.length > 1 ? `（共 ${undos.length} 项，将全部撤销）` : ''}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              undos.forEach((x) => x.restore())
-              setUndos([])
-            }}
-          >
-            撤销
-          </button>
-        </div>
-      )}
+      {note != null && <UndoToast note={note} onUndo={undoAll} />}
     </div>
   )
 }
