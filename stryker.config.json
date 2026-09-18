@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vite.config.ts"
+  },
+  "mutate": ["src/lib/**/*.ts", "!src/lib/**/*.test.ts"],
+  "coverageAnalysis": "perTest",
+  "inPlace": true,
+  "concurrency": 2,
+  "reporters": ["html", "clear-text", "progress", "json"]
+}
