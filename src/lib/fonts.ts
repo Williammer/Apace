@@ -1,12 +1,13 @@
 // Body font (an independent dimension parallel to themes): key persisted in localStorage, applied via html[data-font]
+// Interactive switching lives in the DS copy (TopBar); the app only reads and applies at boot
 // All font stacks use system fonts (except Kaiti: TsangerJinKai 05 ships as a local webfont in fonts/), works offline
-export interface AppFont {
+interface AppFont {
   key: string
   name: string
   stack: string
 }
 
-export const FONTS: AppFont[] = [
+const FONTS: AppFont[] = [
   {
     key: 'kai',
     name: '楷体 · 仓耳今楷',
@@ -35,13 +36,4 @@ export function loadFont(): string {
 
 export function applyFont(key: string): void {
   document.documentElement.dataset.font = key
-}
-
-export function setFont(key: string): void {
-  try {
-    localStorage.setItem(KEY, key)
-  } catch {
-    /* non-critical data */
-  }
-  applyFont(key)
 }
