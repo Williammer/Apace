@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi, afterEach } from 'vitest'
 import {
   buildSteps,
   idxForOffset,
@@ -62,10 +62,19 @@ describe('stepDelayMs', () => {
       }),
     ).toBe(1500)
   })
-  it('blackout: fixed exposure', () => {
+  it('blackout: per-line stay — display lines × secPerLineBlk', () => {
+    // cpl unknown (0) degrades to a single line
     expect(
-      stepDelayMs(step, { ...DEFAULT_CFG, mode: 'blackout', exposure: 2 }),
+      stepDelayMs(step, { ...DEFAULT_CFG, mode: 'blackout', secPerLineBlk: 2 }),
     ).toBe(2000)
+    // 90 chars at 42 per line wrap to 3 display lines
+    expect(
+      stepDelayMs(
+        { s: '一'.repeat(90), u: 90 },
+        { ...DEFAULT_CFG, mode: 'blackout', secPerLineBlk: 0.5 },
+        42,
+      ),
+    ).toBe(1500)
   })
 })
 
@@ -102,5 +111,148 @@ describe('Session state machine', () => {
     expect(s.state).toBe('done')
     expect(s.unitOffset()).toBe(s.totalUnits())
     expect(s.totalUnits()).toBe(unitLen(TEXT))
+  })
+})
+
+describe('consumed units: the record is what was actually read, not the whole book', () => {
+  const BOOK = { id: 'b', title: 't', text: TEXT, cjk: true }
+  afterEach(() => vi.useRealTimers())
+
+  it('rsvp ticks consume one chunk each (600 wpm, chunk 1 = 100ms/unit)', () => {
+    vi.useFakeTimers()
+    const s = new Session({ ...DEFAULT_CFG, mode: 'rsvp', chunk: 1, wpm: 600 })
+    s.prepare(BOOK, s.cfg)
+    s.begin()
+    vi.advanceTimersByTime(500)
+    expect(s.consumed).toBe(5)
+  })
+
+  it('starting mid-book (seek) consumes only the tail that ticked — the audit repro: whole-book credit must not happen', () => {
+    vi.useFakeTimers()
+    const s = new Session({ ...DEFAULT_CFG, mode: 'rsvp', chunk: 1, wpm: 600 })
+    s.prepare(BOOK, s.cfg)
+    const para1 = unitLen('第一段落内容在这里。第二句继续测试一下。')
+    s.seek(para1) // start at paragraph 2
+    s.begin()
+    vi.advanceTimersByTime(10_000) // runs to the end and finishes
+    expect(s.state).toBe('done')
+    expect(s.consumed).toBe(unitLen(TEXT) - para1)
+  })
+
+  it('flash skips are navigation: a skip-to-the-end run consumes almost nothing (no more 270600 wpm records)', () => {
+    vi.useFakeTimers()
+    const s = new Session({ ...DEFAULT_CFG, mode: 'rsvp', chunk: 1, wpm: 600 })
+    s.prepare(BOOK, s.cfg)
+    s.begin()
+    vi.advanceTimersByTime(200) // read 2 units
+    s.skip(s.steps.length) // fast-forward to the end
+    expect(s.state).toBe('done')
+    expect(s.consumed).toBe(2)
+  })
+
+  it('blackout manual forward advance counts as reading; backward never does', () => {
+    const s = new Session({ ...DEFAULT_CFG, mode: 'blackout' })
+    s.prepare(BOOK, s.cfg)
+    s.skip(1) // manual › : one paragraph read off the arrow
+    expect(s.consumed).toBe(s.steps[0].u)
+    s.skip(1) // second › advances from a nonzero index: the credit is the step delta, not a sum
+    expect(s.consumed).toBe(s.steps[0].u + s.steps[1].u)
+    const after = s.consumed
+    s.skip(-1)
+    expect(s.consumed).toBe(after)
+  })
+
+  it('arrow re-crossing never double-credits (back-then-forward, key-hold mash)', () => {
+    const s = new Session({ ...DEFAULT_CFG, mode: 'blackout' })
+    s.prepare(
+      {
+        id: 'b4',
+        title: 't',
+        text: '甲段落。\n\n乙段落。\n\n丙段落。\n\n丁段落。',
+        cjk: true,
+      },
+      s.cfg,
+    )
+    expect(s.steps).toHaveLength(4)
+    const u1 = s.prefix[1]
+    s.skip(1)
+    expect(s.consumed).toBe(u1)
+    s.skip(-1)
+    s.skip(1) // re-advance over the credited range: nothing new
+    expect(s.consumed).toBe(u1)
+    s.skip(-1)
+    for (let i = 0; i < 5; i++) s.skip(1) // key-hold mash through the end: each range once, ending step included
+    expect(s.consumed).toBe(s.totalUnits())
+  })
+
+  it('skip on empty steps is a harmless no-op', () => {
+    const s = new Session(DEFAULT_CFG)
+    s.prepare(null, s.cfg)
+    s.skip(1)
+    expect(s.state).toBe('idle')
+  })
+
+  it('reconfig mid-run keeps consumed units (pause-panel font/size changes must not zero the record)', () => {
+    vi.useFakeTimers()
+    const s = new Session({ ...DEFAULT_CFG, mode: 'rsvp', chunk: 1, wpm: 600 })
+    s.prepare(BOOK, s.cfg)
+    s.begin()
+    vi.advanceTimersByTime(300)
+    s.pause()
+    s.reconfig({ ...s.cfg, wpm: 900 })
+    expect(s.consumed).toBe(3)
+  })
+
+  it('prepare resets consumed for a fresh run', () => {
+    const s = new Session({ ...DEFAULT_CFG, mode: 'rsvp' })
+    s.prepare(BOOK, s.cfg)
+    s.consumed = 99
+    s.prepare(BOOK, s.cfg)
+    expect(s.consumed).toBe(0)
+  })
+
+  it('resume continues the step countdown instead of restarting it (the guide must land on the same flip)', () => {
+    vi.useFakeTimers()
+    const s = new Session({ ...DEFAULT_CFG, mode: 'rsvp', chunk: 1, wpm: 600 }) // 100ms steps
+    s.prepare(BOOK, s.cfg)
+    s.begin()
+    vi.advanceTimersByTime(40) // 40ms into the first step
+    s.pause()
+    vi.advanceTimersByTime(5000) // paused: nothing fires, stepElapsed frozen at 40
+    expect(s.consumed).toBe(0)
+    s.resume()
+    vi.advanceTimersByTime(59)
+    expect(s.consumed).toBe(0) // not yet — only 59 of the remaining 60ms
+    vi.advanceTimersByTime(1)
+    expect(s.consumed).toBe(1) // fired exactly at the remaining time, not a fresh 100ms
+  })
+})
+
+describe('finish idempotence (double-record race: re-subscription sees state done)', () => {
+  const BOOK = { id: 'b', title: 't', text: TEXT, cjk: true }
+
+  it('finish() emits exactly once no matter how many times it fires', () => {
+    const s = new Session(DEFAULT_CFG)
+    s.prepare(BOOK, s.cfg)
+    s.begin()
+    let emits = -1 // subscribe invokes the callback immediately; that call is not a finish emit
+    s.subscribe(() => emits++)
+    s.finish()
+    s.finish()
+    expect(emits).toBe(1)
+  })
+
+  it('skip after done is a no-op (no state change, no emit, no idx movement)', () => {
+    const s = new Session(DEFAULT_CFG)
+    s.prepare(BOOK, s.cfg)
+    s.begin()
+    let emits = -1 // immediate subscribe call, not a finish emit
+    s.subscribe(() => emits++)
+    s.finish()
+    const before = s.idx
+    s.skip(-5) // backward: without the done guard this would rewind idx and emit
+    expect(s.idx).toBe(before)
+    expect(s.state).toBe('done')
+    expect(emits).toBe(1)
   })
 })

@@ -13,7 +13,7 @@ export function Segmented({
 }: {
   value: string
   onValue: (v: string) => void
-  options: { value: string; label: string }[]
+  options: { value: string; label: string; disabled?: boolean }[]
   ariaLabel?: string
   className?: string
 }) {
@@ -27,7 +27,7 @@ export function Segmented({
       }}
     >
       {options.map((o) => (
-        <Toggle key={o.value} value={o.value}>
+        <Toggle key={o.value} value={o.value} disabled={o.disabled}>
           {o.label}
         </Toggle>
       ))}

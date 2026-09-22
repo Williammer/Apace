@@ -26,8 +26,18 @@ export { SessionStats } from './components/SessionStats'
 export type { StatsSession, StatsBook } from './components/SessionStats'
 export { UndoToast } from './components/UndoToast'
 export { Reader } from './components/Reader'
-export type { ReaderCfg, ReaderTiming } from './components/Reader'
+export type {
+  ReaderCfg,
+  ReaderTiming,
+  ReaderBlock,
+  ReaderMarks,
+} from './components/Reader'
 export { Toc } from './components/Toc'
+export {
+  RangePicker,
+  type Range,
+  type RangeChapter,
+} from './components/RangePicker'
 export { Drawer } from './components/Drawer'
 export { Segmented } from './components/Segmented'
 export { ParagraphStage } from './components/ParagraphStage'
@@ -38,7 +48,25 @@ export {
 } from './components/Trainer'
 export type { ParagraphStep } from './components/ParagraphStage'
 
+// Training-stage engine (imperative hot-path functions; app's Session satisfies StageSession)
+export {
+  renderStageView,
+  updateGuide,
+  guideHl,
+  guideParas,
+  blackoutView,
+  blkWorstFit,
+  blkLines,
+  blkStepMs,
+  rsvpView,
+  flashView,
+  fitBlkPage,
+} from './components/Stage'
+export type { StageSession, StageCfg, StageStep } from './components/Stage'
+
 // Originals
 export { Hint } from './components/Hint'
 export { StepRow } from './components/StepRow'
 export { useScrollLit } from './components/useScrollLit'
+export { useUndoStack } from './components/useUndoStack'
+export { useStopwatch, type Stopwatch } from './components/useStopwatch'

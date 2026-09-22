@@ -32,6 +32,21 @@
         "value": "var(--serif)",
         "createdAt": "2026-09-16T14:20:08.363Z",
         "reason": "Test file: regex string asserting the RAIL mark uses the app's documented serif token — a source-string literal, not a font usage"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "songti sc",
+        "createdAt": "2026-09-20T01:18:09.750Z",
+        "reason": "false positive per tokens.css:52 --serif = 'Songti SC', Georgia — the DS serif token's own stack (prototype mirrors app tokens verbatim)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "specs/prototype/range-picker.html"
+        ],
+        "createdAt": "2026-09-20T01:26:47.108Z",
+        "reason": "false positive: #f4f2ea is the product's own token — .impeccable/design.json paper 'Warm Ivory Paper' canonical #f4f2ea; the prototype deliberately mirrors app tokens so the range-picker preview is judged in-product"
       }
     ]
   }

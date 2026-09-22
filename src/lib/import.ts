@@ -1,7 +1,8 @@
 import { unitLen } from './units'
 import { parsePdf } from './parse/pdf'
-import { parseEpub } from './parse/epub'
-import { addBook, type Book } from '../db/schema'
+import { parseEpub, type ParseAsset } from './parse/epub'
+import { addBook, db, type Book } from '../db/schema'
+import type { ReaderBlock } from '@apace/ds'
 
 export async function importFile(
   file: File,
@@ -11,11 +12,16 @@ export async function importFile(
   let text = ''
   let title: string | null = null
   let toc: { t: string; off: number }[] | undefined
+  let blocks: ReaderBlock[] | undefined
+  let assets: ParseAsset[] | undefined
   try {
     if (ext === 'pdf') {
-      ;({ text, toc } = await parsePdf(await file.arrayBuffer(), onProgress))
+      ;({ text, toc, blocks, assets } = await parsePdf(
+        await file.arrayBuffer(),
+        onProgress,
+      ))
     } else if (ext === 'epub') {
-      ;({ text, title, toc } = await parseEpub(
+      ;({ text, title, toc, blocks, assets } = await parseEpub(
         await file.arrayBuffer(),
         onProgress,
       ))
@@ -28,11 +34,19 @@ export async function importFile(
   }
   if (!text || unitLen(text) < 10)
     throw new Error('未提取到有效文本（可能是扫描版 PDF 或空文档）')
-  return addBook({
+  const book = await addBook({
     title: title || file.name.replace(/\.\w+$/, ''),
     text,
     toc: toParaToc(text, toc),
+    blocks,
   })
+  // Imported images land in their own store (keeps blobs out of the books table
+  // the Library live-queries); the book id is only minted inside addBook
+  if (assets?.length)
+    await db.book_assets.bulkAdd(
+      assets.map((a) => ({ ...a, book_id: book.id })),
+    )
+  return book
 }
 
 // raw character offset -> paragraph index: scan the text line by line, every non-empty line starts the next paragraph (same shape as the Reader's split(/\n+/)).
@@ -64,15 +78,14 @@ function toParaToc(
 // TXT heading detection: standalone 'chapter/section…' lines -> character-offset anchors (>= 2 anchors counts as a TOC)
 const CH_RE =
   /^(第[0-9一二三四五六七八九十百千零两]+[章回节卷部篇集]|序章|楔子|引子|尾声|终章|后记|番外|前言|自序|序)[　\s：:．.、]?.{0,28}$/
-function tocFromHeadings(
+export function tocFromHeadings(
   text: string,
 ): { t: string; off: number }[] | undefined {
   const out: { t: string; off: number }[] = []
   let off = 0
   for (const line of text.split('\n')) {
     const s = line.trim()
-    if (s && s.length <= 30 && CH_RE.test(s))
-      out.push({ t: s.slice(0, 16), off })
+    if (s && s.length <= 30 && CH_RE.test(s)) out.push({ t: s, off })
     off += line.length + 1
   }
   return out.length >= 2 ? out : undefined

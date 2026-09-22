@@ -10,20 +10,31 @@ import {
   type Book,
   type SessionRec,
 } from '../db/schema'
-import { unitLen } from '../lib/units'
+import { unitLen, deltaUnits } from '../lib/units'
 import { fmtTime } from '../lib/modes'
-import { coachLine } from '../lib/analysis'
+import { coachLine, wpmOf } from '../lib/analysis'
+import { loadCfg } from '../lib/cfg'
 import { loadTheme, resolvedMode } from '../lib/theme'
 import { CJK_PUNCT, CJK_STOP, LAT_STOP } from '../lib/quiz'
 import { chapterAt, keepJump, tocTargetIndex } from '../lib/toc'
 import { pageStepIndex } from '../lib/paging'
 import {
+  bookWpm,
+  defaultRange,
+  defaultWpm,
+  paraCum,
+  type Range,
+} from '../lib/range'
+import {
   Button,
   Drawer,
   Quiz,
+  RangePicker,
   Reader as ReaderShell,
   Toc,
   useScrollLit,
+  useStopwatch,
+  type RangeChapter,
   type ReaderCfg,
 } from '@apace/ds'
 import { AppRail, AppTopBar } from '../chrome'
@@ -73,6 +84,37 @@ function zoomFactor(): number {
   return parseFloat(getComputedStyle(document.documentElement).zoom) || 1
 }
 
+// Rich imports: image blobs -> object URLs for the DS block list, created on book entry
+// and revoked on leave/switch (unresolved assets render as alt text until they land)
+function useBookAssets(book: Book | undefined): Record<string, string> {
+  const [assets, setAssets] = useState<Record<string, string>>({})
+  useEffect(() => {
+    setAssets({})
+    if (!book?.blocks?.some((b) => b.type === 'img' && b.asset)) return
+    let dead = false
+    const urls: string[] = []
+    void db.book_assets
+      .where('book_id')
+      .equals(book.id)
+      .toArray()
+      .then((list) => {
+        if (dead) return
+        const m: Record<string, string> = {}
+        for (const a of list) {
+          const u = URL.createObjectURL(a.data)
+          urls.push(u)
+          m[a.id] = u
+        }
+        setAssets(m)
+      })
+    return () => {
+      dead = true
+      for (const u of urls) URL.revokeObjectURL(u)
+    }
+  }, [book?.id, book?.blocks])
+  return assets
+}
+
 // Daily reading (v2-01 s-reader): serif body + tap-paragraph companion panel + timed settlement + post-reading quiz
 export function Reader() {
   const navigate = useNavigate()
@@ -111,27 +153,84 @@ export function Reader() {
     return out
   }, [paras])
 
+  const assets = useBookAssets(book)
+
   const artRef = useRef<HTMLElement>(null)
+  const paraRef = useRef(0) // paragraph at the viewport midline (range anchor)
   const lit = useScrollLit(artRef)
-  const t0Ref = useRef(0)
+  // Pause-aware timing window (DS useStopwatch): ms() is the live read for the scroll
+  // closure and settlement, running/started drive the UI
+  const sw = useStopwatch(1000)
   const offRef = useRef(0) // current reading character offset (paragraph start crossing the viewport midline)
+  const offStartRef = useRef(0) // offRef snapshot when timing began: the quiz scope anchors here
+  // Timed-window accounting: only movement while the clock runs is reading — per-event
+  // forward deltas telescope into timedRef (backward movement is not debited, TOC
+  // jumps and page steps set navRef and are never credited)
+  const lastOffRef = useRef(0)
+  const timedRef = useRef(0)
+  const navRef = useRef(false)
   const saveTRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [panelIdx, setPanelIdx] = useState<number | null>(null)
-  const [timing, setTiming] = useState(false)
-  const [paused, setPaused] = useState(false)
-  const accRef = useRef(0) // net elapsed ms booked so far (accrued on pause, survives repeated pause/resume)
-  const [elapsed, setElapsed] = useState(0)
+  // Settled session: rec is null when nothing new was covered (no record minted);
+  // wpm/units/ms carry the display values either way
   const [result, setResult] = useState<{
-    rec: SessionRec
+    rec: SessionRec | null
+    wpm: number
+    units: number
+    ms: number
     comp: number | null
   } | null>(null)
   const [quizOpen, setQuizOpen] = useState(false)
   const [quizOff, setQuizOff] = useState(0) // offRef snapshot at quiz-open (refs are not readable during render)
+  const [quizFrom, setQuizFrom] = useState(0) // matching timer-start snapshot: the quiz covers only this session's delta
   const [cfg, setCfgState] = useState<ReadCfg>(loadReadCfg)
   const [curToc, setCurToc] = useState(0)
   const pendingJumpRef = useRef<{ chapter: number; until: number } | null>(null)
   // in-flight TOC jump: keeps the clicked chapter highlighted while a clamped scroll can't reach the midline
   const toc = useMemo(() => book?.toc ?? [], [book])
+
+  // Training-range popover: paragraph anchors + estimates shared with the trainer.
+  // cum keys on the text string so live-query re-emits never re-scan the book
+  const [rangeOpen, setRangeOpen] = useState(false)
+  const [rangeSel, setRangeSel] = useState<Range | null>(null)
+  const sessions = useLiveQuery(() => db.sessions.toArray(), [], [])
+  const bookText = book?.text
+  const cum = useMemo(
+    () => (bookText ? paraCum(bookText).cum : [0]),
+    [bookText],
+  )
+  const chapters: RangeChapter[] | undefined =
+    toc.length >= 2 ? toc.map((e) => ({ label: e.t, para: e.para })) : undefined
+  const wpm = book
+    ? (bookWpm(sessions ?? [], book.id) ?? defaultWpm(book.cjk))
+    : 500
+  // units per viewport page at the CURRENT reading layout (fs/lh/w live in cfg)
+  const unitsPerPage = Math.max(
+    1,
+    Math.round(
+      (cfg.w / cfg.fs) *
+        (innerHeight / (cfg.fs * cfg.lh)) *
+        (book?.cjk ? 1 : 0.25),
+    ),
+  )
+
+  function toggleRange() {
+    setRangeOpen((o) => {
+      if (!o)
+        setRangeSel(
+          rangeSel ?? defaultRange(cum, chapters, paraRef.current, wpm),
+        )
+      return !o
+    })
+  }
+
+  function trainRange(r: Range) {
+    setRangeOpen(false)
+    void navigate({
+      to: '/train',
+      search: { book: book!.id, from: r.from, to: r.to },
+    })
+  }
 
   // Persist after render: the state updater stays pure (React may double-invoke or discard updaters)
   useEffect(() => {
@@ -171,17 +270,6 @@ export function Reader() {
       })
   }, [book, paras])
 
-  // While timing: refresh the readout every second (pause freezes the clock, never resets)
-  useEffect(() => {
-    if (!timing || paused) return
-    const t = setInterval(
-      () =>
-        setElapsed((accRef.current + performance.now() - t0Ref.current) / 1000),
-      1000,
-    )
-    return () => clearInterval(t)
-  }, [timing, paused])
-
   // Scroll -> current paragraph offset + current chapter; debounced progress save; one safety save on unmount
   useEffect(() => {
     if (!book) return
@@ -201,9 +289,19 @@ export function Reader() {
       let idx = 0
       for (let i = 0; i < art.children.length; i++) {
         const el = art.children[i] as HTMLElement
-        if (el.offsetTop < mid) idx = i
+        // rich lists interleave figures: every child carries its paragraph anchor
+        if (el.offsetTop < mid) idx = Number(el.dataset.para ?? i)
       }
       offRef.current = starts[Math.min(idx, starts.length - 1)] ?? 0
+      paraRef.current = idx // paragraph the reader sits on: the range popover's anchor
+      if (sw.isRunning() && !navRef.current)
+        timedRef.current += deltaUnits(
+          book.text,
+          lastOffRef.current,
+          offRef.current,
+        )
+      navRef.current = false
+      lastOffRef.current = offRef.current
       if (toc.length >= 2) {
         const midline = chapterAt(toc, idx)
         const c = keepJump(midline, pendingJumpRef.current, performance.now())
@@ -294,73 +392,62 @@ export function Reader() {
 
   // Timing button has three states: idle -> start; timing -> pause; paused -> resume (finish goes through settlement)
   function toggleTimer() {
-    if (!timing) {
-      accRef.current = 0
-      setElapsed(0)
+    if (!sw.started) {
       setResult(null)
       setQuizOpen(false)
-      t0Ref.current = performance.now()
-      setTiming(true)
-      setPaused(false)
+      offStartRef.current = offRef.current
+      timedRef.current = 0
+      lastOffRef.current = offRef.current
+      sw.start()
       return
     }
-    if (paused) {
-      t0Ref.current = performance.now()
-      setPaused(false)
-    } else {
-      accRef.current += performance.now() - t0Ref.current
-      setElapsed(accRef.current / 1000)
-      setPaused(true)
-    }
+    if (sw.running) sw.pause()
+    else sw.resume()
   }
 
   async function settle() {
-    if (!timing || !book) return
-    const ms = accRef.current + (paused ? 0 : performance.now() - t0Ref.current)
-    setTiming(false)
-    setPaused(false)
-    const readText = book.text.slice(
-      0,
-      Math.max(offRef.current, starts[1] ?? 0),
-    )
-    const units = Math.max(1, unitLen(readText))
-    const mins = Math.max(ms / 60000, 1 / 60)
-    const th = loadTheme()
-    const rec = await recordSession(
-      book,
-      'read',
-      Math.round(units / mins),
-      units,
-      ms,
-      { fam: th.fam, mode: resolvedMode(th) },
-    )
-    setResult({ rec, comp: null })
+    if (!sw.started || !book) return
+    const ms = sw.ms()
+    sw.stop()
+    // Timed-window delta: movement credited only while the clock ran (reading while
+    // paused, TOC jumps and page steps never count), backward movement not debited
+    const units = timedRef.current
+    const wpm = wpmOf(units, ms)
+    if (units > 0) {
+      const th = loadTheme()
+      const rec = await recordSession(book, 'read', wpm, units, ms, {
+        fam: th.fam,
+        mode: resolvedMode(th),
+      })
+      setResult({ rec, wpm, units, ms, comp: null })
+    } else {
+      setResult({ rec: null, wpm, units, ms, comp: null })
+    }
     setQuizOpen(false)
   }
 
   function quizDone(pct: number) {
-    if (!result) return
+    if (!result?.rec) return
     void setSessionComp(result.rec.id, pct)
     setResult({ ...result, comp: pct })
   }
 
-  // Companion panel: jump from the current paragraph straight into flash training (the reading position becomes the training start)
+  // Companion panel: jump from the current paragraph straight into training (the reading position becomes the training start)
   function trainFromPara(i: number) {
     if (!book) return
     void saveProgress(
       book.id,
       unitLen(book.text.slice(0, starts[i] ?? 0)),
       unitLen(book.text),
-      'rsvp',
+      loadCfg().mode, // the mode the trainer will actually run, not a hardcoded one
     )
     localStorage.setItem('sr:last', book.id)
     void navigate({ to: '/train', search: { book: book.id, cont: true } })
   }
 
-  // Position paragraph i at the top of the reading area, clear of the sticky .rd-top bar
+  // Position a block element at the top of the reading area, clear of the sticky .rd-top bar
   // (scrollIntoView would tuck it under the bar — 263px tall when the tools wrap on mobile)
-  function scrollToPara(i: number) {
-    const el = artRef.current?.children[i] as HTMLElement | undefined
+  function scrollToEl(el: HTMLElement | null) {
     if (!el) return
     const place = () => {
       const head =
@@ -376,6 +463,14 @@ export function Reader() {
       void document.fonts.ready.then(place)
   }
 
+  // Paragraph index -> element: every rendered block carries data-para (text blocks
+  // their own rank, figures the preceding paragraph); first DOM match is the text block itself
+  function scrollToPara(i: number) {
+    scrollToEl(
+      artRef.current?.querySelector(`[data-para="${i}"]`) as HTMLElement | null,
+    )
+  }
+
   // TOC jump: toc stores paragraph indexes (aligned to the Reader's paragraph space at import), direct positioning.
   // PDF bookmarks anchor at PAGE starts — the heading can sit a few paragraphs in; snap forward onto it when it matches.
   // Short documents physically clamp before the target reaches the midline, so the
@@ -384,6 +479,7 @@ export function Reader() {
     const e = toc[entryIdx]
     if (!e) return
     const target = tocTargetIndex(paras, e.para, e.t)
+    navRef.current = true // a chapter jump is navigation: the crossed distance is not reading
     setCurToc(entryIdx)
     pendingJumpRef.current = {
       chapter: entryIdx,
@@ -412,7 +508,13 @@ export function Reader() {
       tops.push(t)
       if (t <= readingTop) anchor = i // last paragraph starting at/above the reading top
     }
-    scrollToPara(pageStepIndex(tops, anchor, pageH, dir, readingTop))
+    // pageStepIndex works in child-index space (figures included); scroll to that element
+    navRef.current = true // page stepping is navigation: the crossed distance is not reading
+    scrollToEl(
+      art.children[
+        pageStepIndex(tops, anchor, pageH, dir, readingTop)
+      ] as HTMLElement,
+    )
   }
 
   return (
@@ -424,15 +526,53 @@ export function Reader() {
         title={bookTitle(book.title)}
         meta={`${book.text.length.toLocaleString()} 字符 · ${paras.length} 段`}
         paragraphs={paras}
+        blocks={book.blocks}
+        resolveAsset={(id) => assets[id]}
         cfg={cfg}
         onCfg={setCfg}
-        timing={{ elapsedSec: elapsed, running: timing, paused }}
+        timing={{
+          elapsedSec: sw.elapsedMs / 1000,
+          // shell contract: running = a timing window exists; paused is a sub-state
+          running: sw.started,
+          paused: sw.started && !sw.running,
+        }}
         onToggleTimer={toggleTimer}
         onSettle={() => void settle()}
         onStep={step}
         current={panelIdx ?? -1}
         onParagraphClick={setPanelIdx}
         articleRef={artRef}
+        tools={
+          <span className="rd-cfgwrap">
+            <Button variant="quiet" active={rangeOpen} onClick={toggleRange}>
+              范围
+            </Button>
+            {rangeOpen && rangeSel && (
+              <div
+                className="rd-cfg rp-pop"
+                role="dialog"
+                aria-label="训练范围"
+              >
+                <h4>训练范围</h4>
+                <RangePicker
+                  chapters={chapters}
+                  cum={cum}
+                  currentPara={paraRef.current}
+                  wpm={wpm}
+                  unitsPerPage={unitsPerPage}
+                  value={rangeSel}
+                  onValue={setRangeSel}
+                />
+                <Button
+                  variant="primary-sm"
+                  onClick={() => trainRange(rangeSel)}
+                >
+                  用此范围训练
+                </Button>
+              </div>
+            )}
+          </span>
+        }
       />
 
       {toc.length >= 2 && (
@@ -448,15 +588,15 @@ export function Reader() {
           <h2>本次日常阅读</h2>
           <div className="facts">
             <div>
-              <b className="mono">{result.rec.wpm}</b>
+              <b className="mono">{result.wpm}</b>
               <span>{unit}/分钟</span>
             </div>
             <div>
-              <b className="mono">{result.rec.units.toLocaleString()}</b>
+              <b className="mono">{result.units.toLocaleString()}</b>
               <span>{unit}数</span>
             </div>
             <div>
-              <b className="mono">{fmtTime(result.rec.duration_ms)}</b>
+              <b className="mono">{fmtTime(result.ms)}</b>
               <span>用时</span>
             </div>
             {result.comp != null && (
@@ -466,13 +606,20 @@ export function Reader() {
               </div>
             )}
           </div>
-          <p className="coach">
-            {coachLine(result.rec.wpm, result.comp, book.cjk)}
-          </p>
-          {!quizOpen && result.comp == null && (
+          {result.units > 0 ? (
+            <p className="coach">
+              {coachLine(result.wpm, result.comp, book.cjk)}
+            </p>
+          ) : (
+            <p className="coach">
+              计时期间没有推进到新的阅读位置，本次未生成记录。
+            </p>
+          )}
+          {!quizOpen && result.comp == null && result.rec != null && (
             <Button
               variant="primary-sm"
               onClick={() => {
+                setQuizFrom(offStartRef.current)
                 setQuizOff(offRef.current)
                 setQuizOpen(true)
               }}
@@ -482,7 +629,11 @@ export function Reader() {
           )}
           {quizOpen && (
             <Quiz
-              text={book.text.slice(0, Math.max(quizOff, starts[1] ?? 0))}
+              // order-independent: scrolling above the session start before opening must not blank the scope
+              text={book.text.slice(
+                Math.min(quizFrom, quizOff),
+                Math.max(quizFrom, quizOff),
+              )}
               cjk={book.cjk}
               onScore={quizDone}
             />

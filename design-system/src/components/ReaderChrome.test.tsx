@@ -6,7 +6,7 @@ import { Segmented } from './Segmented'
 import { Toc } from './Toc'
 import { Drawer } from './Drawer'
 import { ParagraphStage } from './ParagraphStage'
-import { Reader, type ReaderCfg } from './Reader'
+import { Reader, type ReaderCfg, type ReaderBlock } from './Reader'
 import { TrainerConfig, TrainerResult, TrainerStage } from './Trainer'
 
 describe('Segmented (single-choice button group)', () => {
@@ -1004,5 +1004,117 @@ describe('glyph + optional-callback killers', () => {
       fireEvent.keyDown(p, { key: 'Enter' })
       fireEvent.keyDown(p, { key: ' ' })
     }).not.toThrow()
+  })
+})
+
+describe('Reader rich blocks (EPUB imports)', () => {
+  const CFG = { lh: 2.1, fs: 17, w: 720 }
+  const BLOCKS: ReaderBlock[] = [
+    { type: 'h', level: 1, text: '第一章' },
+    { type: 'p', text: '甲乙丙丁戊己', marks: { b: [[2, 4]] } },
+    { type: 'quote', text: '引用一句。' },
+    { type: 'img', asset: 'a1', alt: '插图' },
+    { type: 'p', text: '图后段落。' },
+  ]
+
+  it('renders heading/quote variants and wraps mark ranges in b/i', () => {
+    const { container } = render(
+      <Reader
+        title="书"
+        meta="m"
+        paragraphs={[]}
+        blocks={BLOCKS}
+        resolveAsset={() => 'blob:x'}
+        cfg={CFG}
+        onCfg={() => {}}
+      />,
+    )
+    const h = container.querySelector('[data-para="0"]') as HTMLElement
+    expect(h.className).toBe('rp rph rph1')
+    const q = container.querySelector('[data-para="2"]') as HTMLElement
+    expect(q.className).toBe('rp rpq')
+    // bold range [2,4) over 甲乙丙丁戊己 -> 丙丁
+    expect(
+      (container.querySelector('[data-para="1"] b') as HTMLElement).textContent,
+    ).toBe('丙丁')
+  })
+
+  it('figures anchor to the preceding paragraph and resolve through the host', () => {
+    const { container } = render(
+      <Reader
+        title="书"
+        meta="m"
+        paragraphs={[]}
+        blocks={BLOCKS}
+        resolveAsset={() => 'blob:x'}
+        cfg={CFG}
+        onCfg={() => {}}
+      />,
+    )
+    const fig = container.querySelector('.rpfig') as HTMLElement
+    expect(fig.getAttribute('data-para')).toBe('2') // preceding text block
+    const img = fig.querySelector('img') as HTMLImageElement
+    expect(img.getAttribute('src')).toBe('blob:x')
+    expect(img.getAttribute('alt')).toBe('插图')
+  })
+
+  it('unresolved asset falls back to the alt caption; no asset+no alt renders nothing', () => {
+    const { container } = render(
+      <Reader
+        title="书"
+        meta="m"
+        paragraphs={[]}
+        blocks={[
+          ...BLOCKS.slice(0, 3),
+          { type: 'img', text: '', alt: '只有说明文字' },
+          { type: 'img', text: '' },
+          BLOCKS[4],
+        ]}
+        cfg={CFG}
+        onCfg={() => {}}
+      />,
+    )
+    const caps = container.querySelectorAll('.rpfig-cap')
+    expect(caps).toHaveLength(1)
+    expect(caps[0].textContent).toBe('只有说明文字')
+    // one empty img block contributes no figure at all
+    expect(container.querySelectorAll('.rpfig')).toHaveLength(1)
+  })
+
+  it('clicks report text-block paragraph indexes (figures take none)', async () => {
+    const user = userEvent.setup()
+    const onParagraphClick = vi.fn()
+    render(
+      <Reader
+        title="书"
+        meta="m"
+        paragraphs={[]}
+        blocks={BLOCKS}
+        resolveAsset={() => 'blob:x'}
+        cfg={CFG}
+        onCfg={() => {}}
+        onParagraphClick={onParagraphClick}
+      />,
+    )
+    await user.click(screen.getByText('第一章'))
+    expect(onParagraphClick).toHaveBeenLastCalledWith(0)
+    await user.click(screen.getByText('引用一句。'))
+    expect(onParagraphClick).toHaveBeenLastCalledWith(2)
+    await user.click(screen.getByText('图后段落。'))
+    expect(onParagraphClick).toHaveBeenLastCalledWith(3)
+  })
+
+  it('plain path keeps data-para on every paragraph (scroll contract)', () => {
+    const { container } = render(
+      <Reader
+        title="书"
+        meta="m"
+        paragraphs={['甲。', '乙。']}
+        cfg={CFG}
+        onCfg={() => {}}
+      />,
+    )
+    const ps = [...container.querySelectorAll('.rplist .rp')]
+    expect(ps.map((p) => p.getAttribute('data-para'))).toEqual(['0', '1'])
   })
 })

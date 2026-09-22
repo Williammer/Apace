@@ -90,7 +90,7 @@ export const Tooltip: StoryObj = {
   play: async ({ step }) => {
     await step('focus shows tip', async () => {
       await userEvent.tab()
-      const tip = await screen.findByText('速度由切换间隔自动换算')
+      const tip = await screen.findByText('速度由每行间隔自动换算')
       await expect(tip).toBeVisible()
       await userEvent.keyboard('{Escape}')
     })
@@ -100,7 +100,7 @@ export const Tooltip: StoryObj = {
       <p style={{ color: 'var(--muted)', fontSize: 13, margin: 0 }}>
         悬停或聚焦按钮，浮层出现：
       </p>
-      <TooltipComp label="速度由切换间隔自动换算">
+      <TooltipComp label="速度由每行间隔自动换算">
         {/* span, not button: Base UI's Trigger already renders a button (nested buttons are invalid HTML) */}
         <span className="vc-go-sm" style={{ display: 'inline-block' }}>
           逐词高亮引导 ⓘ

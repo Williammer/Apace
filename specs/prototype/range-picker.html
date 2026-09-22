@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Apace · 训练范围选择 — 原型对比</title>
+<style>
+  /* DS token 近似（原型独立文件，不入构建）；字体栈与 tokens.css 逐字一致 */
+  :root {
+    --paper: #f4f2ea; --paper-2: #f8f7f0; --ink: #23201a; --muted: #6b675c;
+    --hair: #d8d4c8; --hair-2: #c6c1b2; --hue: #1d5c50; --hue-band: #dbe7e1;
+    --hue-deep: #123f36; --err: #a04040;
+    --serif: 'Songti SC', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Songti SC', monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 14px/1.65 -apple-system, 'PingFang SC', sans-serif; padding: 28px 18px 60px; }
+  h1 { font: 600 20px var(--serif); margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 26px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; max-width: 1180px; margin: 0 auto; }
+  .card { background: var(--paper-2); border: 1px solid var(--hair-2); border-radius: 6px; padding: 16px 16px 14px; }
+  .card h2 { font: 600 15px var(--serif); margin: 0 0 2px; }
+  .card .tag { font-size: 11px; color: var(--muted); margin: 0 0 12px; }
+  .card .verdict { font-size: 12px; color: var(--muted); border-top: 1px solid var(--hair); margin-top: 12px; padding-top: 10px; }
+  .verdict b { color: var(--hue-deep); }
+
+  /* 迷你书图：三种方案共用 */
+  .map { position: relative; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--hair) 55%, transparent); margin: 10px 0 4px; }
+  .map .span { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: var(--hue-band); border: 1px solid var(--hue); }
+  .map .here { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--err); }
+  .map-ticks { position: relative; height: 14px; margin-bottom: 8px; }
+  .map-ticks i { position: absolute; top: 0; font: 10.5px var(--mono); color: var(--muted); font-style: normal; transform: translateX(-50%); }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; font: 11.5px var(--mono); color: var(--hue-deep); background: var(--hue-band); border-radius: 4px; padding: 7px 10px; margin-top: 8px; }
+  .go { margin-top: 12px; width: 100%; padding: 11px; border: 0; border-radius: 4px; background: var(--hue); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .go:hover { filter: brightness(.93); }
+
+  /* A 章节式 */
+  .chlist { display: flex; flex-direction: column; gap: 2px; max-height: 216px; overflow-y: auto; margin: 4px 0 8px; }
+  .ch { display: flex; align-items: baseline; gap: 8px; padding: 6px 8px; border: 1px solid transparent; border-radius: 4px; background: none; cursor: pointer; font: inherit; text-align: left; }
+  .ch:hover { border-color: var(--hue); }
+  .ch.on { border-color: var(--hue-deep); background: var(--hue-band); }
+  .ch .n { font: 11px var(--mono); color: var(--muted); margin-left: auto; }
+  .endrow { display: flex; gap: 6px; margin: 6px 0; }
+  .endrow button { flex: 1; padding: 6px 4px; font-size: 12px; border: 1px solid var(--hair-2); background: var(--paper); border-radius: 3px; cursor: pointer; }
+  .endrow button.on { background: var(--hue-band); border-color: var(--hue-deep); color: var(--hue-deep); font-weight: 600; }
+
+  /* B 页数/时长式 */
+  .mode-tabs { display: flex; border: 1px solid var(--hair-2); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+  .mode-tabs button { flex: 1; padding: 6px 0; border: 0; border-right: 1px solid var(--hair); background: none; cursor: pointer; font-size: 12.5px; color: var(--muted); }
+  .mode-tabs button:last-child { border-right: 0; }
+  .mode-tabs button.on { background: var(--hue-band); color: var(--hue-deep); font-weight: 600; }
+  .steppers { display: flex; flex-direction: column; gap: 8px; }
+  .srow { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+  .srow .ctr { display: flex; align-items: center; gap: 6px; }
+  .srow button { width: 28px; height: 28px; border: 1px solid var(--hair-2); border-radius: 3px; background: var(--paper); cursor: pointer; }
+  .srow b { font: 12px var(--mono); min-width: 52px; text-align: center; color: var(--hue-deep); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { padding: 6px 14px; border: 1px solid var(--hair-2); border-radius: 99px; background: none; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+  .chips button.on { border-color: var(--hue-deep); background: var(--hue-band); color: var(--hue-deep); font-weight: 600; }
+  .fromrow { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .fromrow label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+
+  /* C 快捷块式 */
+  .chunks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .chunks button { padding: 8px 4px; border: 1px solid var(--hair-2); border-radius: 4px; background: var(--paper); cursor: pointer; font: inherit; }
+  .chunks button b { display: block; font: 600 12px var(--mono); color: var(--hue-deep); }
+  .chunks button span { font-size: 11.5px; color: var(--muted); }
+  .chunks button.on { border-color: var(--hue-deep); background: var(--hue-band); }
+  .chunks button.cur { border-color: var(--err); }
+  .next { margin-top: 10px; width: 100%; padding: 9px; border: 1px solid var(--hue-deep); color: var(--hue-deep); background: var(--hue-band); border-radius: 4px; font-weight: 600; cursor: pointer; }
+  em.q { font-size: 11px; color: var(--muted); font-style: normal; display: block; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h1>训练范围选择 · 三种候选交互</h1>
+<p class="sub">原型：同一本假书（12 章 · 42,000 字 · 阅读位置第 5 章中段红标），三个方案各自选出同一类区间。可点开对比手感。生产实现时三案共用同一数据模型：范围 = 段落锚点 {from, to}，页数/时长皆为派生估计。</p>
+
+<div class="cols">
+
+  <!-- ══ A 章节式 ══ -->
+  <section class="card">
+    <h2>A · 章节式</h2>
+    <p class="tag">起点 = 点选章节；终点 = 本章末 / 下章末 / 书末。锚点稳定（toc.para 已存在），语义最自然。</p>
+    <div class="chlist" id="chA"></div>
+    <div class="endrow" id="endA"></div>
+    <div class="map" id="mapA"><i class="span"></i><i class="here" style="left:38%"></i></div>
+    <div class="stats" id="stA"></div>
+    <em class="q">弱点：无目录的书（部分 PDF/TXT）没有章节锚点 → 此方案退化不可用，需要 B/C 兜底。</em>
+    <button class="go" id="goA">用此范围训练 →</button>
+    <p class="verdict" id="vA"></p>
+  </section>
+
+  <!-- ══ B 页数/时长式 ══ -->
+  <section class="card">
+    <h2>B · 页数 / 时长式</h2>
+    <p class="tag">起点固定为「当前阅读处」（或书首）；范围用页数步进或时长芯片表达。直击「时间不够」痛点。</p>
+    <div class="mode-tabs" id="tabsB">
+      <button data-m="page" class="on">按页数</button>
+      <button data-m="time">按时长</button>
+    </div>
+    <div class="steppers" id="bodyB"></div>
+    <div class="fromrow"><label><input type="checkbox" id="fromCurB" checked /> 从当前阅读处开始（第 5 章中段）</label></div>
+    <div class="map" id="mapB"><i class="span"></i><i class="here" style="left:38%"></i></div>
+    <div class="stats" id="stB"></div>
+    <em class="q">弱点：「页」随字号/行高/页宽配置漂移（viewport 页 ≠ 稳定锚点）——页数只作展示，底层仍落段落锚点；时长按你的近期实际字/分钟折算，是估计值。</em>
+    <button class="go" id="goB">用此范围训练 →</button>
+    <p class="verdict" id="vB"></p>
+  </section>
+
+  <!-- ══ C 快捷块式 ══ -->
+  <section class="card">
+    <h2>C · 快捷块式</h2>
+    <p class="tag">系统按你的速度把全书预切成 ≈10 分钟的块；一键选「下一块」。零思考成本，主打碎片时间。</p>
+    <div class="chunks" id="chC"></div>
+    <button class="next" id="nextC">训练下一块（块 5 · 约 9 分钟）→</button>
+    <div class="map" id="mapC"><i class="span"></i><i class="here" style="left:38%"></i></div>
+    <div class="stats" id="stC"></div>
+    <em class="q">弱点：块边界切在章节中间（语义弱）；块的时长估计依赖历史 wpm，首书无历史时用默认速度。</em>
+    <button class="go" id="goC">用此范围训练 →</button>
+    <p class="verdict" id="vC"></p>
+  </section>
+</div>
+
+<script>
+// ── 假书：12 章，各章字数（units），累计前缀
+const CH = [2600,3100,2800,3600,3300,2900,3400,3000,3700,3100,2800,4200]
+const TOTAL = CH.reduce((a,b)=>a+b,0)          // ≈ 38500
+const PREF = [0]; CH.forEach((u,i)=>PREF.push(PREF[i]+u))
+const HERE = PREF[4] + 1600                     // 当前阅读位置（第5章中段）
+const WPM = 520                                  // 你的近期实际：字/分钟
+const PAGE = 380                                 // 一个视口页 ≈ 字数（随版面配置漂移）
+const pos = u => Math.min(100, u / TOTAL * 100)
+
+const $ = id => document.getElementById(id)
+function paint(map, st, fromU, toU, note) {
+  const sp = map.querySelector('.span')
+  sp.style.left = pos(fromU) + '%'; sp.style.right = (100 - pos(toU)) + '%'
+  const units = toU - fromU
+  st.innerHTML = `<span>${units.toLocaleString()} 字</span><span>≈${Math.max(1,Math.round(units/PAGE))} 页</span><span>≈${Math.max(1,Math.round(units/WPM))} 分钟</span>${note?`<span>${note}</span>`:''}`
+}
+
+// ── A 章节式
+let selA = 4, endA = 1 // 1=本章末 2=下章末 3=书末
+function renderA() {
+  $('chA').innerHTML = CH.map((u,i)=>`<button class="ch${i===selA?' on':''}" data-i="${i}">
+    <span>第${i+1}章</span><span class="n">${u.toLocaleString()}字·约${Math.round(u/WPM)}分</span></button>`).join('')
+  ;[...$('chA').children].forEach(b=>b.onclick=()=>{selA=+b.dataset.i;renderA()})
+  $('endA').innerHTML = [[1,'到本章末'],[2,'到下章末'],[3,'到书末']].map(([v,t])=>
+    `<button data-v="${v}" class="${endA===v?'on':''}">${t}</button>`).join('')
+  ;[...$('endA').children].forEach(b=>b.onclick=()=>{endA=+b.dataset.v;renderA()})
+  const to = endA===1?selA+1:endA===2?Math.min(CH.length,selA+2):CH.length
+  paint($('mapA'), $('stA'), PREF[selA], PREF[to], to===CH.length?'到书末':'')
+  $('goA').textContent = `训练 第${selA+1}章起 →（约${Math.round((PREF[to]-PREF[selA])/WPM)}分钟）`
+  $('vA').innerHTML = '<b>判据</b>：锚点=目录段落（存得了、走得稳）；无目录书不可用 → 建议作默认方案之一而非唯一。'
+}
+renderA()
+
+// ── B 页数/时长式
+let modeB='page', pagesB=8, minB=10, fromCur=true
+function fromU(){ return fromCur?HERE:0 }
+function renderB() {
+  ;[...$('tabsB').children].forEach(b=>b.classList.toggle('on', b.dataset.m===modeB))
+  $('bodyB').innerHTML = modeB==='page'
+    ? `<div class="srow"><span>训练页数（视口页）</span><span class="ctr"><button id="p-">−</button><b>${pagesB} 页</b><button id="p+">＋</button></span></div>`
+    : `<div class="srow"><span>时长</span><span class="chips">${[5,10,15,20,30].map(m=>`<button data-m="${m}" class="${minB===m?'on':''}">${m} 分钟</button>`).join('')}</span></div>`
+  if (modeB==='page') {
+    $('p-').onclick=()=>{pagesB=Math.max(1,pagesB-1);renderB()}
+    $('p+').onclick=()=>{pagesB=Math.min(60,pagesB+1);renderB()}
+  } else [...$('bodyB').querySelectorAll('[data-m]')].forEach(b=>b.onclick=()=>{minB=+b.dataset.m;renderB()})
+  const units = modeB==='page'?pagesB*PAGE:minB*WPM
+  const to = Math.min(TOTAL, fromU()+units)
+  paint($('mapB'), $('stB'), fromU(), to, modeB==='time'?'按时长折算':'')
+  $('goB').textContent = `训练此范围 →（约${Math.round((to-fromU())/WPM)}分钟）`
+  $('vB').innerHTML = '<b>判据</b>：唯一把「我只有 X 分钟」当一等公民的方案；但页/分都是估计 → 底层必须落段落锚点，显示值随配置重算。'
+}
+$('tabsB').onclick=e=>{if(e.target.dataset.m){modeB=e.target.dataset.m;renderB()}}
+$('fromCurB').onchange=e=>{fromCur=e.target.checked;renderB()}
+renderB()
+
+// ── C 快捷块式：全书预切 ≈10 分钟块
+const CHUNK_UNITS = WPM*10
+const CHUNKS=[]; { let u=0; while(u<TOTAL){CHUNKS.push([u,Math.min(TOTAL,u+CHUNK_UNITS)]);u+=CHUNK_UNITS} }
+let curC = CHUNKS.findIndex(([a,b])=>HERE>=a&&HERE<b)
+let selC = curC
+function renderC() {
+  $('chC').innerHTML = CHUNKS.map(([a,b],i)=>`<button data-i="${i}" class="${i===selC?'on ':''}${i===curC?'cur':''}">
+    <b>块${i+1}</b><span>约${Math.round((b-a)/WPM)}分</span></button>`).join('')
+  ;[...$('chC').children].forEach(b=>b.onclick=()=>{selC=+b.dataset.i;renderC()})
+  const [a,b]=CHUNKS[selC]
+  paint($('mapC'), $('stC'), a, b, selC===curC?'含当前阅读位置':'')
+  $('nextC').textContent = `训练下一块（块${curC+1} · 约${Math.round((CHUNKS[curC][1]-CHUNKS[curC][0])/WPM)}分钟）→`
+  $('vC').innerHTML = '<b>判据</b>：选择成本最低、可「续块」形成习惯链；但边界无语义，且与章节方案并存时多一套心智模型。'
+}
+$('nextC').onclick=()=>{selC=curC;renderC()}
+renderC()
+
+// 结束行为说明（三案相同）
+document.querySelectorAll('.go').forEach(b=>b.onclick=()=>{
+  b.textContent='到达范围末尾 → 本范围理解测验 → 速度/理解率/用时 + 综合评价卡'
+  setTimeout(()=>location.reload(), 1400)
+})
+</script>
+</body>
+</html>

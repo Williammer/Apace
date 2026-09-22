@@ -87,6 +87,125 @@
   color: var(--hue-deep);
   font-weight: 600;
 }
+/* Disabled segment (e.g. 章节 without a TOC): visibly present, honestly unusable */
+.ds-seg button:disabled {
+  color: color-mix(in srgb, var(--muted) 55%, var(--paper));
+  cursor: not-allowed;
+}
+.ds-seg button:disabled:hover,
+.ds-seg button:disabled[data-pressed] {
+  background: none;
+  color: color-mix(in srgb, var(--muted) 55%, var(--paper));
+  font-weight: 400;
+}
+
+/* RangePicker (training scope): instrument register — chips, mono readout, hairline map */
+.rp-root {
+  display: grid;
+  gap: 12px;
+}
+/* Mode switch renders DS Buttons (.ds-btn-quiet, aria-pressed) — same family as
+   the theme picker's 明暗 control; no parallel segment skin here */
+.rp-mode {
+  display: flex;
+  gap: 8px;
+}
+.ds-btn-quiet:disabled {
+  color: color-mix(in srgb, var(--muted) 55%, var(--paper));
+  cursor: not-allowed;
+}
+.ds-btn-quiet:disabled:hover {
+  color: color-mix(in srgb, var(--muted) 55%, var(--paper));
+  border-color: var(--hair-2);
+}
+.rp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rp-lab {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.rp-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rp-chip {
+  padding: 5px 13px;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--hair-2);
+  border-radius: 99px;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
+}
+.rp-chip:hover {
+  border-color: var(--hue);
+  color: var(--hue-deep);
+}
+.rp-chip[aria-pressed='true'] {
+  background: var(--hue-band);
+  color: var(--hue-deep);
+  border-color: var(--hue-deep);
+  font-weight: 600;
+}
+.rp-stats {
+  font-size: 11.5px;
+  color: var(--hue-deep);
+  background: var(--hue-band);
+  border-radius: 3px;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.rp-map {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--hair) 55%, transparent);
+}
+.rp-map .span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 99px;
+  /* the selected range is where meaning lives: the accent at strength, not a band */
+  background: color-mix(in srgb, var(--hue) 32%, transparent);
+  border: 1px solid var(--hue);
+}
+.rp-map .here {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 18px;
+  background: var(--err);
+  border-radius: 2px;
+  z-index: 1; /* the reading position rides above the selected-range fill */
+}
+.rp-note {
+  font-size: 11px;
+  color: var(--muted);
+}
+/* Range popover rides the rd-cfg (Aa) floating layer, wider for the picker */
+.rd-cfg.rp-pop {
+  width: min(300px, 92vw);
+}
+.rd-cfg.rp-pop .vc-go-sm {
+  width: 100%;
+  margin-top: 4px;
+}
+/* Trainer-config card: the range block keeps the steppers' section rhythm */
+.vc-range {
+  margin-top: 8px;
+}
 
 /* Select (stepper-family look: paper bg, hair-2 border, 3px radius, 13px) */
 .ds-select-trigger {
@@ -1587,6 +1706,40 @@ dialog.tp-scrim::backdrop {
 .rp.sel {
   background: var(--hue-band);
   box-shadow: 0 0 0 1px var(--hue) inset;
+}
+/* Rich import blocks (EPUB): heading / quote / figure variants of .rp — tokens only */
+.rp.rph {
+  text-indent: 0;
+  font-weight: 600;
+  margin: 1.1em 0 0.45em;
+}
+.rph1 {
+  font-size: 1.45em;
+}
+.rph2 {
+  font-size: 1.25em;
+}
+.rph3 {
+  font-size: 1.1em;
+}
+/* Quote = a print-style marginal rule (no box: the reading column keeps no cards) */
+.rp.rpq {
+  text-indent: 0;
+  border-left: 2px solid var(--hair-2);
+  padding-left: 0.9em;
+}
+.rpfig {
+  margin: 0.7em 0;
+  text-align: center;
+}
+.rpfig img {
+  max-width: 100%;
+  border-radius: 3px;
+}
+.rpfig-cap {
+  font-size: 0.8em;
+  color: var(--muted);
+  padding: 0.2em 0;
 }
 .rd-note {
   width: min(720px, 94vw);

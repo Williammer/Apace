@@ -5,6 +5,13 @@
   "version": "0.1.0",
   "type": "module",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/components.css": "./src/components.css",
+    "./lib/units": "./src/lib/units.ts",
+    "./lib/graphemes": "./src/lib/graphemes.ts",
+    "./lib/h": "./src/lib/h.ts"
+  },
   "scripts": {
     "storybook": "storybook dev -p 6006 --ci",
     "build": "storybook build",

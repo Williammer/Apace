@@ -49,8 +49,8 @@ export const LongText: StoryObj<typeof Hint> = {
       </div>
       <div className="vc-steprow">
         <span>
-          切换间隔（秒）
-          <Hint text="像用卡片遮着读：按设定的间隔自动推进到下一段。" />
+          每行间隔（秒）
+          <Hint text="像用卡片遮着读：每段停留 = 每行间隔 × 该段行数。" />
         </span>
       </div>
     </div>
@@ -74,7 +74,7 @@ export const Playground: StoryObj<typeof Hint> = {
       <div className="vc-steprow">
         <span>
           引导速度（字/分钟）
-          <Hint text="逐词引导的推进速度，独立于段落切换间隔。" />
+          <Hint text="逐词引导的推进速度，与段落推进共用同一时钟。" />
         </span>
       </div>
     </div>

@@ -9,7 +9,11 @@
     "src/components/Reader.tsx",
     "src/components/Trainer.tsx",
     "src/components/SessionStats.tsx",
-    "src/components/UndoToast.tsx"
+    "src/components/UndoToast.tsx",
+    "src/components/Stage.ts",
+    "src/components/useUndoStack.ts",
+    "src/components/useStopwatch.ts",
+    "src/lib/units.ts"
   ],
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text", "progress", "json"],

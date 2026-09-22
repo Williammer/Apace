@@ -7,6 +7,7 @@ import {
   unitLen,
 } from './units'
 import { loadCfg, type Cfg, type Mode } from './cfg'
+import { blkStepMs } from '@apace/ds'
 
 export interface Step {
   s: string
@@ -31,12 +32,14 @@ export function nextIdx(mode: Mode, idx: number, lines: number): number {
   return mode === 'flash' ? idx + Math.max(1, lines) : idx + 1
 }
 
-export function stepDelayMs(step: Step, cfg: Cfg): number {
+// cpl: blackout line capacity — the stay window is display lines × secPerLineBlk
+// (blkStepMs is the single timebase the stage guide and pointer also pace off)
+export function stepDelayMs(step: Step, cfg: Cfg, cpl = 0): number {
   if (cfg.mode === 'rsvp')
     return Math.max(40, (60000 / cfg.wpm) * Math.max(1, step.u))
   if (cfg.mode === 'flash')
     return cfg.secPerLine * 1000 * Math.max(1, cfg.lines)
-  return cfg.exposure * 1000
+  return blkStepMs(step.s, cfg.secPerLineBlk, cpl)
 }
 
 // Largest i with prefix[i] <= offset over the prefix sums — maps the unit offset (cross-config invariant) back to step space
@@ -62,6 +65,14 @@ export class Session {
   prefix: number[] = [0]
   idx = 0
   elapsed = 0
+  // Units actually read this run: tick crossings count in every mode, plus manual
+  // forward advance in blackout (that arrow is the designed reading interaction);
+  // rsvp/flash skips are fast-forward navigation and count nothing. Records are
+  // built from this, not totalUnits, so start position and skips can't inflate them.
+  consumed = 0
+  // High-water unit offset of manual-advance credit: a range crossed by skip is
+  // credited once, never again (arrow mash / key repeat must not mint units)
+  private skipHW = 0
   state: SessionState = 'idle'
   private timer: ReturnType<typeof setTimeout> | null = null
   private last = 0
@@ -113,6 +124,8 @@ export class Session {
     this.cpl = cpl
     this.idx = 0
     this.elapsed = 0
+    this.consumed = 0
+    this.skipHW = 0
     this.state = 'idle'
     this.steps = book ? buildSteps(book.text, cfg, cpl) : []
     this.prefix = [0]
@@ -156,7 +169,17 @@ export class Session {
     this.state = 'running'
     this.last = performance.now()
     this.stepAt = performance.now()
-    this.schedule()
+    // Only the step's REMAINING time is scheduled: stepElapsed continues from the
+    // paused value, and the guide (which paces off it) must land on the same flip
+    const step = this.steps[this.idx]
+    this.schedule(
+      step
+        ? Math.max(
+            0,
+            stepDelayMs(step, this.cfg, this.cpl) - this.stepElapsed(),
+          )
+        : 0,
+    )
     this.emit()
   }
 
@@ -165,21 +188,37 @@ export class Session {
     this.begin()
   }
 
-  // Reconfigure while paused: rebuild steps anchored at the unit offset (safe under line-width/merge changes); keep elapsed time, return to paused
+  // Reconfigure while paused: rebuild steps anchored at the unit offset (safe under line-width/merge changes); keep elapsed time and read units, return to paused
   reconfig(cfg: Cfg, cpl = this.cpl): void {
     if (!this.book) return
     const off = this.unitOffset()
     const elapsed = this.elapsed
+    const consumed = this.consumed
+    const skipHW = this.skipHW
     this.prepare(this.book, cfg, cpl)
     this.elapsed = elapsed
+    this.consumed = consumed
+    this.skipHW = skipHW
     this.state = 'paused'
     this.seek(Math.min(off, this.totalUnits()))
     this.emit()
   }
 
   skip(n: number): void {
-    if (!this.steps.length) return
+    if (!this.steps.length || this.state === 'done') return
+    const from = this.idx
     this.idx = Math.max(0, Math.min(this.steps.length, this.idx + n))
+    // Blackout manual advance reads the paragraph on screen; forward movement credits
+    // it — including the advance that lands on the end (the last paragraph was read too).
+    // High-water guard: a unit range crossed by arrows is credited once; going back
+    // and forward again (or holding the key) adds nothing
+    if (this.cfg.mode === 'blackout' && this.idx > from) {
+      const u = this.prefix[this.idx]
+      if (u > this.skipHW) {
+        this.consumed += u - Math.max(this.skipHW, this.prefix[from])
+        this.skipHW = u
+      }
+    }
     if (this.idx >= this.steps.length) {
       this.finish()
       return
@@ -194,6 +233,7 @@ export class Session {
   }
 
   finish(): void {
+    if (this.state === 'done') return
     this.stopTimer()
     this.idx = this.steps.length
     this.state = 'done'
@@ -206,10 +246,10 @@ export class Session {
       this.timer = null
     }
   }
-  private schedule(): void {
+  private schedule(delayMs?: number): void {
     this.timer = setTimeout(
       () => this.tick(),
-      stepDelayMs(this.steps[this.idx], this.cfg),
+      delayMs ?? stepDelayMs(this.steps[this.idx], this.cfg, this.cpl),
     )
   }
   private tick(): void {
@@ -217,7 +257,12 @@ export class Session {
     this.elapsed += now - this.last
     this.last = now
     this.startStepClock()
-    this.idx = nextIdx(this.mode, this.idx, this.cfg.lines)
+    const next = Math.min(
+      nextIdx(this.mode, this.idx, this.cfg.lines),
+      this.steps.length,
+    )
+    this.consumed += this.prefix[next] - this.prefix[this.idx]
+    this.idx = next
     if (this.idx >= this.steps.length) this.finish()
     else this.schedule()
     this.emit()

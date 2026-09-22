@@ -3,6 +3,7 @@ import { v7 as uuid } from 'uuid'
 import { cjkRatio } from '../lib/units'
 import type { Mode } from '../lib/cfg'
 import type { ThemeFam } from '../lib/theme'
+import type { ReaderBlock } from '@apace/ds'
 
 // Day-0 sync-ready fields (wayfinder data-model decision): uuid v7 primary keys, updated_at, deleted_at, nullable user_id.
 // Local deletes stay hard deletes for now; Stage 2 sync switches to tombstones — the schema is already in place.
@@ -14,10 +15,20 @@ export interface Book {
   is_sample?: boolean
   label?: string // library label (want-reading / reading / finished / custom), non-indexed
   toc?: { t: string; para: number }[] // TOC anchors (detected at import: EPUB nav / PDF outline / TXT heading patterns, stored as paragraph indexes), non-indexed
+  blocks?: ReaderBlock[] // rich render index (EPUB imports); absent = plain book. text stays the trainer's single source of truth — blocks DERIVE it ('\n\n' joins), offsets never change
   created_at: number
   updated_at: number
   deleted_at: null
   user_id: null
+}
+
+// Imported image blobs live in their own store: keeps multi-hundred-KB assets out of
+// the books table that Library/Reader useLiveQuery over (IndexedDB writes whole records)
+interface BookAsset {
+  id: string
+  book_id: string
+  type: string
+  data: Blob
 }
 
 // Display form: wrap in 《》 unless the title already carries them (some EPUB/PDF titles do)
@@ -54,12 +65,17 @@ export const db = new Dexie('speedread') as Dexie & {
   books: EntityTable<Book, 'id'>
   sessions: EntityTable<SessionRec, 'id'>
   progress: EntityTable<Progress, 'id'>
+  book_assets: EntityTable<BookAsset, 'id'>
 }
 
 db.version(1).stores({
   books: 'id, created_at, updated_at',
   sessions: 'id, book_id, finished_at, updated_at',
   progress: 'id, &book_id, updated_at',
+})
+// v2 (additive): imported image blobs — old books simply have blocks === undefined
+db.version(2).stores({
+  book_assets: 'id, book_id',
 })
 
 const now = () => Date.now()
@@ -69,6 +85,7 @@ export async function addBook(b: {
   text: string
   is_sample?: boolean
   toc?: { t: string; para: number }[]
+  blocks?: ReaderBlock[]
 }): Promise<Book> {
   const book: Book = {
     id: uuid(),
@@ -77,6 +94,7 @@ export async function addBook(b: {
     cjk: cjkRatio(b.text) > 0.3,
     is_sample: b.is_sample,
     toc: b.toc,
+    blocks: b.blocks,
     created_at: now(),
     updated_at: now(),
     deleted_at: null,
@@ -86,13 +104,21 @@ export async function addBook(b: {
   return book
 }
 
-// Deleting a book cascades to its sessions and progress (reading-record semantics decision)
+// Deleting a book cascades to its sessions, progress and image assets (reading-record semantics decision)
 export async function deleteBookCascade(bookId: string): Promise<void> {
-  await db.transaction('rw', db.books, db.sessions, db.progress, async () => {
-    await db.books.delete(bookId)
-    await db.sessions.where('book_id').equals(bookId).delete()
-    await db.progress.where('book_id').equals(bookId).delete()
-  })
+  await db.transaction(
+    'rw',
+    db.books,
+    db.sessions,
+    db.progress,
+    db.book_assets,
+    async () => {
+      await db.books.delete(bookId)
+      await db.sessions.where('book_id').equals(bookId).delete()
+      await db.progress.where('book_id').equals(bookId).delete()
+      await db.book_assets.where('book_id').equals(bookId).delete()
+    },
+  )
 }
 
 export async function recordSession(

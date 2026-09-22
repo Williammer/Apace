@@ -1,8 +1,22 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
+export default defineConfig(() => ({
   plugins: [react()],
+  // vitest only (vite build must keep the modern build): the modern ESM build can't
+  // spin pdf.js's fake worker under vitest; the legacy build's node path can
+  ...(process.env.VITEST
+    ? {
+        resolve: {
+          alias: [
+            {
+              find: /^pdfjs-dist$/,
+              replacement: 'pdfjs-dist/legacy/build/pdf.mjs',
+            },
+          ],
+        },
+      }
+    : {}),
   test: {
     environment: 'node',
     // scope the app suite to app code — the design-system workspace runs its own vitest (jsdom)
@@ -19,4 +33,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

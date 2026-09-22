@@ -19,14 +19,24 @@ const indexRoute = createRoute({
 const trainRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/train',
+  // from/to: paragraph-indexed training range preselected by the calling surface
+  // (the Reader's range popover); the config page still lets the user adjust it
   validateSearch: (
     s: Record<string, unknown>,
-  ): { book?: string; cont?: boolean } => ({
+  ): { book?: string; cont?: boolean; from?: number; to?: number } => ({
     book: typeof s.book === 'string' ? s.book : undefined,
     cont: s.cont === true || s.cont === '1' ? true : undefined,
+    ...searchPara(s.from),
+    ...searchPara(s.to, 'to'),
   }),
   component: Train,
 })
+
+// URL params arrive as strings: accept both, reject non-integers/negatives
+function searchPara(v: unknown, key = 'from'): { from?: number; to?: number } {
+  const n = typeof v === 'string' || typeof v === 'number' ? Number(v) : NaN
+  return Number.isInteger(n) && n >= 0 ? { [key]: n } : {}
+}
 const manageRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/manage',
