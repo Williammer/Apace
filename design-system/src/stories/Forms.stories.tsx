@@ -271,7 +271,13 @@ function CompactSettingsDemo() {
             ariaLabel="正文字体"
             value={font}
             onValue={setFont}
-            options={['楷体 · 仓耳今楷', '宋体', '仿宋', '黑体 · 系统']}
+            options={[
+              '楷体 · 仓耳今楷',
+              '宋体',
+              '仿宋',
+              '黑体 · 系统',
+              'Inter · 英文',
+            ]}
           />
         </div>
       </Field>

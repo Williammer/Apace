@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-16T23:55:00+08:00",
+  "generatedAt": "2026-09-24T09:20:00+08:00",
   "title": "Design System: Apace",
   "extensions": {
     "colorMeta": {
@@ -22,7 +22,8 @@
       "headline":     { "displayName": "Headline", "purpose": "Card headings and result figures." },
       "body":         { "displayName": "UI Body", "purpose": "Prose, hints, buttons — CJK serif into system sans." },
       "reading-body": { "displayName": "Reading Body", "purpose": "The reading room's serif text; line-height 2.1 is the product." },
-      "label":        { "displayName": "Label Mono", "purpose": "Every number, readout, and meta line; tabular numerals." }
+      "label":        { "displayName": "Label Mono", "purpose": "Every number, readout, and meta line; tabular numerals." },
+      "reading-latin":{ "displayName": "Inter Variable — Latin Reading Option", "purpose": "Fifth body-font slot (html[data-font='inter']) for Latin-script books; webfont via @fontsource-variable/inter; sans CJK tail keeps Chinese fallback off the browser default." }
     },
     "shadows": [
       { "name": "popover", "value": "0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent)", "purpose": "Floating layers only (.ds-panel popovers, select/menu popups, pause config panel). Nothing at rest casts a shadow." }

@@ -48,6 +48,14 @@ html[data-font='fang'] {
 html[data-font='hei'] {
   --app-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei';
 }
+/* Inter: webfont from @fontsource-variable/inter (imported in main.tsx, registers
+   'Inter Variable' with font-display swap). No CJK glyphs: the sans CJK tail keeps
+   Chinese UI/text off the browser default (same doctrine as the mono stack) */
+html[data-font='inter'] {
+  --app-font:
+    'Inter Variable', 'Inter', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei';
+}
 
 /* ═══════════ Theme tokens: 6 families x light/dark (v3 prototype round + warm, all WCAG-checked) ═══════════
    Slots: paper base / paper-2 raised surface (cards) / ink body text / muted secondary / hair·hair-2 hairlines

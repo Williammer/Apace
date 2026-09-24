@@ -47,6 +47,15 @@
         ],
         "createdAt": "2026-09-20T01:26:47.108Z",
         "reason": "false positive: #f4f2ea is the product's own token — .impeccable/design.json paper 'Warm Ivory Paper' canonical #f4f2ea; the prototype deliberately mirrors app tokens so the range-picker preview is judged in-product"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "src/lib/design-contract.test.ts"
+        ],
+        "createdAt": "2026-09-23T17:05:35.197Z",
+        "reason": "agent persisted 2026-09-24: false positive — this contract test parses @fontsource-variable/inter's CSS to assert the registered family matches the font registry stack; the regex text trips the font rule but renders nothing. Value-scoped ignore failed on CLI escaping (\\\\S vs \\\\s), so the file-scoped backoff per hooks.md"
       }
     ]
   }

@@ -20,6 +20,9 @@ export { List } from './components/List'
 
 // App components (router decoupled via props)
 export { TopBar } from './components/TopBar'
+// Body-font registry (TopBar's picker list; the app keeps a synced copy for boot)
+export { FONTS } from './lib/fonts'
+export type { AppFont } from './lib/fonts'
 export { Rail } from './components/Rail'
 export { Quiz } from './components/Quiz'
 export { SessionStats } from './components/SessionStats'

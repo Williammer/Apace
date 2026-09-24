@@ -43,6 +43,12 @@ typography:
     fontFamily: '"TsangerJinKai 05", "Kaiti SC", serif'
     fontSize: '17px'
     lineHeight: 2.1
+  reading-latin:
+    # User-selectable Latin-script reading option (html[data-font='inter']); webfont
+    # via @fontsource-variable/inter — the sans CJK tail carries Chinese fallback
+    fontFamily: '"Inter Variable", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei"'
+    fontSize: '17px'
+    lineHeight: 2.1
   label:
     fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace'
     fontSize: '11px'
@@ -151,6 +157,7 @@ The palette is a paper-and-ink system: one warm paper ground, one soft ink, one 
 ## Typography
 
 **Display/Body Serif:** TsangerJinKai 05 (Kaiti SC / STKaiti / KaiTi fallbacks) — the identity face for brand, headings, and reading body. Site-switchable to Songti, Fangsong, or Heiti stacks.
+**Latin Reading Option:** Inter Variable (Fontsource webfont, fifth body-font slot) for Latin-script books — the sans CJK tail keeps Chinese UI/text on PingFang, never the browser default.
 **UI Body:** the same CJK stack flowing into system sans — one family feeling, no sans/serif split personality.
 **Label/Mono:** ui-monospace / SF Mono / Menlo with the CJK font tailed onto the stack (monospace has no CJK glyphs; the tail prevents fallback leaks).
 
@@ -163,6 +170,7 @@ The palette is a paper-and-ink system: one warm paper ground, one soft ink, one 
 - **Title** (600, 15px serif): section headings (今日处方 / 近六次测定).
 - **Body** (400, 15px/1.75): UI prose, hints, buttons.
 - **Reading Body** (400, 17px/2.1, max 42em column): the reading room's serif text; line-height is the product.
+- **Latin Reading** (400, 17px/2.1): the same reading rhythm in Inter Variable for English books — a font option, not a second personality.
 - **Label** (400, 11-12.5px mono, +0.12em, tabular-nums): every number, readout, and meta line.
 
 ### Named Rules

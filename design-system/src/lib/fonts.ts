@@ -23,6 +23,15 @@ export const FONTS: AppFont[] = [
     name: '黑体 · 系统',
     stack: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei"',
   },
+  {
+    // English-first reading font, webfont via @fontsource-variable/inter (registers
+    // 'Inter Variable', loaded in main.tsx); the CJK sans tail keeps Chinese text
+    // off the browser default — Inter has no CJK glyphs
+    key: 'inter',
+    name: 'Inter · 英文',
+    stack:
+      '"Inter Variable", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei"',
+  },
 ]
 
 const KEY = 'sr:font'
