@@ -40,8 +40,10 @@ import {
 import { AppRail, AppTopBar } from '../chrome'
 
 // Reading layout (line-height / font size / page width): persisted in localStorage, one shared copy site-wide
+// w 612 = 36em at fs 17: the measure audit's band (34–38em ≈ 66–75 latin-char
+// equivalents) — 720px was 42em, past the Bringhurst upper bound
 type ReadCfg = ReaderCfg
-const DEF_CFG: ReadCfg = { lh: 2.1, fs: 17, w: 720 }
+const DEF_CFG: ReadCfg = { lh: 2.1, fs: 17, w: 612 }
 function loadReadCfg(): ReadCfg {
   try {
     return {

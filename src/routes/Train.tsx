@@ -149,7 +149,7 @@ export function Train() {
   // units per reading viewport at the default layout (page counts are 约 anyway)
   const unitsPerPage = Math.max(
     1,
-    Math.round((720 / 17) * (window.innerHeight / (17 * 2.1))),
+    Math.round((612 / 17) * (window.innerHeight / (17 * 2.1))),
   )
 
   // Initial range: anchors sent by the calling surface (the Reader's popover), or

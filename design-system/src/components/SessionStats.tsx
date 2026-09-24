@@ -82,6 +82,21 @@ const TICKS: Record<DimKey, readonly number[]> = {
   sec: [120, 300, 600, 900, 1800],
 }
 
+// The fixed ladders assume training ranges (wpm tops at 600); one fast session
+// (1586 measured) left the point floating above every gridline. Extend the set
+// with a rounded top tick — always inside Chart's own hi = max * 1.12, so the
+// shown-filter keeps it.
+function ticksWithTop(dim: DimKey, series: ChartSeries[]): readonly number[] {
+  const vs = series.flatMap((s) => s.points.map((p) => p.v))
+  if (!vs.length) return TICKS[dim]
+  const maxV = Math.max(...vs)
+  const step = Math.pow(10, Math.floor(Math.log10(maxV / 10)))
+  const top = Math.ceil(maxV / step) * step
+  return top > (TICKS[dim][TICKS[dim].length - 1] ?? 0)
+    ? [...TICKS[dim], top]
+    : TICKS[dim]
+}
+
 // The trend chart's domain shaping: rows -> dual series (light solid / dark dashed),
 // unit formatting per dimension. Geometry lives in Chart.
 function seriesFor(rows: Row[], dim: DimKey): ChartSeries[] {
@@ -197,6 +212,8 @@ export function SessionStats({
     },
   ]
 
+  const series = seriesFor(chrono, dim)
+
   return (
     <section className="vc-sect">
       {head}
@@ -219,8 +236,8 @@ export function SessionStats({
       </div>
       <Chart
         categories={chrono.map((r) => r.d)}
-        series={seriesFor(chrono, dim)}
-        ticks={TICKS[dim]}
+        series={series}
+        ticks={ticksWithTop(dim, series)}
         band={
           bandPair
             ? {
