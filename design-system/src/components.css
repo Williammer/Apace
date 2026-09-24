@@ -64,41 +64,6 @@
   color: var(--hue-deep);
 }
 
-/* Segmented control (single-choice ToggleGroup; context sizing via an extra class) */
-.ds-seg {
-  display: flex;
-  border: 1px solid var(--hair-2);
-  border-radius: 3px;
-  overflow: hidden;
-}
-.ds-seg button {
-  padding: 5px 13px;
-  font-size: 12px;
-  color: var(--muted);
-  background: none;
-  border-right: 1px solid var(--hair);
-  cursor: pointer;
-}
-.ds-seg button:last-child {
-  border-right: 0;
-}
-.ds-seg button[data-pressed] {
-  background: var(--hue-band);
-  color: var(--hue-deep);
-  font-weight: 600;
-}
-/* Disabled segment (e.g. 章节 without a TOC): visibly present, honestly unusable */
-.ds-seg button:disabled {
-  color: color-mix(in srgb, var(--muted) 55%, var(--paper));
-  cursor: not-allowed;
-}
-.ds-seg button:disabled:hover,
-.ds-seg button:disabled[data-pressed] {
-  background: none;
-  color: color-mix(in srgb, var(--muted) 55%, var(--paper));
-  font-weight: 400;
-}
-
 /* RangePicker (training scope): instrument register — chips, mono readout, hairline map */
 .rp-root {
   display: grid;

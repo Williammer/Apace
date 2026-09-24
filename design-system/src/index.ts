@@ -42,7 +42,6 @@ export {
   type RangeChapter,
 } from './components/RangePicker'
 export { Drawer } from './components/Drawer'
-export { Segmented } from './components/Segmented'
 export { ParagraphStage } from './components/ParagraphStage'
 export {
   TrainerConfig,

@@ -2,56 +2,11 @@ import { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { Segmented } from './Segmented'
 import { Toc } from './Toc'
 import { Drawer } from './Drawer'
 import { ParagraphStage } from './ParagraphStage'
 import { Reader, type ReaderCfg, type ReaderBlock } from './Reader'
 import { TrainerConfig, TrainerResult, TrainerStage } from './Trainer'
-
-describe('Segmented (single-choice button group)', () => {
-  it('renders the options with the pressed one marked', () => {
-    render(
-      <Segmented
-        ariaLabel="趋势维度"
-        value="wpm"
-        onValue={() => {}}
-        options={[
-          { value: 'wpm', label: '速度' },
-          { value: 'comp', label: '理解率' },
-          { value: 'sec', label: '用时' },
-        ]}
-      />,
-    )
-    const group = screen.getByRole('group', { name: '趋势维度' })
-    expect(group).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '速度' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(screen.getByRole('button', { name: '理解率' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    )
-  })
-
-  it('reports the picked value', async () => {
-    const user = userEvent.setup()
-    const onValue = vi.fn()
-    render(
-      <Segmented
-        value="wpm"
-        onValue={onValue}
-        options={[
-          { value: 'wpm', label: '速度' },
-          { value: 'sec', label: '用时' },
-        ]}
-      />,
-    )
-    await user.click(screen.getByRole('button', { name: '用时' }))
-    expect(onValue).toHaveBeenCalledWith('sec')
-  })
-})
 
 describe('Toc (anchor column)', () => {
   const ITEMS = [
@@ -278,58 +233,6 @@ describe('Trainer shells', () => {
     await user.click(screen.getByRole('button', { name: '换一本书' }))
     expect(onAgain).toHaveBeenCalledTimes(1)
     expect(onSwap).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('Segmented mutation killers', () => {
-  it('re-clicking the pressed segment keeps the value (empty toggle is ignored)', async () => {
-    const user = userEvent.setup()
-    const onValue = vi.fn()
-    render(
-      <Segmented
-        value="wpm"
-        onValue={onValue}
-        options={[
-          { value: 'wpm', label: '速度' },
-          { value: 'sec', label: '用时' },
-        ]}
-      />,
-    )
-    await user.click(screen.getByRole('button', { name: '速度' }))
-    expect(onValue).not.toHaveBeenCalled() // stays on wpm
-  })
-
-  it('appends a custom class next to ds-seg and labels the group', () => {
-    render(
-      <Segmented
-        className="tp-seg"
-        ariaLabel="明暗"
-        value="light"
-        onValue={() => {}}
-        options={[{ value: 'light', label: '☀ 亮' }]}
-      />,
-    )
-    expect(screen.getByRole('group', { name: '明暗' }).className).toBe(
-      'ds-seg tp-seg',
-    )
-  })
-
-  it('renders one button per option with the option text', () => {
-    render(
-      <Segmented
-        value="a"
-        onValue={() => {}}
-        options={[
-          { value: 'a', label: '甲' },
-          { value: 'b', label: '乙' },
-          { value: 'c', label: '丙' },
-        ]}
-      />,
-    )
-    const labels = [
-      ...screen.getByRole('group').querySelectorAll('button'),
-    ].map((b) => b.textContent)
-    expect(labels).toEqual(['甲', '乙', '丙'])
   })
 })
 

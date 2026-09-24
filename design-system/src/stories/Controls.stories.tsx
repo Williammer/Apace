@@ -7,7 +7,6 @@ import { ModeCard, ModeCardGroup } from '../components/ModeCard'
 import { CheckRow } from '../components/CheckRow'
 import { StepRow } from '../components/StepRow'
 import { Button } from '../components/Button'
-import { Segmented } from '../components/Segmented'
 
 const meta: Meta = { title: 'Controls' }
 export default meta
@@ -158,47 +157,6 @@ export const ControlsCombo: StoryObj = {
     })
   },
   render: () => <ControlsComboDemo />,
-}
-
-function SegmentedDemo() {
-  const [v, setV] = useState('wpm')
-  return (
-    <div style={{ display: 'grid', gap: 10, justifyItems: 'center' }}>
-      <Segmented
-        ariaLabel="趋势维度"
-        value={v}
-        onValue={setV}
-        options={[
-          { value: 'wpm', label: '速度' },
-          { value: 'comp', label: '理解率' },
-          { value: 'sec', label: '用时' },
-        ]}
-      />
-      <p className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>
-        当前维度：{v}
-      </p>
-    </div>
-  )
-}
-
-export const SegmentedControl: StoryObj = {
-  name: 'Segmented',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '单选按钮组（速度/理解率/用时 同款）：一段边框分段，band 填充选中项',
-      },
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
-    await expect(canvas.getByRole('button', { name: '速度' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-  },
-  render: () => <SegmentedDemo />,
 }
 
 export const CheckRowStory: StoryObj = {
