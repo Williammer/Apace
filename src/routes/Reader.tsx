@@ -10,7 +10,8 @@ import {
   type Book,
   type SessionRec,
 } from '../db/schema'
-import { unitLen, deltaUnits } from '../lib/units'
+import { unitLen } from '../lib/units'
+import { bankTimed } from '../lib/timed'
 import { fmtTime } from '../lib/modes'
 import { coachLine, wpmOf } from '../lib/analysis'
 import { loadCfg } from '../lib/cfg'
@@ -169,6 +170,8 @@ export function Reader() {
   // forward deltas telescope into timedRef (backward movement is not debited, TOC
   // jumps and page steps set navRef and are never credited)
   const lastOffRef = useRef(0)
+  // Highest offset already credited in this timing window (anti re-bill; see bankTimed)
+  const hiOffRef = useRef(0)
   const timedRef = useRef(0)
   const navRef = useRef(false)
   const saveTRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -296,12 +299,18 @@ export function Reader() {
       }
       offRef.current = starts[Math.min(idx, starts.length - 1)] ?? 0
       paraRef.current = idx // paragraph the reader sits on: the range popover's anchor
-      if (sw.isRunning() && !navRef.current)
-        timedRef.current += deltaUnits(
+      if (sw.isRunning() && !navRef.current) {
+        // forward-only credit against the window's high-water mark: scrolling
+        // back and forward again must not re-bill the crossed range
+        const b = bankTimed(
           book.text,
           lastOffRef.current,
+          hiOffRef.current,
           offRef.current,
         )
+        timedRef.current += b.timed
+        hiOffRef.current = b.hi
+      }
       navRef.current = false
       lastOffRef.current = offRef.current
       if (toc.length >= 2) {
@@ -400,6 +409,7 @@ export function Reader() {
       offStartRef.current = offRef.current
       timedRef.current = 0
       lastOffRef.current = offRef.current
+      hiOffRef.current = offRef.current // fresh window: no credited range yet
       sw.start()
       return
     }

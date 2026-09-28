@@ -256,3 +256,67 @@ describe('finish idempotence (double-record race: re-subscription sees state don
     expect(emits).toBe(1)
   })
 })
+
+describe('elapsed: wall-clock banking on every exit path', () => {
+  const BOOK = { id: 'b', title: 't', text: TEXT, cjk: true }
+  afterEach(() => vi.useRealTimers())
+
+  it('manual advance banks its wall time — a skip-driven session is not a 0ms record', () => {
+    // the audit repro: 136 units finished with duration_ms 0 and wpm 8160 (the
+    // sub-second floor) because skip() reset `last` without banking the delta
+    vi.useFakeTimers()
+    const s = new Session({ ...DEFAULT_CFG, mode: 'blackout' })
+    s.prepare(
+      {
+        id: 'bm',
+        title: 't',
+        text: '甲段落。\n\n乙段落。\n\n丙段落。\n\n丁段落。',
+        cjk: true,
+      },
+      s.cfg,
+      0,
+    )
+    s.begin()
+    vi.advanceTimersByTime(1200) // tick 1 banks 1000ms
+    s.skip(1) // manual advance mid-run: banks the 200ms since the tick
+    vi.advanceTimersByTime(800)
+    s.skip(s.steps.length) // skip to the end -> finish closes the window
+    expect(s.state).toBe('done')
+    expect(s.elapsed).toBeGreaterThanOrEqual(2000)
+  })
+
+  it('finish() closes a still-running window (no tick, no skip — direct finish)', () => {
+    vi.useFakeTimers()
+    const s = new Session({ ...DEFAULT_CFG, mode: 'rsvp', chunk: 1, wpm: 600 })
+    s.prepare(BOOK, s.cfg)
+    s.begin()
+    vi.advanceTimersByTime(500)
+    s.finish()
+    expect(s.state).toBe('done')
+    expect(s.elapsed).toBeGreaterThanOrEqual(500)
+  })
+
+  it('paused skips stay outside the clock: resume and a later finish bank only the running spans', () => {
+    vi.useFakeTimers()
+    const s = new Session({ ...DEFAULT_CFG, mode: 'blackout' })
+    s.prepare(
+      {
+        id: 'bm',
+        title: 't',
+        text: '甲段落。\n\n乙段落。\n\n丙段落。\n\n丁段落。',
+        cjk: true,
+      },
+      s.cfg,
+      0,
+    )
+    s.begin()
+    vi.advanceTimersByTime(400)
+    s.pause()
+    vi.advanceTimersByTime(5000) // paused wall time never counts
+    s.resume()
+    vi.advanceTimersByTime(600)
+    s.finish()
+    expect(s.elapsed).toBeGreaterThanOrEqual(1000)
+    expect(s.elapsed).toBeLessThan(4000)
+  })
+})

@@ -224,8 +224,12 @@ export class Session {
       return
     }
     if (this.state === 'running') {
-      this.stopTimer()
+      // the wall time since the last tick/pause belongs to this session too —
+      // resetting `last` without banking it zeroed manual-advance sessions
+      // (measured: 136 units / 0 ms / wpm 8160 from the floor)
+      this.elapsed += performance.now() - this.last
       this.last = performance.now()
+      this.stopTimer()
       this.startStepClock()
       this.schedule()
     }
@@ -234,6 +238,12 @@ export class Session {
 
   finish(): void {
     if (this.state === 'done') return
+    if (this.state === 'running') {
+      // close the running window: a finish straight off manual advance (or any
+      // path that never ticked) must still carry its wall time
+      this.elapsed += performance.now() - this.last
+      this.last = performance.now()
+    }
     this.stopTimer()
     this.idx = this.steps.length
     this.state = 'done'
