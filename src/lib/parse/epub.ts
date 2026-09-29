@@ -1,22 +1,14 @@
 import JSZip from 'jszip'
 import { v7 as uuid } from 'uuid'
 import type { ReaderBlock } from '@apace/ds'
+import {
+  CJK,
+  IMG_MAX,
+  tocOrNone,
+  type ParseAsset,
+  type TocEntry,
+} from './shared'
 
-type TocEntry = { t: string; off: number }
-
-// Image the importer pulled out of the source file (blobs land in book_assets);
-// shared by the EPUB and PDF parsers
-export interface ParseAsset {
-  id: string
-  type: string
-  data: Blob
-}
-
-// Same ranges as the Reader keyword scan: a space between two CJK chars came from
-// source formatting (pretty-printed XHTML), not from the book's content
-const CJK = /[⺀-鿿豈-﫿぀-ヿ가-힯]/
-// Per-image cap: skip larger art so one bloated EPUB can't eat the profile (alt still kept)
-const IMG_MAX = 4 * 1024 * 1024
 const IMG_TYPE: Record<string, string> = {
   png: 'image/png',
   jpg: 'image/jpeg',
@@ -28,6 +20,53 @@ const IMG_TYPE: Record<string, string> = {
 // Block-level tags break the inline run (same set the old plain-text walk used)
 const BLOCK_RE =
   /^(P|DIV|SECTION|ARTICLE|H[1-6]|LI|BLOCKQUOTE|PRE|FIGCAPTION|FIGURE|TR|UL|OL|DL|DD|DT|TABLE|HEADER|FOOTER|ASIDE|MAIN)$/
+
+// container.xml -> OPF -> manifest + spine: the package-structure half of the
+// parse, with the title; all structural misses throw the Chinese errors the
+// import layer surfaces
+async function readOpf(zip: JSZip): Promise<{
+  title: string | null
+  base: string
+  man: Map<string, { href: string; properties: string }>
+  spineEl: Element | null
+  spine: string[]
+}> {
+  const containerXml = await zip.file('META-INF/container.xml')?.async('string')
+  if (!containerXml) throw new Error('EPUB 缺少 container.xml')
+  const container = new DOMParser().parseFromString(
+    containerXml,
+    'application/xml',
+  )
+  const opfPath = container.querySelector('rootfile')?.getAttribute('full-path')
+  if (!opfPath) throw new Error('EPUB 缺少 OPF 路径')
+  const opfFile = zip.file(opfPath)
+  if (!opfFile) throw new Error('EPUB 缺少 OPF 文件')
+  const opf = new DOMParser().parseFromString(
+    await opfFile.async('string'),
+    'application/xml',
+  )
+  const titleEl = [...opf.getElementsByTagName('*')].find(
+    (n) => n.localName === 'title',
+  )
+  const man = new Map<string, { href: string; properties: string }>()
+  for (const it of opf.querySelectorAll('manifest > item')) {
+    man.set(it.getAttribute('id') ?? '', {
+      href: it.getAttribute('href') ?? '',
+      properties: it.getAttribute('properties') ?? '',
+    })
+  }
+  return {
+    title: titleEl?.textContent?.trim() || null,
+    base: opfPath.includes('/')
+      ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1)
+      : '',
+    man,
+    spineEl: opf.querySelector('spine'),
+    spine: [...opf.querySelectorAll('spine > itemref')]
+      .map((r) => man.get(r.getAttribute('idref') ?? '')?.href)
+      .filter((href): href is string => !!href),
+  }
+}
 
 // EPUB -> text + rich blocks + TOC anchors: hand-written OPF/spine parsing with JSZip (no epub.js).
 // toc.off = the spine file's start character offset in the final concatenated text (the Reader lands on the last paragraph whose start <= off).
@@ -46,37 +85,7 @@ export async function parseEpub(
 }> {
   const zip = await JSZip.loadAsync(buf)
   onProgress?.('解析 EPUB 目录…')
-  const containerXml = await zip.file('META-INF/container.xml')?.async('string')
-  if (!containerXml) throw new Error('EPUB 缺少 container.xml')
-  const container = new DOMParser().parseFromString(
-    containerXml,
-    'application/xml',
-  )
-  const opfPath = container.querySelector('rootfile')?.getAttribute('full-path')
-  if (!opfPath) throw new Error('EPUB 缺少 OPF 路径')
-  const base = opfPath.includes('/')
-    ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1)
-    : ''
-  const opfFile = zip.file(opfPath)
-  if (!opfFile) throw new Error('EPUB 缺少 OPF 文件')
-  const opf = new DOMParser().parseFromString(
-    await opfFile.async('string'),
-    'application/xml',
-  )
-  const titleEl = [...opf.getElementsByTagName('*')].find(
-    (n) => n.localName === 'title',
-  )
-  const man = new Map<string, { href: string; properties: string }>()
-  for (const it of opf.querySelectorAll('manifest > item')) {
-    man.set(it.getAttribute('id') ?? '', {
-      href: it.getAttribute('href') ?? '',
-      properties: it.getAttribute('properties') ?? '',
-    })
-  }
-  const spineEl = opf.querySelector('spine')
-  const spine = [...opf.querySelectorAll('spine > itemref')]
-    .map((r) => man.get(r.getAttribute('idref') ?? '')?.href)
-    .filter((href): href is string => !!href)
+  const { title, base, man, spineEl, spine } = await readOpf(zip)
 
   const norm = (href: string, fromDir: string) =>
     decodeURIComponent(
@@ -140,7 +149,24 @@ export async function parseEpub(
   }
   const text = parts.join('\n\n')
 
-  // Images: read each referenced zip entry once (dedup by path), cap-checked, as Blobs
+  const assets = await resolveAssets(zip, imgRefs)
+
+  const toc = await resolveToc(zip, man, spineEl, base, norm, partOff)
+  return {
+    text,
+    title,
+    toc,
+    blocks: blocks.length ? blocks : undefined,
+    assets: assets.length ? assets : undefined,
+  }
+}
+
+// Images: read each referenced zip entry once (dedup by path), cap-checked, as
+// Blobs; each img block gets its asset id
+async function resolveAssets(
+  zip: JSZip,
+  imgRefs: { path: string; block: ReaderBlock }[],
+): Promise<ParseAsset[]> {
   const byPath = new Map<string, ParseAsset | null>()
   await Promise.all(
     [...new Set(imgRefs.map((r) => r.path))]
@@ -168,15 +194,7 @@ export async function parseEpub(
     if (!assets.includes(a)) assets.push(a)
     r.block.asset = a.id
   }
-
-  const toc = await resolveToc(zip, man, spineEl, base, norm, partOff)
-  return {
-    text,
-    title: titleEl?.textContent?.trim() || null,
-    toc,
-    blocks: blocks.length ? blocks : undefined,
-    assets: assets.length ? assets : undefined,
-  }
+  return assets
 }
 
 // TOC: EPUB3 nav page (manifest properties includes nav) first, EPUB2 NCX as fallback
@@ -266,7 +284,7 @@ function pickAnchors(
     seen.add(off)
     out.push({ t: it.t, off })
   }
-  return out.length >= 2 ? out : undefined
+  return tocOrNone(out)
 }
 
 interface Ctx {

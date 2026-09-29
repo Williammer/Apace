@@ -1,37 +1,44 @@
 import { unitLen } from './units'
 import { parsePdf } from './parse/pdf'
-import { parseEpub, type ParseAsset } from './parse/epub'
+import { parseEpub } from './parse/epub'
+import { tocOrNone, type ParseAsset } from './parse/shared'
 import { addBook, db, type Book } from '../db/schema'
 import type { ReaderBlock } from '@apace/ds'
+
+// Format dispatch: parse any supported file into the shared import shape,
+// with parser errors translated to user-facing Chinese. Testable without the
+// db layer — importFile is the thin persistence wrapper on top.
+export async function parseAny(
+  file: File,
+  onProgress?: (msg: string) => void,
+): Promise<{
+  text: string
+  title: string | null
+  toc?: { t: string; off: number }[]
+  blocks?: ReaderBlock[]
+  assets?: ParseAsset[]
+}> {
+  const ext = (file.name.split('.').pop() ?? '').toLowerCase()
+  try {
+    if (ext === 'pdf')
+      return {
+        title: null,
+        ...(await parsePdf(await file.arrayBuffer(), onProgress)),
+      }
+    if (ext === 'epub')
+      return await parseEpub(await file.arrayBuffer(), onProgress)
+    const text = (await file.text()).trim()
+    return { text, title: null, toc: tocFromHeadings(text) }
+  } catch (e) {
+    throw new Error(friendlyError(e, ext))
+  }
+}
 
 export async function importFile(
   file: File,
   onProgress?: (msg: string) => void,
 ): Promise<Book> {
-  const ext = (file.name.split('.').pop() ?? '').toLowerCase()
-  let text = ''
-  let title: string | null = null
-  let toc: { t: string; off: number }[] | undefined
-  let blocks: ReaderBlock[] | undefined
-  let assets: ParseAsset[] | undefined
-  try {
-    if (ext === 'pdf') {
-      ;({ text, toc, blocks, assets } = await parsePdf(
-        await file.arrayBuffer(),
-        onProgress,
-      ))
-    } else if (ext === 'epub') {
-      ;({ text, title, toc, blocks, assets } = await parseEpub(
-        await file.arrayBuffer(),
-        onProgress,
-      ))
-    } else {
-      text = (await file.text()).trim()
-      toc = tocFromHeadings(text)
-    }
-  } catch (e) {
-    throw new Error(friendlyError(e, ext))
-  }
+  const { text, title, toc, blocks, assets } = await parseAny(file, onProgress)
   if (!text || unitLen(text) < 10)
     throw new Error('未提取到有效文本（可能是扫描版 PDF 或空文档）')
   const book = await addBook({
@@ -72,7 +79,7 @@ function toParaToc(
     while (i + 1 < starts.length && starts[i + 1] <= e.off) i++
     out.push({ t: e.t, para: i })
   }
-  return out.length >= 2 ? out : undefined
+  return tocOrNone(out)
 }
 
 // TXT heading detection: standalone 'chapter/section…' lines -> character-offset anchors (>= 2 anchors counts as a TOC)
@@ -88,7 +95,7 @@ export function tocFromHeadings(
     if (s && s.length <= 30 && CH_RE.test(s)) out.push({ t: s, off })
     off += line.length + 1
   }
-  return out.length >= 2 ? out : undefined
+  return tocOrNone(out)
 }
 
 // English internal parser errors (e.g. pdfjs "Invalid PDF structure.") must never leak to users verbatim

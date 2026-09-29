@@ -29,7 +29,7 @@ export default defineConfig(() => ({
       // autoUpdate rewrites these numbers upward as coverage grows, so they only ever ratchet up.
       thresholds: {
         autoUpdate: true,
-        'src/lib/**/*.ts': { lines: 28.24, branches: 16.18 },
+        'src/lib/**/*.ts': { lines: 87.3, branches: 68.06 },
       },
     },
   },

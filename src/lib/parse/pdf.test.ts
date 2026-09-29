@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 // PDF rich inference: headings by size ratio, emphasis from font objects, images from
 // the operator-list pass. Fixture is hand-written PDF syntax so every signal is exact.
-// Images need a real canvas (jsdom has none) — the browser smoke covers them; here the
-// contract is "image absence never disturbs the text".
+// Images encode via the canvas-free PNG path, so jsdom covers them end to end.
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parsePdf } from './pdf'
+import { CJK } from './shared'
 
 // 18pt bold heading / 12pt body with an inline bold run / an 18pt bare page number /
 // an embedded 2x2 RGB image mid-page / a 12pt italic line
@@ -75,10 +76,53 @@ describe('parsePdf (rich inference)', () => {
     expect(ital.marks?.i).toEqual([[0, 12]])
   })
 
-  it('skips images where no canvas exists (jsdom) without touching the text', async () => {
+  it('extracts the embedded image to a PNG asset without canvas (encodePng)', async () => {
     const r = await parsePdf(fixture())
-    expect(r.blocks!.some((x) => x.type === 'img')).toBe(false)
-    expect(r.assets).toBeUndefined()
+    const imgBlock = r.blocks!.find((x) => x.type === 'img')
+    expect(imgBlock).toBeTruthy()
+    const a = r.assets![0]
+    expect(a.type).toBe('image/png')
+    expect(imgBlock!.asset).toBe(a.id)
+    // decode our own PNG: chunk walk + inflate pins the exact pixels (guards
+    // against unit-confusion bugs in the RGB->RGBA expansion)
+    const bytes = new Uint8Array(await a.data.arrayBuffer())
+    expect([...bytes.slice(0, 8)]).toEqual([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ])
+    const dv = new DataView(bytes.buffer)
+    let pos = 8
+    let idat = new Uint8Array(0)
+    while (pos < bytes.length) {
+      const len = dv.getUint32(pos)
+      const typ = String.fromCharCode(...bytes.slice(pos + 4, pos + 8))
+      if (typ === 'IDAT')
+        idat = new Uint8Array([...idat, ...bytes.slice(pos + 8, pos + 8 + len)])
+      pos += 12 + len
+    }
+    const src: ReadableStream<Uint8Array> =
+      typeof Blob.prototype.stream === 'function'
+        ? new Blob([idat]).stream()
+        : new ReadableStream({
+            // jsdom Blob has no .stream(); a one-shot stream feeds the same bytes
+            start(c) {
+              c.enqueue(idat)
+              c.close()
+            },
+          })
+    const inflated = new Uint8Array(
+      await new Response(
+        src.pipeThrough(
+          new DecompressionStream('deflate') as unknown as ReadableWritablePair<
+            Uint8Array,
+            Uint8Array
+          >,
+        ),
+      ).arrayBuffer(),
+    )
+    // fixture image: 2x2 RGB (red/green/blue/yellow) -> RGBA scanlines, filter 0
+    expect([...inflated]).toEqual([
+      0, 255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 0, 255, 255, 255, 255, 0, 255,
+    ])
   })
 
   it('keeps outline entries with full titles (>16 chars) — truncation belongs to the render layer', async () => {
@@ -87,5 +131,39 @@ describe('parsePdf (rich inference)', () => {
       { t: 'A Very Long Outline Title Over Sixteen Chars', off: 0 },
       { t: 'Body After Image', off: 0 },
     ])
+  })
+})
+
+// PyMuPDF-generated with an embedded Songti subset (self-contained, like the real
+// books the experiment measured): letterspaced CJK with real space chars, a normal
+// line, a mixed CJK/latin line, an embedded JPEG — the letterspaced-typesetting shape
+describe('parsePdf (CJK seam squeeze, fitz fixture)', () => {
+  // jsdom's URL can't resolve against file: bases, so use a cwd-relative path;
+  // a fresh copy each call because pdf.js detaches the buffer it parses
+  const fixtureAb = () => {
+    const buf = readFileSync('src/lib/parse/fixtures/cjk-seams.pdf')
+    return buf.buffer.slice(
+      buf.byteOffset,
+      buf.byteOffset + buf.byteLength,
+    ) as ArrayBuffer
+  }
+
+  it('squeezes letterspaced CJK seams, keeps numeral/latin spaces', async () => {
+    const r = await parsePdf(fixtureAb())
+    expect(r.text).toContain('版权所有：字距拉开的真实空格。')
+    expect(r.text).toContain('正常中文没有空格，标点保留。')
+    // '第 1'/'1 章'/'留 123'/'ABC 数' seams stay (a neighbor is latin);
+    // '章 混' goes (both sides CJK — same semantics as the epub Collector)
+    expect(r.text).toContain('第 1 章混排保留 123 ABC 数字空格。')
+    // no CJK-space-CJK seam survives anywhere in the extracted text
+    expect(new RegExp(`(${CJK.source}) +(${CJK.source})`).test(r.text)).toBe(
+      false,
+    )
+  })
+
+  it('extracts the embedded image on the fitz fixture too', async () => {
+    const r = await parsePdf(fixtureAb())
+    expect(r.assets?.[0].type).toBe('image/png')
+    expect(r.blocks!.some((b) => b.type === 'img' && b.asset)).toBe(true)
   })
 })

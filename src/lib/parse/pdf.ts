@@ -2,7 +2,13 @@ import * as pdfjs from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { v7 as uuid } from 'uuid'
 import type { ReaderBlock } from '@apace/ds'
-import type { ParseAsset } from './epub'
+import {
+  IMG_MAX,
+  squeezeCjkSeams,
+  tocOrNone,
+  type ParseAsset,
+  type TocEntry,
+} from './shared'
 
 // Real browsers need the worker URL spelled out; node/jsdom (tests) must NOT get it —
 // the vite ?url path breaks pdf.js's dynamic import there, and without it pdf.js falls
@@ -15,13 +21,16 @@ interface PdfTextItem {
   transform: number[]
   fontName?: string
 }
-type TocEntry = { t: string; off: number }
+// page.objs as pdf.js shapes it: get without a callback throws when the object
+// isn't resolved yet; with one it fires on resolution
+interface PdfObjs {
+  get(key: string, callback?: (data: unknown) => void): unknown
+}
 
 // Rich inference is degraded-by-design (specs/research/rich-format-import-for-apace.md §1):
 // headings come from font size + the serif->sans switch (宋体正文/黑体标题 convention), emphasis
 // from the font objects one getOperatorList() pass resolves, images from the same pass.
 // Nothing here is allowed to fail an import — every rich step degrades to plain lines.
-const IMG_MAX = 4 * 1024 * 1024 // converted PNG cap; larger art is skipped
 const IMG_PIXELS = 12_000_000 // decoded-pixel cap before canvas work
 const HEAD_MAX_LEN = 50 // a heading-sized line longer than this is body text (lead-ins etc.)
 const { OPS, ImageKind } = pdfjs
@@ -96,16 +105,7 @@ export async function parsePdf(
     await Promise.all(Array.from({ length: Math.min(4, N) }, worker))
 
     // ---- global body statistics -> heading inference (whole document, not per page)
-    const sizeHist = new Map<number, number>()
-    const famHist = new Map<string, number>()
-    for (const p of pages)
-      for (const ln of p.lines) {
-        sizeHist.set(ln.size, (sizeHist.get(ln.size) ?? 0) + ln.text.length)
-        if (ln.family)
-          famHist.set(ln.family, (famHist.get(ln.family) ?? 0) + ln.text.length)
-      }
-    const bodySize = [...sizeHist.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
-    const bodyFam = [...famHist.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+    const { bodySize, bodyFam } = bodyStats(pages)
     const blocks: ReaderBlock[] = []
     const pageTexts: string[] = []
     for (const p of pages) {
@@ -143,6 +143,26 @@ export async function parsePdf(
   }
 }
 
+// Body-mode font size + family by total char weight over every line (the
+// baseline heading inference compares each line against these)
+function bodyStats(pages: { lines: Line[] }[]): {
+  bodySize: number | undefined
+  bodyFam: string | undefined
+} {
+  const sizeHist = new Map<number, number>()
+  const famHist = new Map<string, number>()
+  for (const p of pages)
+    for (const ln of p.lines) {
+      sizeHist.set(ln.size, (sizeHist.get(ln.size) ?? 0) + ln.text.length)
+      if (ln.family)
+        famHist.set(ln.family, (famHist.get(ln.family) ?? 0) + ln.text.length)
+    }
+  return {
+    bodySize: [...sizeHist.entries()].sort((a, b) => b[1] - a[1])[0]?.[0],
+    bodyFam: [...famHist.entries()].sort((a, b) => b[1] - a[1])[0]?.[0],
+  }
+}
+
 // bookmark outline -> page offsets; no bookmarks or a parse failure means no TOC
 // (the outer layer degrades gracefully)
 async function outlineToc(
@@ -176,7 +196,7 @@ async function outlineToc(
         }),
       )
     ).filter((x): x is TocEntry => x != null)
-    return out.length >= 2 ? out : undefined
+    return tocOrNone(out)
   } catch {
     return undefined
   }
@@ -233,8 +253,11 @@ function collectImages(
   return imgs
 }
 
-// objs are resolved by now (the operator-list pass decoded them); each image converts
-// to a blob or drops out, then the page's decoded data is released
+// objs resolve asynchronously after getOperatorList (JPEG/SMask decodes land a
+// tick later than the op list itself); the callback form of get() waits for
+// resolution exactly like pdf.js's own renderer. A timeout caps the wait so a
+// stuck decode can never hang the import; each image converts to a blob or
+// drops out, then the page's decoded data is released.
 async function convertImages(
   page: pdfjs.PDFPageProxy,
   imgs: PendingImg[],
@@ -243,13 +266,19 @@ async function convertImages(
   for (const im of imgs) {
     let obj: unknown = im.inline
     if (im.objId) {
-      try {
-        obj = (page.objs as { get(k: string): unknown }).get(im.objId)
-      } catch {
-        obj = null
-      }
+      obj = await Promise.race([
+        new Promise<unknown>((res) =>
+          (page.objs as PdfObjs).get(im.objId!, (d: unknown) => res(d)),
+        ),
+        new Promise<null>((res) => setTimeout(() => res(null), 2000)),
+      ])
     }
-    const blob = await toPngBlob(obj)
+    let blob: Blob | null = null
+    try {
+      blob = await toPngBlob(obj)
+    } catch {
+      blob = null // the rich-image contract: conversion failure drops the image, not the page
+    }
     if (blob) {
       const id = uuid()
       assets.push({ id, type: 'image/png', data: blob })
@@ -284,8 +313,81 @@ async function parsePage(
   }
   const fontFlags = ops ? fontFlagsOf(page, items) : new Map()
 
+  const { rows, nonEmptyRows } = clusterRows(tc, items, fontFlags)
+  const imgs = ops ? collectImages(ops, nonEmptyRows, seenImg) : []
+  if (ops) await convertImages(page, imgs, assets)
+
+  // Line index per surviving row (dropped rows anchor to the previous survivor; -1 = page top)
+  const lineIdxOf = new Map<Row, number>()
+  let li = -1
+  for (const r of rows) {
+    const has = r.parts.some((p) => p.s.trim())
+    if (has) li++
+    lineIdxOf.set(r, li)
+  }
+  for (const im of imgs)
+    im.lineIdx = im.afterRow ? (lineIdxOf.get(im.afterRow) ?? -1) : -1
+
+  return { lines: buildLines(rows), imgs }
+}
+
+// Rows -> assembled lines: parts join by x order (a space seam between
+// alphanumeric neighbors), then the CJK seam squeeze runs with runs remapped
+// through the kept-count so marks stay on their chars
+function buildLines(rows: Row[]): Line[] {
+  const lines: Line[] = []
+  for (const r of rows) {
+    let line = ''
+    const runs: { s: number; e: number; b: boolean; i: boolean }[] = []
+    let size = 0
+    const famCount = new Map<string, number>()
+    for (const p of r.parts.sort((a, b) => a.x - b.x)) {
+      if (line && /[A-Za-z0-9]$/.test(line) && /^[A-Za-z0-9]/.test(p.s))
+        line += ' '
+      runs.push({ s: line.length, e: line.length + p.s.length, b: p.b, i: p.i })
+      line += p.s
+      size = Math.max(size, p.size)
+      if (p.family)
+        famCount.set(p.family, (famCount.get(p.family) ?? 0) + p.s.length)
+    }
+    // letterspaced typesetting carries real space chars between CJK, inside
+    // text items and across them — the same seams the EPUB Collector squeezes
+    const sq = squeezeCjkSeams(line)
+    line = sq.text
+    for (const rn of runs) {
+      rn.s = sq.before[rn.s]
+      rn.e = sq.before[rn.e]
+    }
+    const lead = line.length - line.trimStart().length
+    const text = line.trim()
+    if (!text) continue
+    const family = [...famCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+    lines.push({
+      text,
+      size,
+      family,
+      runs: runs
+        .map((rn) => ({
+          s: Math.max(0, rn.s - lead),
+          e: Math.min(text.length, rn.e - lead),
+          b: rn.b,
+          i: rn.i,
+        }))
+        .filter((rn) => rn.e > rn.s),
+    })
+  }
+  return lines
+}
+
+// Items -> visual rows: cluster by y (3pt tolerance), record per-part font
+// flags/family/size. nonEmptyRows keeps content order for image anchoring.
+function clusterRows(
+  tc: { styles?: unknown },
+  items: PdfTextItem[],
+  fontFlags: Map<string, { b: boolean; i: boolean }>,
+): { rows: Row[]; nonEmptyRows: { row: Row }[] } {
   const rows: Row[] = []
-  const nonEmptyRows: { row: Row }[] = [] // content order, for image anchoring
+  const nonEmptyRows: { row: Row }[] = []
   for (const raw of items) {
     if (!raw.str) continue
     const y = Math.round(raw.transform[5])
@@ -311,54 +413,7 @@ async function parsePage(
     nonEmptyRows.push({ row })
   }
   rows.sort((a, b) => b.y - a.y)
-  const imgs = ops ? collectImages(ops, nonEmptyRows, seenImg) : []
-  if (ops) await convertImages(page, imgs, assets)
-
-  // Line index per surviving row (dropped rows anchor to the previous survivor; -1 = page top)
-  const lineIdxOf = new Map<Row, number>()
-  let li = -1
-  for (const r of rows) {
-    const has = r.parts.some((p) => p.s.trim())
-    if (has) li++
-    lineIdxOf.set(r, li)
-  }
-  for (const im of imgs)
-    im.lineIdx = im.afterRow ? (lineIdxOf.get(im.afterRow) ?? -1) : -1
-
-  const lines: Line[] = []
-  for (const r of rows) {
-    let line = ''
-    const runs: { s: number; e: number; b: boolean; i: boolean }[] = []
-    let size = 0
-    const famCount = new Map<string, number>()
-    for (const p of r.parts.sort((a, b) => a.x - b.x)) {
-      if (line && /[A-Za-z0-9]$/.test(line) && /^[A-Za-z0-9]/.test(p.s))
-        line += ' '
-      runs.push({ s: line.length, e: line.length + p.s.length, b: p.b, i: p.i })
-      line += p.s
-      size = Math.max(size, p.size)
-      if (p.family)
-        famCount.set(p.family, (famCount.get(p.family) ?? 0) + p.s.length)
-    }
-    const lead = line.length - line.trimStart().length
-    const text = line.trim()
-    if (!text) continue
-    const family = [...famCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
-    lines.push({
-      text,
-      size,
-      family,
-      runs: runs
-        .map((rn) => ({
-          s: Math.max(0, rn.s - lead),
-          e: Math.min(text.length, rn.e - lead),
-          b: rn.b,
-          i: rn.i,
-        }))
-        .filter((rn) => rn.e > rn.s),
-    })
-  }
-  return { lines, imgs }
+  return { rows, nonEmptyRows }
 }
 
 // Heading inference over one line: size clearly above the body mode, or a serif->sans
@@ -407,9 +462,9 @@ function marksOf(ln: Line): { marks?: ReaderBlock['marks'] } {
 
 // Decoded image object -> PNG blob. Two shapes depending on build/capabilities
 // (browser-verified): the modern build hands over an ImageBitmap in `.bitmap`
-// (data/kind stay empty); the legacy/node path gives {kind, data} bytes.
-// Browser-only (canvas): in tests/node the image is skipped and the text path
-// carries on — that is the degraded-but-useful contract.
+// (data/kind stay empty) — that path needs a canvas draw; the {kind, data} bytes
+// encode straight to PNG with no canvas (see encodePng), so node/jsdom tests
+// exercise the real image path too.
 // {kind, data} bytes -> RGBA (the legacy/node image shape); null for unknown kinds
 function expandRgba(im: {
   width: number
@@ -422,7 +477,8 @@ function expandRgba(im: {
   if (kind === ImageKind.RGBA_32BPP) {
     rgba.set(data.subarray(0, rgba.length))
   } else if (kind === ImageKind.RGB_24BPP) {
-    for (let i = 0, j = 0; j < w * h; i += 3, j += 4) {
+    // j is a byte offset (RGBA): bound against w*h*4, not the pixel count
+    for (let i = 0, j = 0; j < w * h * 4; i += 3, j += 4) {
       rgba[j] = data[i]
       rgba[j + 1] = data[i + 1]
       rgba[j + 2] = data[i + 2]
@@ -452,26 +508,91 @@ async function toPngBlob(o: unknown): Promise<Blob | null> {
   if (!im?.width || !im.height || im.width * im.height > IMG_PIXELS) return null
   const w = im.width
   const h = im.height
-  if (typeof document === 'undefined') return null
-  const cv = document.createElement('canvas')
-  cv.width = w
-  cv.height = h
-  const ctx = cv.getContext('2d')
-  if (!ctx) return null // jsdom/no-canvas environments: skip the image, keep the text
   if (im.bitmap) {
+    if (typeof document === 'undefined') return null
+    const cv = document.createElement('canvas')
+    cv.width = w
+    cv.height = h
+    const ctx = cv.getContext('2d')
+    if (!ctx) return null // no-canvas environments: skip the image, keep the text
     ctx.drawImage(im.bitmap, 0, 0)
-  } else {
-    if (!im.data) return null
-    const rgba = expandRgba({
-      width: w,
-      height: h,
-      kind: im.kind,
-      data: im.data,
-    })
-    if (!rgba) return null
-    ctx.putImageData(new ImageData(rgba, w, h), 0, 0)
+    return new Promise((res) =>
+      cv.toBlob((b) => res(b && b.size <= IMG_MAX ? b : null), 'image/png'),
+    )
   }
-  return new Promise((res) =>
-    cv.toBlob((b) => res(b && b.size <= IMG_MAX ? b : null), 'image/png'),
+  if (!im.data) return null
+  const rgba = expandRgba({ width: w, height: h, kind: im.kind, data: im.data })
+  if (!rgba) return null
+  const b = await encodePng(rgba, w, h)
+  return b && b.size <= IMG_MAX ? b : null
+}
+
+// Minimal PNG encoder (RGBA8, filter 0): signature + IHDR + IDAT + IEND. The
+// IDAT zlib wrap is exactly what CompressionStream('deflate') emits, so this
+// needs no canvas and no dependency — browsers and Node >= 18 both have it
+const CRC_TABLE = new Uint32Array(256).map((_, n) => {
+  let c = n
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+  return c >>> 0
+})
+
+async function encodePng(
+  rgba: Uint8ClampedArray<ArrayBuffer>,
+  w: number,
+  h: number,
+): Promise<Blob | null> {
+  if (typeof CompressionStream === 'undefined') return null
+  const stride = w * 4
+  const raw = new Uint8Array((stride + 1) * h) // zero filter byte per scanline
+  for (let y = 0; y < h; y++)
+    raw.set(rgba.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1)
+  const chunk = (type: string, data: Uint8Array) => {
+    const out = new Uint8Array(12 + data.length)
+    const dv = new DataView(out.buffer)
+    dv.setUint32(0, data.length)
+    for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i)
+    out.set(data, 8)
+    let c = ~0
+    for (const b of out.subarray(4, 8 + data.length))
+      c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8)
+    dv.setUint32(8 + data.length, ~c >>> 0)
+    return out
+  }
+  const ihdr = new Uint8Array(13)
+  const iv = new DataView(ihdr.buffer)
+  iv.setUint32(0, w)
+  iv.setUint32(4, h)
+  ihdr[8] = 8 // bit depth
+  ihdr[9] = 6 // color type: RGBA
+  const src: ReadableStream<Uint8Array> =
+    typeof Blob.prototype.stream === 'function'
+      ? new Blob([raw]).stream()
+      : new ReadableStream({
+          // jsdom's Blob has no .stream(); a one-shot stream feeds the same bytes
+          start(c) {
+            c.enqueue(raw)
+            c.close()
+          },
+        })
+  const zipped = new Uint8Array(
+    await new Response(
+      // TS models the CompressionStream pair as BufferSource-chunked while our
+      // stream is Uint8Array-typed — runtime-compatible, hence the cast
+      src.pipeThrough(
+        new CompressionStream('deflate') as unknown as ReadableWritablePair<
+          Uint8Array,
+          Uint8Array
+        >,
+      ),
+    ).arrayBuffer(),
+  )
+  return new Blob(
+    [
+      new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk('IHDR', ihdr),
+      chunk('IDAT', zipped),
+      chunk('IEND', new Uint8Array(0)),
+    ],
+    { type: 'image/png' },
   )
 }

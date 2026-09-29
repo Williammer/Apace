@@ -1,128 +1,122 @@
 {
-  "finding_counts": {
-    "design-system/src/components/Button.tsx": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/db/schema.ts": {
-      "crap_critical": {
-        "count": 1
-      }
-    },
-    "src/lib/analysis.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/lib/h.ts": {
-      "crap_high": {
-        "count": 2
-      }
-    },
-    "src/lib/import.ts": {
-      "crap_high": {
-        "count": 3
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/lib/parse/epub.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/lib/parse/pdf.ts": {
-      "crap_moderate": {
-        "count": 4
-      }
-    },
-    "src/lib/theme.ts": {
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "src/routes/Home.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/routes/Library.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 2
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/routes/Manage.tsx": {
-      "crap_moderate": {
-        "count": 2
-      }
-    },
-    "src/routes/Reader.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 5
-      }
-    },
-    "src/routes/Train.tsx": {
-      "complexity_critical": {
-        "count": 2
-      },
-      "crap_critical": {
-        "count": 2
-      },
-      "crap_high": {
-        "count": 3
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/stage/render.ts": {
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 4
-      }
-    }
+ "finding_counts": {
+  "design-system/src/components/Button.tsx": {
+   "crap_moderate": {
+    "count": 1
+   }
   },
-  "runtime_coverage_findings": [],
-  "target_keys": [
-    "src/lib/h.ts:untested risk",
-    "src/lib/parse/epub.ts:complexity",
-    "src/lib/import.ts:untested risk",
-    "src/lib/parse/pdf.ts:untested risk",
-    "src/routes/Reader.tsx:complexity",
-    "src/routes/Train.tsx:complexity"
-  ]
+  "src/db/schema.ts": {
+   "crap_critical": {
+    "count": 1
+   }
+  },
+  "src/lib/analysis.ts": {
+   "crap_moderate": {
+    "count": 1
+   }
+  },
+  "src/lib/h.ts": {
+   "crap_high": {
+    "count": 2
+   }
+  },
+  "src/lib/import.ts": {
+   "crap_high": {
+    "count": 3
+   },
+   "crap_moderate": {
+    "count": 1
+   }
+  },
+  "src/lib/parse/epub.ts": {
+   "complexity_high": {
+    "count": 1
+   },
+   "complexity_moderate": {
+    "count": 2
+   }
+  },
+  "src/lib/parse/pdf.ts": {
+   "crap_moderate": {
+    "count": 4
+   }
+  },
+  "src/lib/theme.ts": {
+   "crap_high": {
+    "count": 1
+   }
+  },
+  "src/routes/Home.tsx": {
+   "complexity_critical": {
+    "count": 1
+   },
+   "crap_critical": {
+    "count": 1
+   },
+   "crap_moderate": {
+    "count": 1
+   }
+  },
+  "src/routes/Library.tsx": {
+   "complexity_high": {
+    "count": 1
+   },
+   "crap_high": {
+    "count": 2
+   },
+   "crap_moderate": {
+    "count": 1
+   }
+  },
+  "src/routes/Manage.tsx": {
+   "crap_moderate": {
+    "count": 2
+   }
+  },
+  "src/routes/Reader.tsx": {
+   "complexity_critical": {
+    "count": 1
+   },
+   "crap_critical": {
+    "count": 1
+   },
+   "crap_high": {
+    "count": 1
+   },
+   "crap_moderate": {
+    "count": 5
+   }
+  },
+  "src/routes/Train.tsx": {
+   "complexity_critical": {
+    "count": 2
+   },
+   "crap_critical": {
+    "count": 2
+   },
+   "crap_high": {
+    "count": 3
+   },
+   "crap_moderate": {
+    "count": 1
+   }
+  },
+  "src/stage/render.ts": {
+   "crap_high": {
+    "count": 1
+   },
+   "crap_moderate": {
+    "count": 4
+   }
+  }
+ },
+ "runtime_coverage_findings": [],
+ "target_keys": [
+  "src/lib/h.ts:untested risk",
+  "src/lib/parse/epub.ts:complexity",
+  "src/lib/import.ts:untested risk",
+  "src/lib/parse/pdf.ts:untested risk",
+  "src/routes/Reader.tsx:complexity",
+  "src/routes/Train.tsx:complexity"
+ ]
 }
