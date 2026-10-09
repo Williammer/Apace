@@ -33,9 +33,26 @@ const rootRoute = createRootRoute({
   component: () => <Outlet />,
   notFoundComponent: NotFound,
 })
+
+function prototypeVariant(value: unknown): 'A' | 'B' | 'C' | undefined {
+  switch (value) {
+    case 'A':
+    case 'B':
+    case 'C':
+      return value
+    default:
+      return undefined
+  }
+}
+
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { variant?: 'A' | 'B' | 'C' } => ({
+    variant: import.meta.env.DEV ? prototypeVariant(s.variant) : undefined,
+  }),
   component: Home,
 })
 const trainRoute = createRoute({

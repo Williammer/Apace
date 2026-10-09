@@ -109,6 +109,31 @@ components:
 
 ## Overview
 
+### Development-only design study
+
+Run `npm run prototype` to compare three throwaway layouts on the existing home
+route: `/?variant=A` (轻盈纸页, EasyRead-inspired reader-first layout),
+`/?variant=B` (专注仪表, training workbench), and `/?variant=C` (阅读藏室,
+library-first layout). The floating switcher supports buttons and left/right
+keys; editing fields and dialogs retain their own arrow-key behavior.
+
+This is a deliberate experiment outside the production doctrine below:
+8–12px floating surfaces, two-layer elevation, subtle hover lift and 140/240ms
+state transitions are allowed **only** under `html[data-prototype]`.
+Prototype palettes and motion/elevation tokens live in `src/index.css`;
+composition and scoped component overrides live in the DS's `components.css`.
+All three directions include light/dark previews, responsive layouts,
+keyboard focus and reduced-motion support.
+
+Real books and session counts are read-only; layout settings, notes, bookmarks
+and the illustrative training loop stay in memory. Empty libraries show
+explicitly labeled original demo text. No prototype training session is recorded.
+The component laboratory exposes existing DS buttons, inputs, sliders,
+validation, popovers, tooltips and dialogs. Production builds disable the variant
+route rendering and switcher. These are proposals, not a selected production
+design: after a direction is chosen, archive the full experiment on a throwaway
+branch and properly integrate only the agreed design into the real components.
+
 **Creative North Star: "The Instrument & The Study"**
 
 Apace runs on one token chassis — warm paper, soft ink, hairlines, a single instrument accent — expressed in two registers. The **Instrument** register (training desk, training stage, measurement tables) behaves like a trusted measuring device: a status readout bar, a full-width hairline progress rule, tabular numerals that cross-verify (absolute count + percentage + bar fill), and a done-band that materializes "how much has been read". The **Study** register (reading room, library) is a private paper-and-ink reading space: generous line-height (2.1), indented paragraphs, ghost controls that recede behind the text, quantitative information demoted to small gray type. Training surfaces obey instrument discipline; reading surfaces obey study warmth; both share the same slots, type system, and rail.

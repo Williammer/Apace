@@ -64,7 +64,14 @@ Vite · React 19 · TanStack Router · Dexie (IndexedDB) · pdf.js · JSZip · T
 ```bash
 npm install
 npm run dev        # http://localhost:5173
+npm run prototype  # opens /?variant=A; compare three development-only designs
 ```
+
+The design prototype's bottom switcher (or `←` / `→` outside form controls)
+compares **A 轻盈纸页**, **B 专注仪表**, and **C 阅读藏室** on the home route.
+It includes light/dark previews and a component interaction laboratory.
+Book data is read-only; notes, bookmarks and settings are temporary.
+The production build keeps the existing application.
 
 | Command           | Purpose                                                                          |
 | ----------------- | -------------------------------------------------------------------------------- |

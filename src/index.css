@@ -3,6 +3,7 @@
   margin: 0;
   padding: 0;
 }
+
 html,
 body {
   height: 100%;
@@ -838,4 +839,123 @@ button.lib-imp {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Throwaway design study. Only /?variant=A|B|C in development sets these attributes.
+   Experimental depth/radii intentionally relax DESIGN.md; production tokens stay unchanged. */
+html[data-prototype] {
+  --z: 1;
+  zoom: 1;
+  --prototype-ui:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --prototype-fast: 140ms;
+  --prototype-slow: 240ms;
+  --prototype-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --prototype-radius: 8px;
+  --prototype-panel-radius: 12px;
+  --prototype-shadow-edge: 0 1px 2px
+    color-mix(in srgb, var(--ink) 5%, transparent);
+  --prototype-shadow-raised:
+    0 2px 6px color-mix(in srgb, var(--ink) 4%, transparent),
+    0 12px 32px color-mix(in srgb, var(--ink) 5%, transparent);
+  --prototype-shadow-floating:
+    0 2px 5px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 18px 48px color-mix(in srgb, var(--ink) 12%, transparent);
+  --prototype-focus: 0 0 0 3px color-mix(in srgb, var(--hue) 18%, transparent);
+}
+html[data-prototype='A'][data-prototype-mode='light'] {
+  --paper: #f7f5ee;
+  --paper-2: #fcfbf7;
+  --ink: #2c2b26;
+  --muted: #716c61;
+  --hair: #e5e0d5;
+  --hair-2: #d6d0c3;
+  --hue: #2d6672;
+  --hue-band: #e5edeb;
+  --hue-deep: #285660;
+  --btn-bg: #2d6672;
+  --btn-ink: #fcfbf7;
+}
+html[data-prototype='A'][data-prototype-mode='dark'] {
+  --paper: #1c1c19;
+  --paper-2: #242420;
+  --ink: #e7e4db;
+  --muted: #b1aa9d;
+  --hair: #393a34;
+  --hair-2: #50514a;
+  --hue: #8abcc2;
+  --hue-band: #293b3c;
+  --hue-deep: #a7cfd1;
+  --btn-bg: #8abcc2;
+  --btn-ink: #1c1c19;
+}
+html[data-prototype='B'] {
+  --prototype-radius: 5px;
+  --prototype-panel-radius: 8px;
+}
+html[data-prototype='B'][data-prototype-mode='light'] {
+  --paper: #eef2f3;
+  --paper-2: #f9fbfc;
+  --ink: #20313c;
+  --muted: #5b6b75;
+  --hair: #dbe3e7;
+  --hair-2: #becdd4;
+  --hue: #28627f;
+  --hue-band: #ddebf1;
+  --hue-deep: #244e65;
+  --btn-bg: #28627f;
+  --btn-ink: #f9fbfc;
+}
+html[data-prototype='B'][data-prototype-mode='dark'] {
+  --paper: #151f27;
+  --paper-2: #1c2a34;
+  --ink: #e6eff5;
+  --muted: #a3b6c3;
+  --hair: #354957;
+  --hair-2: #496171;
+  --hue: #8dbdd5;
+  --hue-band: #263f50;
+  --hue-deep: #b0d3e4;
+  --btn-bg: #8dbdd5;
+  --btn-ink: #151f27;
+}
+html[data-prototype='C'] {
+  --prototype-radius: 4px;
+  --prototype-panel-radius: 6px;
+}
+html[data-prototype='C'][data-prototype-mode='light'] {
+  --paper: #f0ede5;
+  --paper-2: #faf8f2;
+  --ink: #34372e;
+  --muted: #676a5c;
+  --hair: #deddd1;
+  --hair-2: #c9cabb;
+  --hue: #55684c;
+  --hue-band: #e5e9dd;
+  --hue-deep: #45583c;
+  --btn-bg: #55684c;
+  --btn-ink: #faf8f2;
+}
+html[data-prototype='C'][data-prototype-mode='dark'] {
+  --paper: #20231c;
+  --paper-2: #292d23;
+  --ink: #e8ebde;
+  --muted: #adb49e;
+  --hair: #414837;
+  --hair-2: #576049;
+  --hue: #b0bf97;
+  --hue-band: #35402b;
+  --hue-deep: #c8d5b3;
+  --btn-bg: #b0bf97;
+  --btn-ink: #20231c;
+}
+html[data-prototype-mode='light'] {
+  color-scheme: light;
+}
+html[data-prototype-mode='dark'] {
+  color-scheme: dark;
+}
+html[data-prototype][data-prototype-mode] body {
+  background: var(--paper);
 }
