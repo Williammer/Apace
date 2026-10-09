@@ -12,6 +12,7 @@ export { CheckRow } from './components/CheckRow'
 export { StarRating } from './components/StarRating'
 export { Field } from './components/Field'
 export { Button } from './components/Button'
+export { PrototypeSwitcher } from './components/PrototypeSwitcher'
 
 // Data display (extracted from SessionStats / records page)
 export { Table, type TableColumn } from './components/Table'

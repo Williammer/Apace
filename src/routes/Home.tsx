@@ -1,4 +1,5 @@
-import { useNavigate } from '@tanstack/react-router'
+import { lazy, Suspense } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Button, SessionStats, useScrollLit } from '@apace/ds'
 import { db, bookTitle, type Book, type SessionRec } from '../db/schema'
@@ -6,9 +7,14 @@ import { MODES } from '../lib/modes'
 import { bandFor } from '../lib/analysis'
 import { AppRail, AppTopBar } from '../chrome'
 
+const DesignPrototype = import.meta.env.DEV
+  ? lazy(() => import('./DesignSystem.prototype'))
+  : null
+
 // Training desk (v3-light layout): today's plan -> last six sessions -> materials
 export function Home() {
   const navigate = useNavigate()
+  const { variant } = useSearch({ from: '/' })
   const lit = useScrollLit()
 
   const books = useLiveQuery(
@@ -47,6 +53,14 @@ export function Home() {
   const rxLast = sessions.find((s) => rx && s.book_id === rx.id)
   const [lo, hi] = rx ? bandFor(rx.cjk) : [300, 500]
   const rxUnit = rx?.cjk === false ? '词' : '字'
+
+  if (DesignPrototype && variant) {
+    return (
+      <Suspense fallback={<p role="status">正在打开设计原型…</p>}>
+        <DesignPrototype variant={variant} books={books} sessions={sessions} />
+      </Suspense>
+    )
+  }
 
   return (
     <div className="vc-root rail-on">

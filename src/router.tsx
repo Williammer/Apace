@@ -36,6 +36,14 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { variant?: 'A' | 'B' | 'C' } => ({
+    variant:
+      s.variant === 'A' || s.variant === 'B' || s.variant === 'C'
+        ? s.variant
+        : undefined,
+  }),
   component: Home,
 })
 const trainRoute = createRoute({

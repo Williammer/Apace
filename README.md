@@ -75,6 +75,37 @@ npm run dev        # http://localhost:5173
 
 ## Architecture notes
 
+### Design-system prototypes
+
+`npm run prototype` opens the existing home route with three development-only
+directions. Switch with the floating bottom bar or the left/right arrow keys:
+The visual reference is [EasyRead's demo](https://edwardxlai.github.io/easyread/demo/);
+no reference-site code or article content is copied.
+
+| URL           | Direction | Composition                                                                                            |
+| ------------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `/?variant=A` | 轻阅      | EasyRead-inspired lightweight toolbar, inset segmented controls, left navigation, quiet reading column |
+| `/?variant=B` | 书页      | Open-book spread, title/contents on the verso, reading on the recto, layered paper edges               |
+| `/?variant=C` | 视野      | Focus-first instrument workspace, inset reading/training stage, right control rail                     |
+
+All three include reading, rhythm-training preview, searchable library, typography
+popover, temporary notes, light/dark preview, focus/hover/pressed states, and
+reduced-motion support. Existing books and session records are read-only; an empty
+library uses original in-memory sample text. The reading preview is text-only
+(not the production EPUB/PDF rich renderer). Preferences, notes and training
+interactions never write to storage. The state disclosure above the switcher shows
+the active settings. Removing `variant` or choosing **退出** restores the normal app
+and its theme/font; production builds do not mount the prototype.
+
+Source: `src/routes/DesignSystem*.prototype.tsx`, shared
+`PrototypeSwitcher`, and the explicitly marked prototype block in `src/index.css`.
+The exploration lives on `prototype/design-system-three-directions`; no direction
+has been selected for production yet. Keep the full comparison on that branch,
+then implement the chosen direction separately rather than shipping the prototype.
+Following the throwaway-prototype convention, its render helpers have targeted
+complexity exemptions and no new test scaffolding. These exemptions do not apply
+to production code and must not be carried into the selected implementation.
+
 Three engineering "red lines" govern the codebase:
 
 1. **The training stage renders imperatively.** The stage DOM is written directly per tick via refs, bypassing React state — timer-accurate rendering can't afford reconciliation. Sparse events (pause/resume) are the only things that go through React.
