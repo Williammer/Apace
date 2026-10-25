@@ -1,0 +1,70 @@
+{
+  "export_date": "2026-10-22",
+  "snapshot_date": "2026-10-20",
+  "remote_revision": 2,
+  "live_refetch": false,
+  "source_url": "https://ccnn5vl5tzrg.feishu.cn/wiki/RIVGwEzguihS41kpZeCcpodYnRd",
+  "review_section_url": "https://ccnn5vl5tzrg.feishu.cn/wiki/RIVGwEzguihS41kpZeCcpodYnRd#doxcnyEWYAJ2ZnGIC1JW8Q3JmQb",
+  "files": [
+    {
+      "path": "article-before-review.md",
+      "bytes": 39515,
+      "sha256": "9559dadeb23b43ad91feb5ea1d74390408f153359e01e453e9eb6698c5fb6c63"
+    },
+    {
+      "path": "article-before-review.xml",
+      "bytes": 69938,
+      "sha256": "072ee71e5b8621554c989a658a879ea4e17e15ad5260a91077a3222a9a791279"
+    },
+    {
+      "path": "article-reviewed.md",
+      "bytes": 73085,
+      "sha256": "427046c06227c4f5b90a839f77e45dee548218d866d89ddcd3e898f3a1ac8b96"
+    },
+    {
+      "path": "article-reviewed.xml",
+      "bytes": 112631,
+      "sha256": "d6cbe2580932cd912b3cb158fcb81fd64dfcd5cfa942a6772e59e0080096459b"
+    },
+    {
+      "path": "review-supplement.md",
+      "bytes": 33649,
+      "sha256": "9b8c4c012143f7db666f41918bfada452737fec578af40b9f1724a636b850010"
+    },
+    {
+      "path": "review-supplement.xml",
+      "bytes": 35852,
+      "sha256": "ef748e99ed54429c59bf91310219a41a900898d16767f470d195ad7447313cbe"
+    },
+    {
+      "path": "sources/dunlosky2013.pdf",
+      "bytes": 1618194,
+      "sha256": "f551a6008f7bd8f3bf300c040563d06cdefeff5d80668f79b2688c5010fc82e4"
+    },
+    {
+      "path": "sources/dunlosky2013.txt",
+      "bytes": 329526,
+      "sha256": "4eab8d67c0786e6ba034f4396180f13d28557ea44640933509a6314b4d872d8c"
+    },
+    {
+      "path": "sources/rayner2016.pdf",
+      "bytes": 2770275,
+      "sha256": "7878641a878730694a2ac1bd251db8c6265cb5c714349c036952171c20d8df84"
+    },
+    {
+      "path": "sources/rayner2016.txt",
+      "bytes": 160779,
+      "sha256": "62463f287c4eed49b511842e5917eb67a6e507c25b96c93a0cfea6bc7bba3f89"
+    },
+    {
+      "path": "sources/schotter2014.pdf",
+      "bytes": 488692,
+      "sha256": "37cf6af2d7790d66902e2ae8ccb602b143663d2de1881a892d6af1443b53aa0e"
+    },
+    {
+      "path": "sources/schotter2014.txt",
+      "bytes": 36373,
+      "sha256": "71dd4f9c3b7756bf62aa62609ab660b7f481de3a0ba52704cf8727516bbb5b86"
+    }
+  ]
+}

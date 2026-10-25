@@ -2,6 +2,10 @@
 
 <!-- impeccable:product-schema 1 -->
 
+> **下一版体验规划（2026-10-25，尚未实现）**：已确认以继续真实读书为默认主线，训练与探索保留一等主动路径，正式校准独立低频；恢复、节奏试探、检查、提醒及退出的行为见 [低压力阅读闭环决议](specs/wayfinder/reading-experience-2026-10/tickets/06-reading-training-and-validation-flow.md)。当前代码仍是训练台优先，数据契约、最终界面与文案、首轮交付范围尚待后续工单。
+>
+> 下文保留现行实现与既往定位记录，不表示新流程已上线。早期“WPM 曲线能证明训练有效”等效果口径，不再作为未来设计或已有效的依据；收益解释以 [个人验证协议](specs/wayfinder/reading-experience-2026-10/tickets/05-progress-validation-protocol.md) 为准，最终表达仍待文案工单。模式、隐私与控制边界见 [决策地图](specs/wayfinder/reading-experience-2026-10/map.md)，本轮不改既有品牌资产。
+
 ## Platform
 
 web
