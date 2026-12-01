@@ -34,13 +34,51 @@ export const DEFAULT_CFG: Cfg = {
 
 // Training config is a device-local preference, excluded from the sync surface (wayfinder data-model decision)
 const KEY = 'sr:cfg'
+const TRAIN_MODES: ReadonlyArray<Mode> = ['rsvp', 'flash', 'blackout']
+
+function clampNum(
+  v: unknown,
+  lo: number,
+  hi: number,
+  fallback: number,
+): number {
+  return typeof v === 'number' && Number.isFinite(v)
+    ? Math.min(hi, Math.max(lo, v))
+    : fallback
+}
+
+export function sanitizeCfg(raw: Partial<Cfg>): Cfg {
+  const mode =
+    typeof raw.mode === 'string' && TRAIN_MODES.includes(raw.mode)
+      ? raw.mode
+      : DEFAULT_CFG.mode
+  return {
+    mode,
+    wpm: clampNum(raw.wpm, 50, 9000, DEFAULT_CFG.wpm),
+    chunk: clampNum(raw.chunk, 1, 16, DEFAULT_CFG.chunk),
+    perLine: clampNum(raw.perLine, 4, 100, DEFAULT_CFG.perLine),
+    lines: clampNum(raw.lines, 1, 15, DEFAULT_CFG.lines),
+    secPerLine: clampNum(raw.secPerLine, 0.1, 30, DEFAULT_CFG.secPerLine),
+    secPerLineBlk: clampNum(
+      raw.secPerLineBlk,
+      0.1,
+      10,
+      DEFAULT_CFG.secPerLineBlk,
+    ),
+    font: clampNum(raw.font, 12, 216, DEFAULT_CFG.font),
+    fontBlk: clampNum(raw.fontBlk, 10, 58, DEFAULT_CFG.fontBlk),
+    lift: clampNum(raw.lift, -600, 600, DEFAULT_CFG.lift),
+    blkGuide:
+      typeof raw.blkGuide === 'boolean' ? raw.blkGuide : DEFAULT_CFG.blkGuide,
+    blkDim: typeof raw.blkDim === 'boolean' ? raw.blkDim : DEFAULT_CFG.blkDim,
+  }
+}
 
 export function loadCfg(): Cfg {
   try {
-    return {
-      ...DEFAULT_CFG,
-      ...(JSON.parse(localStorage.getItem(KEY) || '{}') as Partial<Cfg>),
-    }
+    return sanitizeCfg(
+      JSON.parse(localStorage.getItem(KEY) || '{}') as Partial<Cfg>,
+    )
   } catch {
     return { ...DEFAULT_CFG }
   }
@@ -48,7 +86,7 @@ export function loadCfg(): Cfg {
 
 export function saveCfg(cfg: Cfg): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(cfg))
+    localStorage.setItem(KEY, JSON.stringify(sanitizeCfg(cfg)))
   } catch {
     /* if storage fails, let it — config is non-critical */
   }

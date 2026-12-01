@@ -171,38 +171,40 @@ export async function saveProgress(
   totalUnits: number,
   mode: Mode,
 ): Promise<void> {
-  const ex = await db.progress.where('book_id').equals(bookId).first()
-  if (ex) {
-    await db.progress.update(ex.id, {
-      unit_offset: unitOffset,
-      total_units: totalUnits,
-      mode,
-      updated_at: now(),
-    })
-  } else {
-    await db.progress.add({
-      id: uuid(),
-      book_id: bookId,
-      unit_offset: unitOffset,
-      total_units: totalUnits,
-      mode,
-      updated_at: now(),
-      deleted_at: null,
-      user_id: null,
-    })
-  }
-  // Auto state transitions: any progress -> reading; finished -> read. Only preset states are taken over (want-reading/reading/unlabeled); custom labels untouched, finished never regresses
-  const b = await db.books.get(bookId)
-  if (b && (b.label == null || b.label === '想读' || b.label === '在读')) {
-    const next =
-      totalUnits > 0 && unitOffset >= totalUnits
-        ? '已读'
-        : unitOffset > 0
-          ? '在读'
-          : b.label
-    if (next !== b.label)
-      await db.books.update(bookId, { label: next, updated_at: now() })
-  }
+  await db.transaction('rw', db.progress, db.books, async () => {
+    const ex = await db.progress.where('book_id').equals(bookId).first()
+    if (ex) {
+      await db.progress.update(ex.id, {
+        unit_offset: unitOffset,
+        total_units: totalUnits,
+        mode,
+        updated_at: now(),
+      })
+    } else {
+      await db.progress.add({
+        id: uuid(),
+        book_id: bookId,
+        unit_offset: unitOffset,
+        total_units: totalUnits,
+        mode,
+        updated_at: now(),
+        deleted_at: null,
+        user_id: null,
+      })
+    }
+    // Auto state transitions: any progress -> reading; finished -> read. Only preset states are taken over (want-reading/reading/unlabeled); custom labels untouched, finished never regresses
+    const b = await db.books.get(bookId)
+    if (b && (b.label == null || b.label === '想读' || b.label === '在读')) {
+      const next =
+        totalUnits > 0 && unitOffset >= totalUnits
+          ? '已读'
+          : unitOffset > 0
+            ? '在读'
+            : b.label
+      if (next !== b.label)
+        await db.books.update(bookId, { label: next, updated_at: now() })
+    }
+  })
 }
 
 export async function deleteSession(id: string): Promise<void> {

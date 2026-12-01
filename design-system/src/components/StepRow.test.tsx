@@ -51,23 +51,57 @@ describe('StepRow (Base UI NumberField)', () => {
     expect(screen.getByTestId('v')).toHaveTextContent('340')
   })
 
-  it('clamps typed input into [min, max] on commit', async () => {
+  it('clamps typed input into [min, max] on commit without emitting intermediate out-of-range values', async () => {
     const user = userEvent.setup()
-    render(
-      <Harness
-        label="速度"
-        min={50}
-        max={9000}
-        step={10}
-        value={350}
-        onSet={() => {}}
-      />,
-    )
+    const seen: number[] = []
+    function SpyHarness() {
+      const [v, setV] = useState(350)
+      return (
+        <>
+          <StepRow
+            label="速度"
+            min={50}
+            max={9000}
+            step={10}
+            value={v}
+            onSet={(next) => {
+              seen.push(next)
+              setV(next)
+            }}
+          />
+          <output data-testid="v">{v}</output>
+        </>
+      )
+    }
+    render(<SpyHarness />)
     const input = screen.getByRole('textbox', { name: '速度' })
     await user.clear(input)
     await user.type(input, '99999')
     await user.tab() // commit on blur
     expect(screen.getByTestId('v')).toHaveTextContent('9000')
+    expect(seen.every((n) => n >= 50 && n <= 9000)).toBe(true)
+  })
+
+  it('does not emit 0 when clearing input with Backspace and restores value on blur', async () => {
+    const user = userEvent.setup()
+    const onSet = vi.fn()
+    render(
+      <StepRow
+        label="同屏行数"
+        min={1}
+        max={15}
+        step={1}
+        value={2}
+        onSet={onSet}
+      />,
+    )
+    const input = screen.getByRole('textbox', { name: '同屏行数' })
+    await user.click(input)
+    await user.keyboard('{Backspace}')
+    expect(onSet).not.toHaveBeenCalled()
+    await user.tab()
+    expect(onSet).not.toHaveBeenCalled()
+    expect(input).toHaveValue('2')
   })
 
   it('hint ⓘ renders with the explanation as its accessible name', () => {

@@ -62,6 +62,7 @@ export function Chart({
     lo = Math.min(lo, band.lo - 60)
     hi = Math.max(hi, band.hi + 60)
   }
+  if (hi <= lo) hi = lo + 1
   const y = (v: number) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b)
   const x = (i: number) =>
     P.l + (i * (W - P.l - P.r)) / Math.max(1, categories.length - 1)

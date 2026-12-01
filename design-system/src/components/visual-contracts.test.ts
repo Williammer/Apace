@@ -165,3 +165,11 @@ describe('visual contract: theme-picker sheet is clickable', () => {
     expect(body).toMatch(/z-index:\s*1/)
   })
 })
+
+describe('visual contract: Reader column never overflows TOC inset', () => {
+  it('.rplist caps inline page-width at 100% of its padded container', () => {
+    const body = rule('.rplist')
+    expect(body).not.toBeNull()
+    expect(body).toMatch(/max-width:\s*100%/)
+  })
+})

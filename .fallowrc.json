@@ -1,5 +1,5 @@
 {
-  "ignorePatterns": ["assets/teach/**"],
+  "ignorePatterns": ["assets/teach/**", "bombadil/fixtures/**"],
   "audit": {
     "base": "HEAD",
     "healthBaseline": "fallow.health.baseline.json",

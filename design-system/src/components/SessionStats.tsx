@@ -90,6 +90,7 @@ function ticksWithTop(dim: DimKey, series: ChartSeries[]): readonly number[] {
   const vs = series.flatMap((s) => s.points.map((p) => p.v))
   if (!vs.length) return TICKS[dim]
   const maxV = Math.max(...vs)
+  if (maxV <= 0) return TICKS[dim]
   const step = Math.pow(10, Math.floor(Math.log10(maxV / 10)))
   const top = Math.ceil(maxV / step) * step
   return top > (TICKS[dim][TICKS[dim].length - 1] ?? 0)

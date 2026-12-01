@@ -152,6 +152,12 @@ export function Train() {
     Math.round((612 / 17) * (window.innerHeight / (17 * 2.1))),
   )
 
+  // Reset book-scoped range selection when navigating between books in-place
+  const bookId = book?.id
+  useEffect(() => {
+    setRangeSel(null)
+  }, [bookId])
+
   // Initial range: anchors sent by the calling surface (the Reader's popover), or
   // the smart default — start where the reader is, end at the chapter end (else
   // ~10 estimated minutes of material)

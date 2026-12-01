@@ -108,9 +108,10 @@ export function Library() {
 
   // Same as Manage: delete executes immediately + a 6-second undo window (the closure holds the only copy of the book text; a stack prevents overwrites)
   async function removeBook(b: Book) {
-    const [recs, prog] = await Promise.all([
+    const [recs, prog, assets] = await Promise.all([
       db.sessions.where('book_id').equals(b.id).toArray(),
       db.progress.where('book_id').equals(b.id).toArray(),
+      db.book_assets.where('book_id').equals(b.id).toArray(),
     ])
     const hadLast = localStorage.getItem('sr:last') === b.id
     await deleteBookCascade(b.id)
@@ -121,11 +122,16 @@ export function Library() {
         label: `已删除${bookTitle(trunc(b.title))}及 ${recs.length} 条记录`,
         restore: () => {
           void db
-            .transaction('rw', db.books, db.sessions, db.progress, async () => {
-              await db.books.add(b)
-              if (recs.length) await db.sessions.bulkAdd(recs)
-              if (prog.length) await db.progress.bulkAdd(prog)
-            })
+            .transaction(
+              'rw',
+              [db.books, db.sessions, db.progress, db.book_assets],
+              async () => {
+                await db.books.add(b)
+                if (recs.length) await db.sessions.bulkAdd(recs)
+                if (prog.length) await db.progress.bulkAdd(prog)
+                if (assets.length) await db.book_assets.bulkAdd(assets)
+              },
+            )
             .then(() => {
               if (hadLast) localStorage.setItem('sr:last', b.id)
             })

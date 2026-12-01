@@ -1,0 +1,30 @@
+name: apace
+mode: plan-backed
+plan:
+  kind: test-plan
+  path: ./test-plan.md
+explore:
+  tool: playwright-cli
+sources:
+  # 用户文档（业务意图来源，2026-11-25 用户确认以本地文档为准，无 Jira/Figma/Linear）
+  - id: S1
+    kind: doc
+    path: PRODUCT.md
+  - id: S2
+    kind: doc
+    path: README.md
+  # 应用源码（入口/可行性分析；实现细节不构成 Oracle）
+  - id: S3
+    kind: code
+    path: src/
+  # Explore 目标应用（授权 URL，来自 playwright.config.ts baseURL，端口 5199 专用）
+  - id: S4
+    kind: app
+    path: http://localhost:5199
+data:
+  # 独立测试 Chrome（全新 profile，独立 IndexedDB）内通过 UI 手动导入小体积样书作为种子；
+  # 不触碰用户真实浏览器数据
+  seed: 'UI 手动导入样书（Explore 会话内，独立 profile）'
+  cleanup: '丢弃独立测试 profile（Explore 结束后关闭，不留持久状态）'
+specs:
+  dir: ../../tests/ui

@@ -14,3 +14,8 @@ coverage
 pnpm-lock.yaml
 package-lock.json
 reports
+
+# zflow-e2e: managed and hash-checked by its CLI, so never reformat these
+.zflow-e2e/
+.claude/skills/
+.agents/skills/

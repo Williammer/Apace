@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -45,11 +45,20 @@ import { AppRail, AppTopBar } from '../chrome'
 // equivalents) — 720px was 42em, past the Bringhurst upper bound
 type ReadCfg = ReaderCfg
 const DEF_CFG: ReadCfg = { lh: 2.1, fs: 17, w: 612 }
+function clampRead(v: unknown, lo: number, hi: number, fb: number): number {
+  return typeof v === 'number' && Number.isFinite(v)
+    ? Math.min(hi, Math.max(lo, v))
+    : fb
+}
 function loadReadCfg(): ReadCfg {
   try {
+    const raw = JSON.parse(
+      localStorage.getItem('sr:readcfg') || '{}',
+    ) as Partial<ReadCfg>
     return {
-      ...DEF_CFG,
-      ...JSON.parse(localStorage.getItem('sr:readcfg') || '{}'),
+      lh: clampRead(raw.lh, 1.6, 2.8, DEF_CFG.lh),
+      fs: clampRead(raw.fs, 14, 24, DEF_CFG.fs),
+      w: clampRead(raw.w, 560, 960, DEF_CFG.w),
     }
   } catch {
     return { ...DEF_CFG }
@@ -250,6 +259,25 @@ export function Reader() {
     setCfgState((c) => ({ ...c, ...patch }))
   }
 
+  // Reset transient per-book UI/timing state whenever the active book changes
+  const bookId = book?.id
+  const stopStopwatch = useEffectEvent(() => sw.stop())
+  useEffect(() => {
+    stopStopwatch()
+    setPanelIdx(null)
+    setRangeOpen(false)
+    setRangeSel(null)
+    setResult(null)
+    setQuizOpen(false)
+    setCurToc(0)
+    paraRef.current = 0
+    offRef.current = 0
+    lastOffRef.current = 0
+    hiOffRef.current = 0
+    timedRef.current = 0
+    pendingJumpRef.current = null
+  }, [bookId])
+
   // Return to the last-read paragraph (read progress); runs once on the book's first layout
   const restoredRef = useRef('')
   useEffect(() => {
@@ -330,8 +358,15 @@ export function Reader() {
   }, [book, starts, toc])
 
   useEffect(() => {
-    if (books && !books.length) void navigate({ to: '/library' })
-  }, [books, navigate])
+    if (!books) return
+    if (!books.length) {
+      void navigate({ to: '/library' })
+      return
+    }
+    if (bookParam && !book) {
+      void navigate({ to: '/read', replace: true })
+    }
+  }, [books, bookParam, book, navigate])
 
   // Land the result card clear of the sticky tools bar (plain scroll-to-bottom tucks
   // the card top under .rd-top — same offset math as scrollToPara, runs after commit)
@@ -347,9 +382,9 @@ export function Reader() {
     })
   }, [result])
 
-  // No book param: pick a book first (the top-bar reading tab lands here)
+  // No book param (or stale/deleted book param): pick a book first (the top-bar reading tab lands here)
   const progresses = useLiveQuery(() => db.progress.toArray(), [], [])
-  if (books && !bookParam) {
+  if (books && books.length > 0 && !book) {
     return (
       <div className="vc-root rail-on rd">
         <AppRail lit={0} />
@@ -551,7 +586,7 @@ export function Reader() {
         onToggleTimer={toggleTimer}
         onSettle={() => void settle()}
         onStep={step}
-        current={panelIdx ?? -1}
+        current={panelIdx != null && sel != null ? panelIdx : -1}
         onParagraphClick={setPanelIdx}
         articleRef={artRef}
         tools={
@@ -654,17 +689,17 @@ export function Reader() {
       )}
 
       <Drawer
-        open={panelIdx != null}
+        open={panelIdx != null && sel != null}
         onClose={() => setPanelIdx(null)}
         title="伴读"
       >
-        {panelIdx != null && (
+        {panelIdx != null && sel != null && (
           <>
             <p className="pts mono">
-              第 {panelIdx + 1}/{paras.length} 段 · {paras[panelIdx].length} 字
-              · 已读 {Math.round(((panelIdx + 1) / paras.length) * 100)}%
+              第 {panelIdx + 1}/{paras.length} 段 · {sel.length} 字 · 已读{' '}
+              {Math.round(((panelIdx + 1) / paras.length) * 100)}%
             </p>
-            {sel && keywords(sel, book.text).length > 0 && (
+            {keywords(sel, book.text).length > 0 && (
               <div className="wl">
                 <h4>关键词</h4>
                 <div className="kws">

@@ -23,3 +23,14 @@ storybook-static/
 
 # npm lockfile retired in favor of pnpm
 package-lock.json
+test-results/
+playwright-report/
+**/.e2e-evidences/
+# …except the zflow-e2e skill pack's own example files (hash-managed by its CLI)
+!.claude/skills/**/.e2e-evidences/
+!.agents/skills/**/.e2e-evidences/
+
+# playwright-cli run artifacts (console logs / page snapshots)
+.playwright-cli/
+# zflow-e2e generated vis report (regenerable)
+.zflow-e2e/vis.html

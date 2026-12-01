@@ -89,4 +89,21 @@ describe('Chart (dual-series trend on .trend)', () => {
     expect(texts).toContain('9/16')
     expect(texts).not.toContain('9/17')
   })
+
+  it('produces finite SVG coordinates when all plotted values are zero', () => {
+    const { container } = rendered({
+      categories: ['9/16'],
+      series: [
+        {
+          key: 'l',
+          points: [{ i: 0, v: 0, title: '9/16 · 0 秒', label: '0' }],
+        },
+      ],
+      ticks: [120, 300],
+    })
+    const circle = container.querySelector('circle.dt-l') as SVGCircleElement
+    const label = container.querySelector('text.num') as SVGTextElement
+    expect(Number.isFinite(Number(circle.getAttribute('cy')))).toBe(true)
+    expect(Number.isFinite(Number(label.getAttribute('y')))).toBe(true)
+  })
 })

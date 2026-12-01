@@ -15,7 +15,13 @@
     "audit:code": "fallow",
     "verify": "npm run lint && fallow audit && prettier --check . && npm test && npm run build",
     "preview": "vite preview",
-    "prepare": "husky"
+    "prepare": "husky",
+    "e2e": "zf e2e run",
+    "pbt": "node scripts/bombadil-run.mjs app",
+    "pbt:library": "node scripts/bombadil-run.mjs library",
+    "pbt:reader": "node scripts/bombadil-run.mjs reader",
+    "pbt:trainer": "node scripts/bombadil-run.mjs trainer",
+    "pbt:fuzz": "node scripts/bombadil-run.mjs fuzz"
   },
   "dependencies": {
     "@apace/ds": "workspace:*",
@@ -30,6 +36,8 @@
     "uuid": "^14.0.1"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "^0.8.0",
+    "@playwright/test": "1.64.1",
     "@stryker-mutator/core": "^10.0.0",
     "@stryker-mutator/vitest-runner": "^10.0.0",
     "@types/node": "^26.5.1",

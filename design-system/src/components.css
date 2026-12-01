@@ -534,6 +534,7 @@
    shrinks them onto one line instead (visual contract: TopBar stays on one line) */
 .vc-top {
   width: min(560px, 94vw);
+  max-width: 100%;
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -1608,6 +1609,7 @@ dialog.tp-scrim::backdrop {
   align-items: baseline;
   gap: 12px;
   width: min(36em, 94vw);
+  max-width: 100%;
   padding: 14px 0 14px;
   border-bottom: 1px solid var(--hair);
   margin-bottom: 26px;
@@ -1658,6 +1660,7 @@ dialog.tp-scrim::backdrop {
 }
 .rplist {
   width: min(36em, 94vw);
+  max-width: 100%;
   font-family: var(--serif);
   font-size: 17px;
   line-height: 2.1;
@@ -1712,6 +1715,7 @@ dialog.tp-scrim::backdrop {
 }
 .rd-note {
   width: min(36em, 94vw);
+  max-width: 100%;
   font-size: 11px;
   color: var(--muted);
   margin-top: 20px;

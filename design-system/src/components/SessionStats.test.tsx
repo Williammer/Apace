@@ -281,6 +281,32 @@ describe('SessionStats trend chart', () => {
     await user.click(screen.getByRole('button', { name: '理解率' }))
     expect(screen.getByText('该维度还没有数据')).toBeInTheDocument()
   })
+
+  it('keeps SVG coordinates finite when sub-500ms duration or 0% comprehension rounds to zero', async () => {
+    const user = userEvent.setup()
+    render(
+      <SessionStats
+        sessions={[
+          {
+            id: 'z',
+            book_id: 'b1',
+            mode: 'rsvp',
+            wpm: 600,
+            comp: 0,
+            duration_ms: 200,
+            finished_at: T('2026-09-16T10:00:00Z'),
+          },
+        ]}
+        books={BOOKS}
+      />,
+    )
+    for (const dimName of ['用时', '理解率']) {
+      await user.click(screen.getByRole('button', { name: dimName }))
+      const svg = screen.getByRole('img', { name: '近六次趋势图' })
+      const dot = svg.querySelector('circle') as SVGCircleElement
+      expect(Number.isFinite(Number(dot.getAttribute('cy')))).toBe(true)
+    }
+  })
 })
 
 describe('SessionStats boundary killers', () => {
