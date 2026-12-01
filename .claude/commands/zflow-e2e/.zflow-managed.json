@@ -1,0 +1,20 @@
+{
+  "name": "zflow-e2e-claude-commands",
+  "version": "1.1.0-8.12",
+  "host": "claude",
+  "targetDir": ".claude/commands/zflow-e2e",
+  "files": {
+    "add.md": "5b143b121bb5d70dd531119ea5b36abce8b37a4dbcd8ff9b6fa312a98e14c43d",
+    "setup.md": "4a03536bd417dea6fcc66efcd0ef68957e0271f4feced7e66909477985e05cae",
+    "plan.md": "1f410156ebc127c69224b4f818d827d9d0f67f14e2d31e612cb3382960696a33",
+    "maintain.md": "627e7d969889cf62164015894b8ffc5b9d21d660958236e564411eed05fb9046",
+    "vis.md": "4dd5b51e03385eae5f88235423765acb5c65062c95c93ba09734b8e9711147c2",
+    "gen.md": "d73bfaacdaef7400096c1624fbd2437a6c16ece95a70e8f2c09be477a75bf6f7",
+    "heal.md": "2bd102d4455d2a1344b0c6b68deeba34093385129884734582b0a4d171ef61eb",
+    "run.md": "9842bca9f9f1ff765cf1285b6d7e7d65d79a211edbb8e9798c145c5be3066523",
+    "status.md": "57f9b45b3e1ae6e285513639f6468cf95adafdc9142b2684c984cd371967c3d6",
+    "report.md": "fb3d88364e45e977beafea586e2d667069d8c319623554a956d989bebb307a4b",
+    "trace.md": "7f5fbe0ac6f411c5ec7dbbfa323efc16d024fde681c33900fb21baeff1dc4973"
+  },
+  "installedAt": "2026-11-25T03:48:36.137Z"
+}

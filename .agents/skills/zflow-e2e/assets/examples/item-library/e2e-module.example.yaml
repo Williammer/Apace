@@ -1,0 +1,32 @@
+# Fictional example only. No source retrieval or execution occurred.
+# Local source inputs are repo-relative; plan.path and specs.dir are manifest-relative.
+# Acquisition snapshots remain in the retrieval log, separate from source locators.
+name: item-library
+mode: plan-backed
+plan:
+  kind: test-plan
+  path: ./test-plan.md # author in the chosen consumer Module; not an installed example Plan
+explore:
+  tool: playwright-cli # auto-bound from consumer-local Playwright; no explore-tool menu prompt
+sources:
+  - id: S-001
+    kind: ticket
+    path: https://issues.example.invalid/browse/APP-101
+    consumed_at: "2000-01-01T00:00:00Z" # simulated; replace after actual retrieval
+    version: example-r1 # simulated
+  - id: S-002
+    kind: figma
+    path: https://www.figma.com/design/EXAMPLE_FILE/Item-library?node-id=12-34
+    consumed_at: "2000-01-01T00:01:00Z" # simulated
+    version: example-r2 # simulated; use unknown if the real provider exposes none
+  - id: S-003
+    kind: code
+    path: src/features/item-library/
+  - id: S-004
+    kind: app
+    path: https://app.example.invalid/library
+data:
+  seed: Consumer must supply an isolated editor workspace and owned-item fixtures.
+  cleanup: Consumer fixture removes only records created by the current test.
+specs:
+  dir: tests # replace with the actual Module-relative native spec directory

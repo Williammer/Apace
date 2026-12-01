@@ -1,0 +1,19 @@
+{
+  "name": "zflow-e2e",
+  "version": "1.1.0-8.12",
+  "cliVersion": ">=1.1.0-8.12 <1.2.0",
+  "scenes": ["add", "setup", "plan", "maintain", "vis", "gen", "heal", "run", "status", "report", "trace"],
+  "subcommands": {
+    "add": { "file": "references/add.md" },
+    "setup": { "file": "references/setup.md" },
+    "plan": { "file": "references/plan.md" },
+    "maintain": { "file": "references/maintain.md" },
+    "vis": { "file": "references/vis.md" },
+    "gen": { "file": "references/gen.md" },
+    "heal": { "file": "references/heal.md" },
+    "run": { "file": "references/run.md" },
+    "status": { "file": "references/status.md" },
+    "report": { "file": "references/report.md" },
+    "trace": { "file": "references/trace.md" }
+  }
+}

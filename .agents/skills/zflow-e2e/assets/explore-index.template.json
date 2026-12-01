@@ -1,0 +1,20 @@
+{
+  "schema": "zflow-e2e-explore/v1",
+  "exploreId": "<actual Explore ID>",
+  "checkpoints": [
+    {
+      "id": "cp-001",
+      "order": 1,
+      "journeyId": "<Journey ID; omit until associated>",
+      "title": "<key state or branch>",
+      "observation": "<actual observation, not an expected result>",
+      "observedAt": "<actual ISO observation timestamp>",
+      "runtime": "<actual browser runtime>",
+      "role": "<logical role, not personal identity>",
+      "url": "<authorized URL without credentials>",
+      "viewport": { "width": 1280, "height": 720 },
+      "status": "captured",
+      "screenshot": "checkpoints/cp-001.png"
+    }
+  ]
+}

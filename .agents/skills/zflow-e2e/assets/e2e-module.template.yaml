@@ -1,0 +1,33 @@
+# Replace examples with actual consumer values; this file does not fetch or execute them.
+name: catalog
+mode: plan-backed
+plan:
+  kind: test-plan # extensible label; native Plan readers currently support test-plan
+  path: ./test-plan.md # relative to this manifest; explicit binding takes precedence over discovery
+explore:
+  tool: playwright-cli # auto-bound when unset (playwright-cli default, agent-browser fallback). playwright-cli | agent-browser | other | skip
+sources:
+  - id: S1 # stable and unique; never use array position as identity
+    kind: doc # extensible labels; all inputs share id/kind/path
+    path: docs/catalog-brd.md # local source paths are repository-relative
+  - id: S2
+    kind: code
+    path: src/catalog/
+  - id: S3
+    kind: figma
+    path: <figma_url> # path also holds remote URLs
+  - id: S4
+    kind: linear
+    path: <linear_ticket_url>
+  - id: S5
+    kind: app
+    path: https://console.example.test
+# Keep only actual supplied sources; replace every example before use.
+# Retain snapshots, acquisition facts and original locators once in
+# .e2e-evidences/retrieval-logs/; sources[].path stays the input locator.
+# Setup prepares native playwright.config auth and its login seed; see shared/auth.md.
+data:
+  seed: "" # existing helper or documented manual prerequisites; not auto-executed
+  cleanup: "" # remove only this run's owned data, including after a failure
+specs:
+  dir: ../specs # manifest-relative; Agent binds the real native scope; omission uses Module root

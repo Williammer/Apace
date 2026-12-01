@@ -1,0 +1,6 @@
+# zflow-e2e-mcp-json: {"figma":{"url":"https://mcp.figma.com/mcp"},"linear":{"url":"https://mcp.linear.app/mcp"}}
+[mcp_servers."figma"]
+url = "https://mcp.figma.com/mcp"
+
+[mcp_servers."linear"]
+url = "https://mcp.linear.app/mcp"

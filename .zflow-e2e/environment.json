@@ -1,0 +1,12 @@
+{
+  "skillDirs": [
+    ".claude/skills",
+    ".agents/skills"
+  ],
+  "updatedAt": "2026-11-25T04:04:26.399Z",
+  "playwrightProject": {
+    "packageDir": ".",
+    "configPath": "playwright.config.ts",
+    "packageManager": "pnpm"
+  }
+}
